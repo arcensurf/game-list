@@ -2644,23 +2644,6 @@
     "addedAt": "2026-06-23"
   },
   {
-    "title": "Splatoon Raiders",
-    "subtitle": null,
-    "platforms": [
-      "Switch 2"
-    ],
-    "extras": [],
-    "sgdbId": null,
-    "coverOverride": null,
-    "gameOfGames": null,
-    "order": 186,
-    "beatenAt": "2026-10-03",
-    "steamAppId": null,
-    "psnNpCommId": null,
-    "xboxTitleId": null,
-    "ffxivLodestoneId": null
-  },
-  {
     "title": "The Stanley Parable",
     "subtitle": null,
     "platforms": [
@@ -2670,7 +2653,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 187
+    "order": 186
   },
   {
     "title": "Star Ocean",
@@ -2684,7 +2667,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 188,
+    "order": 187,
     "steamAppId": null,
     "psnNpCommId": "NPWR19233_00",
     "xboxTitleId": null
@@ -2699,7 +2682,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 189,
+    "order": 188,
     "status": "backlog",
     "steamAppId": null,
     "psnNpCommId": null,
@@ -2717,7 +2700,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 190,
+    "order": 189,
     "steamAppId": null,
     "psnNpCommId": "NPWR09715_00",
     "xboxTitleId": null
@@ -2732,7 +2715,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": "The Special Delivery, Coming in Hot! game",
-    "order": 191
+    "order": 190
   },
   {
     "title": "Star Ocean The Last Hope",
@@ -2744,7 +2727,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 192,
+    "order": 191,
     "steamAppId": null,
     "psnNpCommId": "NPWR14334_00",
     "xboxTitleId": "1397819357"
@@ -2760,7 +2743,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 193,
+    "order": 192,
     "steamAppId": null,
     "psnNpCommId": "NPWR35698_00",
     "xboxTitleId": null
@@ -2776,7 +2759,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": "The \"The whips on this planet hurt, too\" game",
-    "order": 194,
+    "order": 193,
     "steamAppId": null,
     "psnNpCommId": null,
     "xboxTitleId": null
@@ -2791,7 +2774,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 195
+    "order": 194
   },
   {
     "title": "Star Wars: The Force Unleased II",
@@ -2803,7 +2786,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 196,
+    "order": 195,
     "steamAppId": null,
     "psnNpCommId": null,
     "xboxTitleId": "1279330290"
@@ -2818,7 +2801,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 197,
+    "order": 196,
     "steamAppId": null,
     "psnNpCommId": "NPWR24550_00",
     "xboxTitleId": null
@@ -2833,7 +2816,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 198,
+    "order": 197,
     "status": "backlog",
     "steamAppId": null,
     "psnNpCommId": null,
@@ -2851,7 +2834,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 199,
+    "order": 198,
     "status": "backlog",
     "steamAppId": null,
     "psnNpCommId": null,
@@ -2869,7 +2852,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 200
+    "order": 199
   },
   {
     "title": "Super Mario 3D World",
@@ -2881,7 +2864,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 201
+    "order": 200
   },
   {
     "title": "Super Mario 64",
@@ -2893,7 +2876,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 202,
+    "order": 201,
     "beatenAt": "2022-01-01"
   },
   {
@@ -2906,7 +2889,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 203
+    "order": 202
   },
   {
     "title": "Super Mario Land",
@@ -2918,7 +2901,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 204
+    "order": 203
   },
   {
     "title": "Super Mario Land 2: 6 Golden Coins",
@@ -2930,7 +2913,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 205
+    "order": 204
   },
   {
     "title": "Super Mario Maker 2",
@@ -2942,7 +2925,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 206,
+    "order": 205,
     "beatenAt": "2019-01-01"
   },
   {
@@ -2955,7 +2938,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 207,
+    "order": 206,
     "beatenAt": "2017-01-01"
   },
   {
@@ -2968,7 +2951,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 208
+    "order": 207
   },
   {
     "title": "Super Mario Run",
@@ -2980,7 +2963,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 209
+    "order": 208
   },
   {
     "title": "Super Mario Wonder",
@@ -2992,7 +2975,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 210,
+    "order": 209,
     "beatenAt": "2024-01-01"
   },
   {
@@ -3005,7 +2988,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 211
+    "order": 210
   },
   {
     "title": "Super Metroid",
@@ -3017,7 +3000,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 212
+    "order": 211
   },
   {
     "title": "Super Smash Bros. Ultimate",
@@ -3029,7 +3012,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 213,
+    "order": 212,
     "beatenAt": "2022-01-01"
   },
   {
@@ -3042,7 +3025,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": "The Cinder Bunny game",
-    "order": 214
+    "order": 213
   },
   {
     "title": "Tales of Arise",
@@ -3054,7 +3037,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 215
+    "order": 214
   },
   {
     "title": "Tales of Vesperia",
@@ -3066,7 +3049,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 216
+    "order": 215
   },
   {
     "title": "Teenage Mutant Ninja Turtles: Shredder's Revenge",
@@ -3078,7 +3061,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 217,
+    "order": 216,
     "beatenAt": "2022-01-01"
   },
   {
@@ -3091,7 +3074,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 218
+    "order": 217
   },
   {
     "title": "Tetris Effect: Connected",
@@ -3103,7 +3086,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 219
+    "order": 218
   },
   {
     "title": "Theathrhythm Final Fantasy Final Bar Line",
@@ -3115,7 +3098,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 220,
+    "order": 219,
     "beatenAt": "2023-01-01"
   },
   {
@@ -3128,7 +3111,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 221
+    "order": 220
   },
   {
     "title": "Tiny Toon Adventures: Babs' Big Break",
@@ -3140,7 +3123,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 222
+    "order": 221
   },
   {
     "title": "Turnip Boy does Tax Evasion",
@@ -3152,7 +3135,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 223,
+    "order": 222,
     "beatenAt": "2022-01-01"
   },
   {
@@ -3165,7 +3148,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 224
+    "order": 223
   },
   {
     "title": "Uncharted 2: Among Thieves",
@@ -3177,7 +3160,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 225
+    "order": 224
   },
   {
     "title": "Vampire Survivors",
@@ -3189,7 +3172,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 226
+    "order": 225
   },
   {
     "title": "VVVVVV",
@@ -3201,7 +3184,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 227
+    "order": 226
   },
   {
     "title": "Warriors Abyss",
@@ -3213,7 +3196,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 228
+    "order": 227
   },
   {
     "title": "Xenoblade Chronicles",
@@ -3234,7 +3217,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 229,
+    "order": 228,
     "steamAppId": null,
     "psnNpCommId": null,
     "xboxTitleId": null,
@@ -3258,7 +3241,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": "The \"Think you can take me?\" game",
-    "order": 230,
+    "order": 229,
     "beatenAt": "2017-01-01"
   },
   {
@@ -3278,7 +3261,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": "The \"...and I was the MVP. You were all thinking it\" game",
-    "order": 231,
+    "order": 230,
     "beatenAt": "2022-01-01"
   },
   {
@@ -3299,7 +3282,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 232,
+    "order": 231,
     "beatenAt": "2025-01-01"
   },
   {
@@ -3312,7 +3295,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 233
+    "order": 232
   },
   {
     "title": "Xenosaga Episode I: Der Wille zur Macht",
@@ -3324,7 +3307,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 234
+    "order": 233
   },
   {
     "title": "Xenosaga Episode II: Jenseits von Gut und Bose",
@@ -3336,7 +3319,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 235
+    "order": 234
   },
   {
     "title": "Xenosaga Episode III: Also sprach Zarathustra",
@@ -3348,7 +3331,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 236
+    "order": 235
   },
   {
     "title": "Zelda",
@@ -3360,7 +3343,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 237
+    "order": 236
   },
   {
     "title": "Zelda II: The Adventure of Link",
@@ -3372,7 +3355,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": "The \"I am Error\" game",
-    "order": 238
+    "order": 237
   },
   {
     "title": "Zelda's Adventure",
@@ -3384,7 +3367,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 239,
+    "order": 238,
     "status": "backlog",
     "steamAppId": null,
     "psnNpCommId": null,
@@ -3402,7 +3385,24 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 240
+    "order": 239
+  },
+  {
+    "title": "20 More, Somehow Even Smaller, Mazes",
+    "subtitle": null,
+    "platforms": [
+      "PC"
+    ],
+    "extras": [],
+    "sgdbId": null,
+    "coverOverride": null,
+    "gameOfGames": null,
+    "order": 241,
+    "beatenAt": "2026-10-22",
+    "steamAppId": null,
+    "psnNpCommId": null,
+    "xboxTitleId": null,
+    "ffxivLodestoneId": null
   },
   {
     "title": "20 Small Mazes",
@@ -3414,7 +3414,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 241,
+    "order": 240,
     "beatenAt": "2026-10-03",
     "steamAppId": null,
     "psnNpCommId": null,
