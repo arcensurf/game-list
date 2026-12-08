@@ -346,59 +346,19 @@
 }
 
 .edit-modal-tabs {
-  display: inline-flex;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 2px;
+  display: flex;
+  gap: var(--space-3);
+  border-bottom: 1px solid var(--border);
 }
 
-.edit-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.35rem 0.85rem;
-  font-family: 'Share Tech', sans-serif;
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  background: transparent;
-  border: none;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: color var(--transition), background var(--transition);
+/* How many tracking IDs are set, beside the tab's label. */
+.lit-tab-count {
+  margin-left: 0.4em;
+  font-family: var(--font-figure);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
 }
 
-.edit-tab:hover {
-  color: var(--text);
-}
-
-.edit-tab--active {
-  background: var(--accent);
-  color: var(--text-on-dark);
-}
-
-.edit-tab-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.25rem;
-  height: 1.1rem;
-  padding: 0 0.35rem;
-  font-size: 0.65rem;
-  font-weight: 700;
-  background: rgba(0, 0, 0, 0.25);
-  color: inherit;
-  border-radius: 999px;
-}
-
-.edit-tab:not(.edit-tab--active) .edit-tab-badge {
-  background: var(--bg-surface);
-  color: var(--accent);
-}
-
-/* Extras collapsible — header button toggles the textarea. */
 .extras-toggle {
   display: flex;
   align-items: center;
@@ -436,86 +396,13 @@
   color: var(--text-muted);
 }
 
-/* Game of Games toggle — gold gradient border + star, mirrors the
-   visual language of GoG cards rather than reading as a generic
-   checkbox. Inactive state is desaturated; flipping on saturates the
-   gradient and brightens the star. */
-.gog-row {
-  position: relative;
+/* Game of Games: a lamp key lit gold (the colour the card's foil
+   uses), with the tagline field under it once it's on. */
+.gog-field {
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
-  padding: 0.6rem 0.85rem;
-  background-image:
-    linear-gradient(var(--bg-card), var(--bg-card)),
-    linear-gradient(135deg, var(--gold-dim), var(--gold-bright), var(--gold-dim));
-  background-origin: border-box;
-  background-clip: padding-box, border-box;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  filter: saturate(0.35) brightness(0.55);
-  transition: filter 0.3s ease, box-shadow 0.3s ease;
-}
-
-.gog-row:hover {
-  filter: saturate(0.55) brightness(0.75);
-}
-
-.gog-row--active {
-  filter: none;
-  box-shadow: 0 0 18px rgba(245, 208, 96, 0.25);
-}
-
-.gog-toggle {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  cursor: pointer;
-  user-select: none;
-}
-
-.gog-checkbox-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  border: 0;
-  clip: rect(0 0 0 0);
-  overflow: hidden;
-}
-
-.gog-checkbox-hidden:focus-visible + .gog-star {
-  outline: 2px solid var(--gold-bright);
-  outline-offset: 2px;
-  border-radius: 50%;
-}
-
-.gog-star {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.4rem;
-  height: 1.4rem;
-  color: var(--gold-dim);
-  transition: color 0.3s ease, transform 0.3s ease, filter 0.3s ease;
-}
-
-.gog-row--active .gog-star {
-  color: var(--gold-bright);
-  transform: scale(1.08);
-  filter: drop-shadow(0 0 4px rgba(245, 208, 96, 0.6));
-}
-
-.gog-label {
-  font-family: 'Share Tech', sans-serif;
-  font-size: 0.8rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  background: linear-gradient(135deg, var(--gold), var(--gold-bright), var(--gold));
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  align-items: flex-start;
+  gap: var(--space-2);
 }
 
 .gog-tagline {
@@ -887,10 +774,4 @@
 .leaderboard-dev-lamp {
   --lamp-size: 0.6rem;
   flex-shrink: 0;
-}
-
-/* The add popup's Beaten / Backlog choice: the editor's status toggle,
-   given its own row. */
-.add-game-status {
-  align-self: flex-start;
 }

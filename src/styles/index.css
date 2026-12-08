@@ -26,6 +26,7 @@
 @import './components/achievement.css';
 @import './components/platform-badge.css';
 @import './components/lamp-toggle.css';
+@import './components/lit-tab.css';
 @import './components/modal.css';
 @import './components/data-load-failure.css';
 @import './components/crt-monitor.css';

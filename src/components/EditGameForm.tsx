@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { AchievementData, ExtraContent, GameStatus, GameWithCover, PlatformLibraryEntry } from '../types/game';
+import LampToggle from './LampToggle';
+import StatusLamps from './StatusLamps';
 import { buildTitleIndex, normalizeTitle, PLATFORM_FAMILIES } from '../utils/achievementMatch';
 import { DATA_BASE } from '../utils/dataBase';
 import PlatformPicker from './PlatformPicker';
@@ -343,20 +345,7 @@ export default function EditGameForm({
       <div className="manage-editor-head">
         {cover}
         <div className="manage-editor-meta">
-          <div className="edit-status" role="radiogroup" aria-label="Status">
-            {(['beaten', 'backlog'] as const).map((s) => (
-              <button
-                key={s}
-                type="button"
-                role="radio"
-                aria-checked={status === s}
-                className={`edit-status-option${status === s ? ' edit-status-option--active' : ''}`}
-                onClick={() => status !== s && setStatus(s)}
-              >
-                {s === 'beaten' ? 'Beaten' : 'Backlog'}
-              </button>
-            ))}
-          </div>
+          <StatusLamps value={status} onChange={setStatus} />
           {/* Both dates show whatever the status: a beaten game that came
               through the backlog keeps its added date, and that span is
               the only record of how long it sat there. */}
@@ -375,7 +364,7 @@ export default function EditGameForm({
             type="button"
             role="tab"
             aria-selected={activeTab === 'game'}
-            className={`edit-tab${activeTab === 'game' ? ' edit-tab--active' : ''}`}
+            className={`lit-tab${activeTab === 'game' ? ' lit-tab--active' : ''}`}
             onClick={() => setActiveTab('game')}
           >
             Game
@@ -384,12 +373,12 @@ export default function EditGameForm({
             type="button"
             role="tab"
             aria-selected={activeTab === 'tracking'}
-            className={`edit-tab${activeTab === 'tracking' ? ' edit-tab--active' : ''}`}
+            className={`lit-tab${activeTab === 'tracking' ? ' lit-tab--active' : ''}`}
             onClick={() => setActiveTab('tracking')}
           >
             Tracking
             {trackingCount > 0 && (
-              <span className="edit-tab-badge">{trackingCount}</span>
+              <span className="lit-tab-count">{trackingCount}</span>
             )}
           </button>
         </div>
@@ -427,7 +416,7 @@ export default function EditGameForm({
                 list="edit-replay-of-options"
                 value={replayOf}
                 onChange={(e) => setReplayOf(e.target.value)}
-                placeholder="Optional — a beaten game this remakes or replays"
+                placeholder="Optional — the beaten original"
               />
               <datalist id="edit-replay-of-options">
                 {beatenTitles.map((t) => (
@@ -470,24 +459,13 @@ export default function EditGameForm({
             </div>
           )}
           {!isBacklog && (
-            <div className={`gog-row${isGameOfGames ? ' gog-row--active' : ''}`}>
-              <label className="gog-toggle">
-                <input
-                  type="checkbox"
-                  className="gog-checkbox-hidden"
-                  checked={isGameOfGames}
-                  onChange={(e) => setIsGameOfGames(e.target.checked)}
-                />
-                <span className="gog-star" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="14" height="14">
-                    <path
-                      d="M12 2l2.92 6.91L22 9.97l-5.5 4.92L18.18 22 12 18.27 5.82 22l1.68-7.11L2 9.97l7.08-1.06L12 2z"
-                      fill="currentColor"
-                    />
-                  </svg>
-                </span>
-                <span className="gog-label">Game of Games</span>
-              </label>
+            <div className="gog-field">
+              <LampToggle
+                on={isGameOfGames}
+                color="var(--gold-bright)"
+                label="Game of Games"
+                onClick={() => setIsGameOfGames(!isGameOfGames)}
+              />
               {isGameOfGames && (
                 <input
                   type="text"

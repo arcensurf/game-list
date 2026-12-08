@@ -132,7 +132,7 @@
 }
 
 /* Disclosure triangle rather than an icon asset — same "state lives in
-   the label" idiom as .stats-metric-tab above. */
+   the label" idiom as .lit-tab (components/lit-tab.css). */
 .stats-rest-family-name::after {
   content: '▸';
   flex-shrink: 0;
@@ -333,41 +333,6 @@
    of by an outline. Worth trying elsewhere, though not everywhere — a
    text field still needs to read as something you can type into, and an
    icon-only button has no label to carry the state. */
-.stats-metric-tab {
-  position: relative;
-  font-family: var(--font-display);
-  padding: var(--space-1) var(--space-2) var(--space-2);
-  font-size: var(--type-label);
-  letter-spacing: var(--track-chrome);
-  text-transform: uppercase;
-  background: transparent;
-  border: none;
-  color: var(--text-muted);
-  cursor: pointer;
-  transition: color var(--transition);
-}
-
-.stats-metric-tab:hover {
-  color: var(--text);
-}
-
-.stats-metric-tab--active {
-  color: var(--accent-light);
-}
-
-/* Same lit bar the bottom nav uses to mark its active tab, full-width
-   here because the label is much shorter. */
-.stats-metric-tab--active::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  background: var(--accent);
-  box-shadow: 0 0 8px rgba(var(--accent-glow), 0.6);
-}
-
 .stats-year-bars {
   display: flex;
   align-items: flex-end;

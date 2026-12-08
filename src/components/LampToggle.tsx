@@ -19,6 +19,7 @@ export default function LampToggle({
   onClick,
   disabled,
   className,
+  kind = 'toggle',
 }: {
   on: boolean;
   color?: string;
@@ -30,6 +31,9 @@ export default function LampToggle({
   disabled?: boolean;
   /** Extra class for per-context sizing; the base `lamp-toggle` is always applied. */
   className?: string;
+  /** 'radio' for one of a set where exactly one is lit (inside a
+      role="radiogroup"): announced as a choice, not a switch. */
+  kind?: 'toggle' | 'radio';
 }) {
   return (
     <button
@@ -39,7 +43,9 @@ export default function LampToggle({
       onClick={onClick}
       title={title}
       disabled={disabled}
-      aria-pressed={on}
+      role={kind === 'radio' ? 'radio' : undefined}
+      aria-checked={kind === 'radio' ? on : undefined}
+      aria-pressed={kind === 'radio' ? undefined : on}
     >
       <span className="lamp-toggle-key" aria-hidden="true" />
       <span className="lamp-toggle-label">{label}</span>

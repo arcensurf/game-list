@@ -396,14 +396,14 @@ export default function AchievementYears({
         <div className="stats-metric-toggle" role="group" aria-label="Show by">
           <button
             type="button"
-            className={`stats-metric-tab${metric === 'achievements' ? ' stats-metric-tab--active' : ''}`}
+            className={`lit-tab${metric === 'achievements' ? ' lit-tab--active' : ''}`}
             onClick={() => setMetric('achievements')}
           >
             Achievements
           </button>
           <button
             type="button"
-            className={`stats-metric-tab${metric === 'points' ? ' stats-metric-tab--active' : ''}`}
+            className={`lit-tab${metric === 'points' ? ' lit-tab--active' : ''}`}
             onClick={() => setMetric('points')}
           >
             Rarity Points

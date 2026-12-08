@@ -25,6 +25,29 @@
   background: var(--bg);
 }
 
+.manage-modes {
+  display: flex;
+  gap: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+/* Add Game shares the tab row in both modes, so it never moves when
+   you switch; the tabs take the rest of the row and the search box
+   below gets the full width. */
+.manage-modes {
+  grid-column: 1;
+  align-self: end;
+}
+
+.manage-toolbar .add-game-btn {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.manage-search {
+  grid-column: 1 / -1;
+}
+
 .manage-search {
   padding: 0.55rem 0.75rem;
   background: var(--bg-card);
@@ -44,39 +67,16 @@
   grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
-}
-
-.manage-filter {
-  display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
-  padding: 0.25rem 0.6rem;
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  color: var(--text-muted);
-  font-family: var(--font-display);
-  font-size: var(--type-meta);
-  letter-spacing: var(--track-chrome);
-  cursor: pointer;
-  transition: border-color var(--transition), color var(--transition);
-}
-
-.manage-filter:hover {
-  border-color: var(--accent-dim);
-  color: var(--text);
-}
-
-.manage-filter--active {
-  border-color: var(--accent);
-  color: var(--accent-light);
+  gap: var(--space-2) var(--space-4);
 }
 
 .manage-filter-count {
+  margin-left: 0.2em;
   font-family: var(--font-figure);
   font-variant-numeric: tabular-nums;
-  opacity: 0.7;
+  letter-spacing: 0;
+  color: var(--text-muted);
 }
 
 .manage-list {
@@ -277,32 +277,6 @@
   min-width: 0;
 }
 
-.edit-status {
-  display: inline-flex;
-  align-self: flex-start;
-  padding: 2px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-}
-
-.edit-status-option {
-  padding: 0.15rem 0.7rem;
-  background: transparent;
-  border: 0;
-  border-radius: 999px;
-  color: var(--text-muted);
-  font-family: var(--font-display);
-  font-size: var(--type-meta);
-  letter-spacing: var(--track-chrome);
-  cursor: pointer;
-}
-
-.edit-status-option--active {
-  background: var(--accent);
-  color: var(--text-on-dark);
-}
-
 /* A narrower label column than the generic `.edit-game-form label` row
    further down, to fit beside the cover. The extra class is what lets it
    win, since that rule comes later in the file. */
@@ -368,14 +342,10 @@
   gap: var(--space-3);
 }
 
-.edit-game-form .edit-tab {
-  padding: 0.2rem 0.7rem;
-}
-
 /* Label beside its input rather than above it: one line per field
    instead of two. The hint under a tracking ID drops into the input's
    column so it still lines up under the field it describes. */
-.edit-game-form label:not(.gog-toggle) {
+.edit-game-form label {
   display: grid;
   grid-template-columns: 4.75rem minmax(0, 1fr);
   align-items: center;
@@ -390,10 +360,6 @@
 .edit-game-form input,
 .edit-game-form textarea {
   padding: 0.35rem 0.6rem;
-}
-
-.edit-game-form .gog-row {
-  padding: 0.4rem 0.7rem;
 }
 
 .edit-game-form .tracking-tab {
@@ -418,12 +384,6 @@
 }
 
 /* ── Backlog queue (Rank backlog) ── */
-
-/* Set apart from the filters it sits with: it changes what the pane is,
-   not which games it shows. */
-.manage-filter--mode {
-  margin-left: auto;
-}
 
 .backlog-ranker-heading {
   display: flex;

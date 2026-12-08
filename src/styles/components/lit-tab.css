@@ -1,0 +1,39 @@
+/* ── Lit tab ──
+   A tab as a label with a lit bar under the active one: the bar the
+   bottom nav uses, full width under a short label. Started as the Stats
+   view's metric switch; shared since Manage's editor tabs use it too. */
+.lit-tab {
+  position: relative;
+  font-family: var(--font-display);
+  padding: var(--space-1) var(--space-2) var(--space-2);
+  font-size: var(--type-label);
+  letter-spacing: var(--track-chrome);
+  text-transform: uppercase;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color var(--transition);
+}
+
+.lit-tab:hover {
+  color: var(--text);
+}
+
+.lit-tab--active {
+  color: var(--accent-light);
+}
+
+/* Same lit bar the bottom nav uses to mark its active tab, full-width
+   here because the label is much shorter. */
+.lit-tab--active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 8px rgba(var(--accent-glow), 0.6);
+}
+

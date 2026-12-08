@@ -5,6 +5,7 @@ import { MANAGE_FILTERS } from '../utils/manageFilters';
 import AddGameForm from './AddGameForm';
 import BacklogRanker from './BacklogRanker';
 import CoverPicker from './CoverPicker';
+import LampToggle from './LampToggle';
 import ManageEditor from './ManageEditor';
 import ManageRow from './ManageRow';
 
@@ -16,16 +17,21 @@ export default function ManageView({ games }: { games: GameWithCover[] }) {
   // The list pane swaps to the backlog queue; the editor stays beside it.
   const [ranking, setRanking] = useState(false);
 
-  const canLeave = useCallback(
-    () => !dirtyRef.current || confirm('Discard unsaved changes?'),
-    [],
-  );
+  const canLeave = useCallback(() => !dirtyRef.current || confirm('Discard unsaved changes?'), []);
   const searchRef = useRef<HTMLInputElement>(null);
-  const list = useManageList(games, { canLeave, keysEnabled: !coverPickerOpen, searchRef });
+  const list = useManageList(games, {
+    canLeave,
+    keysEnabled: !coverPickerOpen && !ranking,
+    searchRef,
+  });
   const { selected, selectedTitle, forceSelect } = list;
   // What a backlog entry can be marked as a replay of.
   const beatenTitles = useMemo(
-    () => games.filter((g) => g.status !== 'backlog').map((g) => g.title).sort(),
+    () =>
+      games
+        .filter((g) => g.status !== 'backlog')
+        .map((g) => g.title)
+        .sort(),
     [games],
   );
 
@@ -49,47 +55,64 @@ export default function ManageView({ games }: { games: GameWithCover[] }) {
     <div className="manage">
       <div className="manage-list-pane">
         <div className="manage-toolbar">
-          <input
-            ref={searchRef}
-            className="manage-search"
-            type="search"
-            placeholder="Search title or platform  ( / )"
-            value={list.query}
-            onChange={(e) => list.setQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && list.visible[0]) {
-                list.select(list.visible[0].title);
-                e.currentTarget.blur();
-              } else if (e.key === 'Escape') {
-                if (list.query) list.setQuery('');
-                else e.currentTarget.blur();
-              }
-            }}
-          />
-          <AddGameForm onAdded={list.forceSelect} beatenTitles={beatenTitles} />
-          <div className="manage-filters" role="radiogroup" aria-label="Filter">
-            {MANAGE_FILTERS.map(({ id, label }) => (
+          {/* What the pane is: the library to search and filter, or the
+              backlog queue. Search and filter are kept while ranking, so
+              coming back puts you where you were. */}
+          <div className="manage-modes" role="tablist" aria-label="Pane">
+            {([false, true] as const).map((rank) => (
               <button
-                key={id}
+                key={String(rank)}
                 type="button"
-                role="radio"
-                aria-checked={list.filter === id}
-                className={`manage-filter${list.filter === id ? ' manage-filter--active' : ''}`}
-                onClick={() => list.setFilter(id)}
+                role="tab"
+                aria-selected={ranking === rank}
+                className={`lit-tab${ranking === rank ? ' lit-tab--active' : ''}`}
+                onClick={() => setRanking(rank)}
               >
-                {label}
-                <span className="manage-filter-count">{list.counts[id]}</span>
+                {rank ? 'Rank backlog' : 'Games'}
               </button>
             ))}
-            <button
-              type="button"
-              aria-pressed={ranking}
-              className={`manage-filter manage-filter--mode${ranking ? ' manage-filter--active' : ''}`}
-              onClick={() => setRanking((r) => !r)}
-            >
-              Rank backlog
-            </button>
           </div>
+          {!ranking && (
+            <input
+              ref={searchRef}
+              className="manage-search"
+              type="search"
+              placeholder="Search title or platform  ( / )"
+              value={list.query}
+              onChange={(e) => list.setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && list.visible[0]) {
+                  list.select(list.visible[0].title);
+                  e.currentTarget.blur();
+                } else if (e.key === 'Escape') {
+                  if (list.query) list.setQuery('');
+                  else e.currentTarget.blur();
+                }
+              }}
+            />
+          )}
+          {/* In both modes, beside the tabs (manage.css): a game you think
+              of while ranking lands in Unranked, ready to rank. */}
+          <AddGameForm onAdded={list.forceSelect} beatenTitles={beatenTitles} />
+          {!ranking && (
+            <div className="manage-filters">
+              <div className="lamp-group" role="radiogroup" aria-label="Filter">
+                {MANAGE_FILTERS.map(({ id, label }) => (
+                  <LampToggle
+                    key={id}
+                    kind="radio"
+                    on={list.filter === id}
+                    onClick={() => list.setFilter(id)}
+                    label={
+                      <>
+                        {label} <span className="manage-filter-count">{list.counts[id]}</span>
+                      </>
+                    }
+                  />
+                ))}
+              </div>
+            </div>
+          )}
         </div>
         {ranking ? (
           <BacklogRanker games={games} selectedTitle={selectedTitle} onSelect={list.select} />

@@ -297,8 +297,8 @@
 
 /* Platform copies — an either/or set, so they take the app's either/or
    control: the label IS the control, and state is a lit underline rather
-   than a box (.bottom-nav-tab in layout.css, .stats-metric-tab in
-   stats.css). The panel's CRT surface doesn't earn this one an exception;
+   than a box (.bottom-nav-tab in layout.css, .lit-tab in
+   lit-tab.css). The panel's CRT surface doesn't earn this one an exception;
    a control that behaves the same everywhere should look the same
    everywhere, and the underline's bloom is already the same light the
    rest of this panel emits.
