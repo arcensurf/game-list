@@ -1872,13 +1872,18 @@
     "title": "The Legend of Zelda: Ocarina of Time",
     "subtitle": null,
     "platforms": [
-      "N64"
+      "N64",
+      "Switch 2"
     ],
     "extras": [],
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 129
+    "order": 129,
+    "steamAppId": null,
+    "psnNpCommId": null,
+    "xboxTitleId": null,
+    "ffxivLodestoneId": null
   },
   {
     "title": "The Legend of Zelda: Oracle of Ages",
