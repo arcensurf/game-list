@@ -20,10 +20,25 @@
   background: var(--bg-card);
   opacity: 0;
   transform: translateY(6px);
-  filter:
-    brightness(calc(1 - var(--card-dim) * 0.75))
-    saturate(calc(1 - var(--card-dim) * 0.6));
-  transition: filter 0.12s linear;
+  /* The spotlight dim used to be a filter (brightness + saturate) on this
+     element. A filter makes the browser re-render the whole card — cover,
+     HUD, label — offscreen and run the effect over it on every frame
+     --card-dim moves, for every card in the falloff band as you scroll.
+     It's now painted on top by ::after below, which is just an opacity
+     change. The filter also made the card a stacking context, which kept
+     the HUD's z-indexes contained to it; isolation keeps that without
+     the cost.
+
+     --card-shade is the same darkening for the one thing ::after can't
+     reach: the Game of Games border, which sits outside the padding box
+     that overflow: hidden clips to (game-of-games.css slots it into the
+     border's background stack). Declared here rather than on :root so
+     var(--card-dim) resolves against this card's value. */
+  isolation: isolate;
+  --card-shade: linear-gradient(
+    rgba(0, 0, 0, calc(var(--card-dim, 0) * 0.75)),
+    rgba(0, 0, 0, calc(var(--card-dim, 0) * 0.75))
+  );
   scroll-snap-align: center;
 }
 
@@ -37,18 +52,29 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Grain overlay on dim cards — makes the "off" state feel like a tuned-out
-   TV channel so the pop on as they enter the spotlight is more satisfying.
+/* Spotlight dim + grain — the "off" state reads as a tuned-out TV
+   channel, so the pop on as cards enter the spotlight is more satisfying.
    feComponentTransfer stretches the noise to stark black/white so the
-   texture reads clearly without a blend mode. */
+   texture reads clearly without a blend mode.
+
+   One layer does what used to be two (a brightness filter on the card,
+   then grain on top of it, which the filter darkened too). The old stack
+   left (1 - 0.75·dim)² of the cover showing, so that's what the opacity
+   lets through; the 80% black over the grain is what the filter used to
+   take off it, which makes fully dim match exactly and the short falloff
+   band between come out a touch grainier. The saturate() half of the
+   filter is gone: at 6% of the cover showing, there's no colour left to
+   see it in. */
 .game-card::after {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: 5;
-  opacity: calc(var(--card-dim, 0) * 0.75);
-  background-image: var(--grain-tile);
+  opacity: calc(1 - (1 - var(--card-dim, 0) * 0.75) * (1 - var(--card-dim, 0) * 0.75));
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.8)),
+    var(--grain-tile);
   transition: opacity 0.12s linear;
   animation: grain-static 0.6s steps(5) infinite;
 }
@@ -319,9 +345,16 @@ body.lights-on .card-wrapper {
    treatment live in card-hud.css, since every card uses the HUD. */
 .game-card-info {
   position: absolute;
-  inset: 0;
+  /* Bleeds 1px past the cover on every side. The cover's box is
+     fractional (1fr column x 2/3 aspect-ratio), and the img and this
+     overlay snap to device pixels independently, so an exact inset: 0
+     sometimes lands a hairline short and lets the poster show along an
+     edge. The cover's overflow: hidden trims the bleed back to exactly
+     the image's own edge. Padding grows by the same 1px to keep the
+     content where it was. */
+  inset: -1px;
   z-index: 10;
-  padding: 0.9rem 0.75rem 0.7rem;
+  padding: calc(0.9rem + 1px) calc(0.75rem + 1px) calc(0.7rem + 1px);
 }
 
 .game-card-title {

@@ -13,8 +13,8 @@ type TrackedCard = {
 };
 
 // Updates each .game-card's --card-dim based on distance from viewport
-// center (0 = fully lit, 1 = fully dim). CSS derives brightness,
-// saturation, and grain-overlay opacity from that single value.
+// center (0 = fully lit, 1 = fully dim). CSS derives the darkening +
+// grain overlay (game-card.css) from that single value.
 // When `enabled` is false, clears the inline styles so CSS can take over
 // and paint every card at full brightness.
 export function useCardSpotlight(enabled: boolean = true) {
