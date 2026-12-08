@@ -46,11 +46,11 @@ export default function PublishButton() {
   return (
     <div className="publish-wrapper">
       <button
-        className={`publish-btn ${state}`}
+        className={`dev-btn publish-btn publish-btn--${state}`}
         onClick={handlePublish}
         disabled={state === 'publishing'}
       >
-        {state === 'publishing' ? 'Publishing...' : state === 'done' ? 'Published!' : 'Publish'}
+        {state === 'publishing' ? 'Publishing…' : state === 'done' ? 'Published' : 'Publish'}
       </button>
       {state === 'error' && (
         <span className="publish-error">Failed (see console)</span>

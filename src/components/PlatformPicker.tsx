@@ -64,30 +64,27 @@ export default function PlatformPicker({
 
   return (
     <div className="platform-picker">
-      <div className="platform-picker-header">
-        <span className="form-field-label">Platforms</span>
-        {selected.length > 0 && (
-          <div className="platform-pills-list">
-            {selected.map((p) => (
-              <span
-                key={p}
-                className={`platform-pill${isKnown(p) ? '' : ' platform-pill--custom'}`}
-                style={isKnown(p) ? { background: PLATFORM_COLORS[p] } : undefined}
+      {selected.length > 0 && (
+        <div className="platform-pills-list">
+          {selected.map((p) => (
+            <span
+              key={p}
+              className={`platform-pill${isKnown(p) ? '' : ' platform-pill--custom'}`}
+              style={isKnown(p) ? { background: PLATFORM_COLORS[p] } : undefined}
+            >
+              {p}
+              <button
+                type="button"
+                className="platform-pill-remove"
+                onClick={() => remove(p)}
+                aria-label={`Remove ${p}`}
               >
-                {p}
-                <button
-                  type="button"
-                  className="platform-pill-remove"
-                  onClick={() => remove(p)}
-                  aria-label={`Remove ${p}`}
-                >
-                  ×
-                </button>
-              </span>
-            ))}
-          </div>
-        )}
-      </div>
+                ×
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
       <div className="platform-picker-search">
         <input
           ref={inputRef}

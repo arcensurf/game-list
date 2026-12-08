@@ -1,13 +1,13 @@
 import type { LinkKind, LinkTarget } from '../utils/lineupLink';
 import { extraGroupFor } from '../utils/lineupLink';
 import LampToggle from './LampToggle';
+import { EditorRow } from './EditorSection';
 
 /**
  * Ties a lineup entry to a game already beaten, as a replay of it (a
  * remake, a new platform) or an extra for it (an expansion, a DLC).
  * Either way it folds into that game once it's finished rather than
- * becoming a game of its own (utils/replayFold.ts). Shared by Add Game
- * and the editor.
+ * becoming a game of its own (utils/replayFold.ts).
  */
 export default function LineupLinkFields({
   idPrefix,
@@ -45,23 +45,29 @@ export default function LineupLinkFields({
           ? `Saving adds this to ${of}'s ${filed} and this entry goes.`
           : `Once beaten, it joins ${of}'s ${filed} instead of becoming a new game.`;
 
+  const hintRow = hint && <span className="editor-hint">{hint}</span>;
+
+  // Rows, not a block of its own: they sit in the editor's Status section
+  // on its label column. The hint goes under whichever row comes last.
   return (
-    <div className="lineup-link">
+    <>
       {/* Toggles, not a radio pair: most entries are neither, so both
           start off, and pressing the lit one turns it off again. */}
-      <div className="lamp-group" role="group" aria-label="Link to a beaten game">
-        {(['replay', 'extra'] as const).map((k) => (
-          <LampToggle
-            key={k}
-            on={kind === k}
-            label={k === 'replay' ? 'Replay' : 'Extra'}
-            onClick={() => onKind(kind === k ? 'none' : k)}
-          />
-        ))}
-      </div>
+      <EditorRow label="Link">
+        <div className="lamp-group" role="group" aria-label="Link to a beaten game">
+          {(['replay', 'extra'] as const).map((k) => (
+            <LampToggle
+              key={k}
+              on={kind === k}
+              label={k === 'replay' ? 'Replay' : 'Extra'}
+              onClick={() => onKind(kind === k ? 'none' : k)}
+            />
+          ))}
+        </div>
+      </EditorRow>
       {kind !== 'none' && (
-        <label>
-          {kind === 'replay' ? 'Replay of' : 'Extra for'}
+        <label className="editor-row">
+          <span className="editor-row-label">{kind === 'replay' ? 'Replay of' : 'Extra for'}</span>
           <input
             type="text"
             list={`${idPrefix}-link-targets`}
@@ -74,11 +80,12 @@ export default function LineupLinkFields({
               <option key={t.title} value={t.title} />
             ))}
           </datalist>
+          {kind === 'replay' && hintRow}
         </label>
       )}
       {kind === 'extra' && (
-        <label>
-          Goes in
+        <label className="editor-row">
+          <span className="editor-row-label">Goes in</span>
           <input
             type="text"
             list={`${idPrefix}-link-groups`}
@@ -91,9 +98,9 @@ export default function LineupLinkFields({
               <option key={g} value={g} />
             ))}
           </datalist>
+          {hintRow}
         </label>
       )}
-      {hint && <span className="edit-replay-hint lineup-link-hint">{hint}</span>}
-    </div>
+    </>
   );
 }

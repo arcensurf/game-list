@@ -27,10 +27,11 @@ export default function ReleaseDateField({
         : `Out already (${formatRelease(date)})`;
 
   return (
-    <label htmlFor={id}>
-      Release
+    <label htmlFor={id} className="editor-row">
+      <span className="editor-row-label">Release</span>
       <input
         id={id}
+        className="editor-figure"
         type="text"
         inputMode="numeric"
         value={value}
@@ -39,7 +40,7 @@ export default function ReleaseDateField({
         aria-invalid={!ok}
       />
       {hint && (
-        <span className={`edit-replay-hint${ok ? '' : ' edit-replay-hint--error'}`}>{hint}</span>
+        <span className={`editor-hint${ok ? '' : ' editor-hint--error'}`}>{hint}</span>
       )}
     </label>
   );

@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { GameWithCover } from '../types/game';
+import type { GameStatus, GameWithCover } from '../types/game';
 import { useManageList } from '../hooks/useManageList';
 import { MANAGE_FILTERS } from '../utils/manageFilters';
 import type { LinkTarget } from '../utils/lineupLink';
-import AddGameForm from './AddGameForm';
 import BacklogRanker from './BacklogRanker';
 import CoverPicker from './CoverPicker';
 import LampToggle from './LampToggle';
@@ -17,8 +16,16 @@ export default function ManageView({ games }: { games: GameWithCover[] }) {
   const [coverPickerOpen, setCoverPickerOpen] = useState(false);
   // The list pane swaps to the backlog queue; the editor stays beside it.
   const [ranking, setRanking] = useState(false);
+  // A game being added: the editor shows a blank form for it, starting
+  // on the list it'll most likely go on (the lineup, while ranking).
+  const [draft, setDraft] = useState<GameStatus | null>(null);
 
-  const canLeave = useCallback(() => !dirtyRef.current || confirm('Discard unsaved changes?'), []);
+  // Asked before the editor's game changes. Leaving a draft drops it.
+  const canLeave = useCallback(() => {
+    const ok = !dirtyRef.current || confirm('Discard unsaved changes?');
+    if (ok) setDraft(null);
+    return ok;
+  }, []);
   const searchRef = useRef<HTMLInputElement>(null);
   const list = useManageList(games, {
     canLeave,
@@ -26,6 +33,18 @@ export default function ManageView({ games }: { games: GameWithCover[] }) {
     searchRef,
   });
   const { selected, selectedTitle, forceSelect } = list;
+  // While drafting, the list's own selection is hidden rather than gone,
+  // so picking that same row has to leave the draft by hand.
+  const pick = useCallback(
+    (title: string) => {
+      if (!draft) list.select(title);
+      else if (canLeave()) forceSelect(title);
+    },
+    [draft, list, canLeave, forceSelect],
+  );
+  const startDraft = () => {
+    if (canLeave()) setDraft(ranking ? 'backlog' : 'beaten');
+  };
   // What a lineup entry can be linked to, as a replay or an extra: the
   // beaten games, with the groups their extras are already filed under.
   const linkTargets = useMemo<LinkTarget[]>(
@@ -84,7 +103,7 @@ export default function ManageView({ games }: { games: GameWithCover[] }) {
               onChange={(e) => list.setQuery(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && list.visible[0]) {
-                  list.select(list.visible[0].title);
+                  pick(list.visible[0].title);
                   e.currentTarget.blur();
                 } else if (e.key === 'Escape') {
                   if (list.query) list.setQuery('');
@@ -94,8 +113,15 @@ export default function ManageView({ games }: { games: GameWithCover[] }) {
             />
           )}
           {/* In both modes, beside the tabs (manage.css): a game you think
-              of while ranking lands in Unranked, ready to rank. */}
-          <AddGameForm onAdded={list.forceSelect} linkTargets={linkTargets} />
+              of while ranking starts on the lineup, and lands in Unranked. */}
+          <button
+            type="button"
+            className={`manage-add dev-btn${draft ? ' dev-btn--primary' : ''}`}
+            onClick={startDraft}
+            aria-pressed={!!draft}
+          >
+            + Add game
+          </button>
           {!ranking && (
             <div className="manage-filters">
               <div className="lamp-group" role="radiogroup" aria-label="Filter">
@@ -117,7 +143,7 @@ export default function ManageView({ games }: { games: GameWithCover[] }) {
           )}
         </div>
         {ranking ? (
-          <BacklogRanker games={games} selectedTitle={selectedTitle} onSelect={list.select} />
+          <BacklogRanker games={games} selectedTitle={draft ? null : selectedTitle} onSelect={pick} />
         ) : list.visible.length === 0 ? (
           <p className="manage-empty">Nothing matches.</p>
         ) : (
@@ -126,8 +152,8 @@ export default function ManageView({ games }: { games: GameWithCover[] }) {
               <ManageRow
                 key={game.title}
                 game={game}
-                selected={game.title === selectedTitle}
-                onSelect={list.select}
+                selected={!draft && game.title === selectedTitle}
+                onSelect={pick}
               />
             ))}
           </ul>
@@ -135,13 +161,18 @@ export default function ManageView({ games }: { games: GameWithCover[] }) {
       </div>
 
       <aside className="manage-editor-pane">
-        {selected ? (
+        {selected || draft ? (
           <ManageEditor
             game={selected}
+            draft={draft}
             linkTargets={linkTargets}
             onPickCover={() => setCoverPickerOpen(true)}
-            onSaved={list.forceSelect}
-            onDeleted={() => list.forceSelect(list.neighbourOf(selected.title))}
+            onSaved={(title) => {
+              setDraft(null);
+              forceSelect(title);
+            }}
+            onDeleted={() => selected && forceSelect(list.neighbourOf(selected.title))}
+            onDiscard={() => setDraft(null)}
             onDirtyChange={onDirtyChange}
           />
         ) : (
@@ -151,7 +182,7 @@ export default function ManageView({ games }: { games: GameWithCover[] }) {
         )}
       </aside>
 
-      {coverPickerOpen && selected && (
+      {coverPickerOpen && selected && !draft && (
         <CoverPicker
           title={selected.title}
           sgdbId={selected.sgdbId}
