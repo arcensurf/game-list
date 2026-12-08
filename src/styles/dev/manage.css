@@ -352,7 +352,8 @@
   gap: var(--space-tight) var(--space-2);
 }
 
-.edit-game-form label .field-hint {
+.edit-game-form label .field-hint,
+.edit-game-form label .edit-replay-hint {
   grid-column: 2;
   margin-top: 0;
 }
@@ -508,4 +509,15 @@
   margin-top: var(--space-1);
   font-size: var(--type-meta);
   color: var(--text-muted);
+}
+
+.edit-replay-hint--error {
+  color: #f87171;
+}
+
+.backlog-ranker-release {
+  font-family: var(--font-figure);
+  font-size: var(--type-meta);
+  color: var(--text-muted);
+  white-space: nowrap;
 }

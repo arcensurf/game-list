@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { AchievementData, ExtraContent, GameStatus, GameWithCover, PlatformLibraryEntry } from '../types/game';
 import LampToggle from './LampToggle';
 import StatusLamps from './StatusLamps';
+import ReleaseDateField from './ReleaseDateField';
+import { releaseDateOk } from '../utils/releaseDate';
 import { buildTitleIndex, normalizeTitle, PLATFORM_FAMILIES } from '../utils/achievementMatch';
 import { DATA_BASE } from '../utils/dataBase';
 import PlatformPicker from './PlatformPicker';
@@ -157,6 +159,8 @@ export default function EditGameForm({
   const editFfxivLodestoneId = touching(setFfxivLodestoneId, touch);
   const [status, setStatusRaw] = useState<GameStatus>(game.status ?? 'beaten');
   const [replayOf, setReplayOfRaw] = useState(game.replayOf ?? '');
+  const [releaseDate, setReleaseDateRaw] = useState(game.releaseDate ?? '');
+  const setReleaseDate = touching(setReleaseDateRaw, touch);
   const setReplayOf = touching(setReplayOfRaw, touch);
   const [addedAt, setAddedAt] = useState(game.addedAt ?? '');
   const [beatenAt, setBeatenAt] = useState(game.beatenAt ?? '');
@@ -287,6 +291,12 @@ export default function EditGameForm({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    // Only checked where it shows; a bad one left behind on a game moved
+    // to Beaten is dropped rather than blocking the save.
+    if (isBacklog && !releaseDateOk(releaseDate)) {
+      setError('Release date must be 2027, 2027-03 or 2027-03-12');
+      return;
+    }
     setSaving(true);
 
     try {
@@ -310,6 +320,7 @@ export default function EditGameForm({
           // Sent whatever the status: switching a replay to Beaten is how
           // it gets folded into its original (the API does the fold).
           replayOf: replayOf.trim() || null,
+          releaseDate: releaseDateOk(releaseDate) ? releaseDate.trim() || null : null,
         }),
       });
 
@@ -434,6 +445,10 @@ export default function EditGameForm({
                 </span>
               )}
             </label>
+          )}
+          {/* Lineup only, like the replay link: kept but hidden once beaten. */}
+          {isBacklog && (
+            <ReleaseDateField id="edit-release-date" value={releaseDate} onChange={setReleaseDate} />
           )}
           {!isBacklog && (
             <div className="form-field">

@@ -39,6 +39,22 @@ describe('splitBacklog', () => {
     expect(queue).toEqual([]);
     expect(rest.map((g) => g.title)).toEqual(['Done']);
   });
+
+  it('holds games that are not out yet apart, soonest first, rank or not', () => {
+    const now = new Date('2027-01-10T12:00:00');
+    const { queue, upcoming, rest } = splitBacklog(
+      [
+        game('Later', { releaseDate: '2027' }),
+        game('Ranked early', { releaseDate: '2027-02-01', backlogRank: 1 }),
+        game('Out', { releaseDate: '2027-01-02', backlogRank: 2 }),
+        game('Old'),
+      ],
+      now,
+    );
+    expect(upcoming.map((g) => g.title)).toEqual(['Ranked early', 'Later']);
+    expect(queue.map((g) => g.title)).toEqual(['Out']);
+    expect(rest.map((g) => g.title)).toEqual(['Old']);
+  });
 });
 
 describe('moveTitle', () => {

@@ -2,7 +2,7 @@ import type React from 'react';
 import type { GameWithCover } from '../types/game';
 import PlatformBadge from './PlatformBadge';
 import BacklogAge from './BacklogAge';
-import BacklogBill from './BacklogBill';
+import BacklogBill, { ComingSoon } from './BacklogBill';
 import SystemHeading from './SystemHeading';
 import { getLightColor } from '../utils/platformColors';
 import { splitBacklog } from '../utils/backlogQueue';
@@ -36,13 +36,13 @@ export default function BacklogList({ games }: { games: GameWithCover[] }) {
   if (games.length === 0) {
     return (
       <p className="backlog-empty">
-        No games in the backlog.
+        No games in the lineup.
       </p>
     );
   }
 
   // The queued games are on the bill, so the shelves hold the rest.
-  const { queue, rest } = splitBacklog(games);
+  const { queue, upcoming, rest } = splitBacklog(games);
   const systems = groupBySystem(rest);
   // The entrance cascade runs down the whole page rather than restarting
   // per section, so section breaks don't stutter it.
@@ -51,7 +51,10 @@ export default function BacklogList({ games }: { games: GameWithCover[] }) {
   return (
     <div className="backlog-manifest">
       <BacklogBill queue={queue} />
-      {queue.length > 0 && rest.length > 0 && <p className="backlog-someday">Someday</p>}
+      <ComingSoon games={upcoming} />
+      {(queue.length > 0 || upcoming.length > 0) && rest.length > 0 && (
+        <p className="backlog-someday">Someday</p>
+      )}
       {/* --system-color scopes to the whole section, not just the heading,
           so the spine down the list runs in the platform's colour too
           (backlog.css maps it onto --trace-color). */}
@@ -113,7 +116,7 @@ function BacklogBand({ game, index }: { game: GameWithCover; index: number }) {
           ))}
         </div>
       )}
-      <BacklogAge addedAt={game.addedAt} />
+      <BacklogAge addedAt={game.addedAt} releaseDate={game.releaseDate} />
     </li>
   );
 }

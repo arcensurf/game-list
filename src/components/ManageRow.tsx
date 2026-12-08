@@ -2,6 +2,7 @@ import { memo, useEffect, useRef } from 'react';
 import type { GameWithCover } from '../types/game';
 import { hasNoCover, isUnmatched } from '../utils/manageFilters';
 import PlatformBadge from './PlatformBadge';
+import { formatRelease, isUpcoming } from '../utils/releaseDate';
 
 function ManageRow({
   game,
@@ -45,7 +46,12 @@ function ManageRow({
         ))}
       </span>
       <span className="manage-row-flags">
-        {backlog && <span className="manage-flag manage-flag--backlog">Backlog</span>}
+        {backlog && <span className="manage-flag manage-flag--backlog">Lineup</span>}
+        {backlog && game.releaseDate && isUpcoming(game.releaseDate) && (
+          <span className="manage-flag manage-flag--backlog" title={`Out ${formatRelease(game.releaseDate)}`}>
+            Upcoming
+          </span>
+        )}
         {backlog && game.replayOf && (
           <span className="manage-flag manage-flag--backlog" title={`Replay of ${game.replayOf}`}>
             Replay

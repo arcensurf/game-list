@@ -3,10 +3,10 @@ import LampToggle from './LampToggle';
 
 const STATUSES: { id: GameStatus; label: string }[] = [
   { id: 'beaten', label: 'Beaten' },
-  { id: 'backlog', label: 'Backlog' },
+  { id: 'backlog', label: 'Lineup' },
 ];
 
-/** Beaten / Backlog as a pair of lamp keys, one lit: the editor's status
+/** Beaten / Lineup as a pair of lamp keys, one lit: the editor's status
     and the Add Game popup's "which list". */
 export default function StatusLamps({
   value,

@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import type { GameWithCover } from '../types/game';
 import { daysOnBacklog } from '../utils/backlogAge';
+import { daysUntil, formatRelease, waitingSince } from '../utils/releaseDate';
 import { fitToWidth } from '../utils/fitToWidth';
 import { stackTitle } from '../utils/backlogQueue';
 import { PLATFORM_COLORS } from '../utils/platformColors';
@@ -89,7 +90,8 @@ export default function BacklogBill({ queue }: { queue: GameWithCover[] }) {
   if (!headliner) return null;
   const support = others.slice(0, 2);
   const undercard = others.slice(2);
-  const days = daysOnBacklog(headliner.addedAt);
+  const since = waitingSince(headliner.addedAt, headliner.releaseDate);
+  const days = daysOnBacklog(since);
   // The poster's "venues": every platform on the bill, in billing order.
   const platforms = [...new Set(queue.flatMap((g) => g.platforms))];
 
@@ -100,7 +102,7 @@ export default function BacklogBill({ queue }: { queue: GameWithCover[] }) {
         {/* Folded by hand, so never quite on the halves or thirds. */}
         <Crease dir="h" at="47%" tilt="0.6deg" />
         <Crease dir="v" at="53.5%" tilt="-0.9deg" />
-        <p className="poster-presents">The backlog presents</p>
+        <p className="poster-presents">The lineup presents</p>
         {/* Stacked a few words to a line, each line stretched to the
             sheet: a headliner's name filling the top of the poster. */}
         <h2 className="poster-headliner" aria-label={headliner.title}>
@@ -119,7 +121,10 @@ export default function BacklogBill({ queue }: { queue: GameWithCover[] }) {
             waiting for its night. Bottom left, clear of the flyer pasted
             over the other corner. */}
         {days !== null && (
-          <p className="poster-wait" title={`Added ${headliner.addedAt}`}>
+          <p
+            className="poster-wait"
+            title={since === headliner.addedAt ? `Added ${since}` : `Out ${since}`}
+          >
             <span className="poster-wait-days">{days}</span>
             <span className="poster-wait-label">{days === 1 ? 'day' : 'days'} waiting</span>
           </p>
@@ -163,6 +168,45 @@ export default function BacklogBill({ queue }: { queue: GameWithCover[] }) {
           <p className="poster-venues">{platforms.join(' · ')}</p>
         </article>
       )}
+    </section>
+  );
+}
+
+/**
+ * What's on the lineup but not out yet, as a handbill pasted under the
+ * bill: a tour's dates, soonest first, the date in the ink and the act
+ * after it. A date known to the day also counts down. Each comes off
+ * on its release day and joins the shelves, ready to queue.
+ */
+export function ComingSoon({ games }: { games: GameWithCover[] }) {
+  if (games.length === 0) return null;
+  return (
+    <section className="backlog-coming" aria-label="Coming soon">
+      <article className="poster poster--coming" style={inkStyle(games[0].platforms[0])}>
+        <span className="poster-paper" aria-hidden />
+        <Crease dir="h" at="52%" tilt="0.7deg" />
+        <p className="poster-presents">Coming soon</p>
+        <ol className="poster-dates">
+          {games.map((game) => {
+            const days = daysUntil(game.releaseDate);
+            return (
+              <li key={game.title} className="poster-date-row">
+                <span className="poster-date">{formatRelease(game.releaseDate as string)}</span>
+                <span className="poster-date-act">
+                  {game.title}
+                  {game.replayOf && <Encore of={game.replayOf} />}
+                  <span className="poster-date-venue">{game.platforms[0]}</span>
+                </span>
+                {days !== null && (
+                  <span className="poster-date-countdown">
+                    {days === 1 ? 'Tomorrow' : `${days} days`}
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </article>
     </section>
   );
 }

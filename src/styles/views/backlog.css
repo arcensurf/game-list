@@ -778,6 +778,106 @@
   }
 }
 
+/* ── Coming soon ──
+   The games not out yet, as a handbill pasted under the bill: a tour's
+   list of dates, the date in the ink and the act after it. Its own
+   stock and its own lean, and the same torn edge as the flyer. */
+.backlog-coming {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 3rem;
+  padding: 0 0.5rem;
+}
+
+.poster--coming {
+  --paper: #ddd5bf;
+  --torn: polygon(
+    2.4px 2.4px, 12.5% 1.2px, 25.0% 0.4px, 37.5% 1.1px,
+    50.0% 0.3px, 62.5% 0.9px, 75.0% 0.2px, 87.5% 1.0px,
+    calc(100% - 2.2px) 2.2px, calc(100% - 0.8px) 12.5%, calc(100% - 0.2px) 25.0%, calc(100% - 1.0px) 37.5%,
+    calc(100% - 0.3px) 50.0%, calc(100% - 0.6px) 62.5%, calc(100% - 1.1px) 75.0%, calc(100% - 0.4px) 87.5%,
+    calc(100% - 2.6px) calc(100% - 2.6px), 87.5% calc(100% - 0.6px), 75.0% calc(100% - 1.2px), 62.5% calc(100% - 0.3px),
+    50.0% calc(100% - 0.9px), 37.5% calc(100% - 0.2px), 25.0% calc(100% - 1.0px), 12.5% calc(100% - 0.5px),
+    2.0px calc(100% - 2.0px), 0.9px 87.5%, 0.3px 75.0%, 1.1px 62.5%,
+    0.4px 50.0%, 0.8px 37.5%, 0.2px 25.0%, 1.0px 12.5%
+  );
+  width: min(100%, 34rem);
+  padding: 1.9rem 1.75rem 1.6rem;
+  rotate: 0.9deg;
+  animation-delay: 320ms;
+}
+
+.poster--coming::before {
+  left: 50%;
+  translate: -50% 0;
+  rotate: 3deg;
+}
+
+.poster-dates {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.poster-date-row {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0 1rem;
+  padding: 0.45rem 0;
+}
+
+.poster-date-row + .poster-date-row {
+  border-top: 1px dotted rgba(28, 24, 20, 0.35);
+}
+
+.poster-date {
+  font-family: var(--font-display);
+  font-size: var(--type-meta);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.poster-date-act {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  line-height: 1.05;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--black);
+}
+
+.poster-date-venue {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: var(--type-label);
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  opacity: 0.65;
+}
+
+.poster-date-countdown {
+  font-family: var(--font-display);
+  font-size: var(--type-label);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+@media (max-width: 640px) {
+  .poster-date-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .poster-date {
+    grid-column: 1 / -1;
+  }
+}
+
 /* Where the bill ends and the shelves of everything unqueued begin. */
 .backlog-someday {
   margin: 0 0 1.75rem;

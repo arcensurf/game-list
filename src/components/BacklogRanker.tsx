@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { GameWithCover } from '../types/game';
 import { MAX_QUEUE, moveTitle, splitBacklog } from '../utils/backlogQueue';
+import { formatRelease } from '../utils/releaseDate';
 
 const sameOrder = (a: string[], b: string[]) => a.length === b.length && a.every((t, i) => t === b[i]);
 
@@ -19,7 +20,7 @@ export default function BacklogRanker({
   selectedTitle: string | null;
   onSelect: (title: string) => void;
 }) {
-  const { queue, rest } = splitBacklog(games.filter((g) => g.status === 'backlog'));
+  const { queue, upcoming, rest } = splitBacklog(games.filter((g) => g.status === 'backlog'));
   const saved = queue.map((g) => g.title);
 
   // The order as last sent, shown until the refetch brings it back.
@@ -139,6 +140,34 @@ export default function BacklogRanker({
             );
           })}
         </ol>
+      )}
+
+      {/* Not out yet, so nothing to rank: each drops into Unranked on
+          its release day. */}
+      {upcoming.length > 0 && (
+        <>
+          <h3 className="backlog-ranker-heading">
+            Upcoming <span className="backlog-ranker-count">{upcoming.length}</span>
+          </h3>
+          <ul className="backlog-ranker-list">
+            {upcoming.map((game) => (
+              <li
+                key={game.title}
+                className={`backlog-ranker-row${game.title === selectedTitle ? ' backlog-ranker-row--selected' : ''}`}
+              >
+                <span />
+                <span className="backlog-ranker-rank">–</span>
+                <button type="button" className="backlog-ranker-title" onClick={() => onSelect(game.title)}>
+                  {game.title}
+                  <span className="backlog-ranker-platform">{game.platforms[0]}</span>
+                </button>
+                <span className="backlog-ranker-release">
+                  {formatRelease(game.releaseDate as string)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
 
       <h3 className="backlog-ranker-heading">

@@ -6,7 +6,7 @@ export type ManageFilter = 'all' | 'beaten' | 'backlog' | 'gog' | 'no-cover' | '
 export const MANAGE_FILTERS: { id: ManageFilter; label: string }[] = [
   { id: 'all', label: 'All' },
   { id: 'beaten', label: 'Beaten' },
-  { id: 'backlog', label: 'Backlog' },
+  { id: 'backlog', label: 'Lineup' },
   { id: 'gog', label: 'Game of Games' },
   { id: 'no-cover', label: 'No cover' },
   { id: 'unmatched', label: 'Unmatched' },

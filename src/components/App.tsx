@@ -61,7 +61,7 @@ export default function App() {
               {gogOnly
                 ? 'Games of Games'
                 : backlogView
-                  ? 'in the backlog'
+                  ? 'in the lineup'
                   : manageView
                     ? 'entries'
                     : 'games completed'}

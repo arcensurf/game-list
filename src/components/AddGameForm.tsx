@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import type { GameStatus } from '../types/game';
 import StatusLamps from './StatusLamps';
+import ReleaseDateField from './ReleaseDateField';
+import { releaseDateOk } from '../utils/releaseDate';
 
 // Two-step add: this only creates the entry. The rest of the details
 // (platforms, extras, cover) are filled in by the Manage view's editor,
@@ -16,14 +18,18 @@ export default function AddGameForm({
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState('');
   // A remake or new platform of something already beaten: it goes in the
-  // backlog linked to the original, and folds into it once finished.
+  // lineup linked to the original, and folds into it once finished.
   const [replayOf, setReplayOf] = useState('');
   // Which list it's going on, chosen up front with the same toggle the
   // editor uses. It used to be two submit buttons, one pre-highlighted,
   // which read as a selector rather than as two separate actions.
   const [status, setStatus] = useState<GameStatus>('beaten');
-  // Only a backlog entry can be a replay (see the dev API's add-game).
+  // Only a lineup entry can be a replay (see the dev API's add-game).
   const replay = status === 'backlog' ? replayOf.trim() : '';
+  // Only on the lineup, like a replay: it's what holds a game back from
+  // the queue until it's out.
+  const [releaseDate, setReleaseDate] = useState('');
+  const release = status === 'backlog' ? releaseDate.trim() : '';
   const [error, setError] = useState('');
 
   const submit = async () => {
@@ -31,6 +37,10 @@ export default function AddGameForm({
     const trimmed = title.trim();
     if (!trimmed) {
       setError('Title required');
+      return;
+    }
+    if (!releaseDateOk(release)) {
+      setError('Release date must be 2027, 2027-03 or 2027-03-12');
       return;
     }
 
@@ -44,6 +54,7 @@ export default function AddGameForm({
           platforms: [],
           status,
           replayOf: replay || null,
+          releaseDate: release || null,
         }),
       });
     } catch {
@@ -72,6 +83,7 @@ export default function AddGameForm({
     onAdded(trimmed);
     setTitle('');
     setReplayOf('');
+    setReleaseDate('');
     setStatus('beaten');
     setOpen(false);
   };
@@ -122,11 +134,14 @@ export default function AddGameForm({
                 </datalist>
                 {replay && (
                   <span className="edit-replay-hint">
-                    Goes in the backlog. Once beaten, it adds its platform to {replay} instead of
+                    Goes in the lineup. Once beaten, it adds its platform to {replay} instead of
                     becoming a new game.
                   </span>
                 )}
               </label>
+            )}
+            {status === 'backlog' && (
+              <ReleaseDateField id="add-release-date" value={releaseDate} onChange={setReleaseDate} />
             )}
             <div className="add-game-actions">
               <button type="button" onClick={() => setOpen(false)}>

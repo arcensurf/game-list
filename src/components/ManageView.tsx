@@ -68,7 +68,7 @@ export default function ManageView({ games }: { games: GameWithCover[] }) {
                 className={`lit-tab${ranking === rank ? ' lit-tab--active' : ''}`}
                 onClick={() => setRanking(rank)}
               >
-                {rank ? 'Rank backlog' : 'Games'}
+                {rank ? 'Rank lineup' : 'Games'}
               </button>
             ))}
           </div>

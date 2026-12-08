@@ -47,6 +47,13 @@ export interface Game {
    * beaten date stands) instead of becoming a game of its own.
    */
   replayOf?: string | null;
+  /**
+   * On a lineup entry, when it comes out: `2027`, `2027-03` or
+   * `2027-03-12`, as precise as it's been announced (utils/releaseDate.ts).
+   * Until then it's billed as coming soon and can't be queued; whether
+   * it's out is worked out from the date, so release day needs no edit.
+   */
+  releaseDate?: string | null;
   steamAppId?: number | null;
   psnNpCommId?: string | null;
   xboxTitleId?: string | null;

@@ -1,5 +1,6 @@
 import type { Plugin } from 'vite';
 import { foldReplay } from './src/utils/replayFold';
+import { RELEASE_DATE_RE, isUpcoming } from './src/utils/releaseDate';
 import { readFileSync, writeFileSync, existsSync, mkdirSync, unlinkSync, statSync, renameSync } from 'fs';
 import { resolve, extname, basename } from 'path';
 import { readdirSync } from 'fs';
@@ -465,13 +466,29 @@ export default function devApiPlugin(): Plugin {
 
           if (req.url === '/api/add-game') {
             const body = JSON.parse(await parseBody(req));
-            const { title, subtitle, platforms, status, replayOf } = body as {
+            const { title, subtitle, platforms, status, replayOf, releaseDate } = body as {
               title: string;
               subtitle?: string | null;
               platforms: string[];
               status?: 'beaten' | 'backlog';
               replayOf?: string | null;
+              releaseDate?: string | null;
             };
+
+            // A release date only means something on the lineup: it's
+            // what holds a game back from the queue until it's out.
+            if (releaseDate != null && (status !== 'backlog' || !RELEASE_DATE_RE.test(releaseDate))) {
+              res.writeHead(400, { 'Content-Type': 'application/json' });
+              res.end(
+                JSON.stringify({
+                  error:
+                    status !== 'backlog'
+                      ? 'only a lineup game takes a release date'
+                      : 'release date must be YYYY, YYYY-MM or YYYY-MM-DD',
+                }),
+              );
+              return;
+            }
 
             const games = readJson(gamesPath) as GameEntry[];
 
@@ -552,6 +569,7 @@ export default function devApiPlugin(): Plugin {
                 ? { status: 'backlog', addedAt: new Date().toISOString().slice(0, 10) }
                 : { beatenAt: new Date().toISOString().slice(0, 10) }),
               ...(replayOf ? { replayOf } : {}),
+              ...(releaseDate ? { releaseDate } : {}),
             });
 
             renumberOrders(games);
@@ -674,11 +692,12 @@ export default function devApiPlugin(): Plugin {
             // the fields above: a key that's absent means "leave it alone",
             // so an older caller can't wipe a date it never knew about.
             // Present-but-null is how a date gets cleared back to unknown.
-            const { status, addedAt, beatenAt, replayOf } = body as {
+            const { status, addedAt, beatenAt, replayOf, releaseDate } = body as {
               status?: 'beaten' | 'backlog';
               addedAt?: string | null;
               beatenAt?: string | null;
               replayOf?: string | null;
+              releaseDate?: string | null;
             };
             const isDateOrNull = (v: unknown) =>
               v === null || (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v));
@@ -696,7 +715,11 @@ export default function devApiPlugin(): Plugin {
                         ? 'dates must be YYYY-MM-DD or null'
                         : 'replayOf' in body && replayOf !== null && typeof replayOf !== 'string'
                           ? 'replayOf must be a title or null'
-                          : null;
+                          : 'releaseDate' in body &&
+                              releaseDate !== null &&
+                              !(typeof releaseDate === 'string' && RELEASE_DATE_RE.test(releaseDate))
+                            ? 'release date must be YYYY, YYYY-MM or YYYY-MM-DD, or null'
+                            : null;
             if (invalid) {
               res.writeHead(400, { 'Content-Type': 'application/json' });
               res.end(JSON.stringify({ error: invalid }));
@@ -762,6 +785,15 @@ export default function devApiPlugin(): Plugin {
             if ('replayOf' in body) {
               if (replayOf) game.replayOf = replayOf;
               else delete game.replayOf;
+            }
+            if ('releaseDate' in body) {
+              if (releaseDate) game.releaseDate = releaseDate;
+              else delete game.releaseDate;
+            }
+            // Pushed back past today: it isn't out, so it leaves the queue.
+            if (game.status === 'backlog' && isUpcoming(game.releaseDate as string | undefined) && game.backlogRank != null) {
+              game.backlogRank = null;
+              renumberBacklogRanks(games);
             }
 
             // Saved as beaten while linked: it's a replay finished, so it
@@ -895,7 +927,15 @@ export default function devApiPlugin(): Plugin {
             );
             if (notBacklog.length) {
               res.writeHead(400, { 'Content-Type': 'application/json' });
-              res.end(JSON.stringify({ error: `Not in the backlog: ${notBacklog.join(', ')}` }));
+              res.end(JSON.stringify({ error: `Not in the lineup: ${notBacklog.join(', ')}` }));
+              return;
+            }
+            const notOut = (titles as string[]).filter((t) =>
+              isUpcoming(games.find((g) => g.title === t)?.releaseDate as string | undefined),
+            );
+            if (notOut.length) {
+              res.writeHead(400, { 'Content-Type': 'application/json' });
+              res.end(JSON.stringify({ error: `Not out yet: ${notOut.join(', ')}` }));
               return;
             }
 

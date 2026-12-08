@@ -1,4 +1,5 @@
 import type { Game } from '../types/game';
+import { availableFrom, isUpcoming } from './releaseDate';
 
 /**
  * How many games the queue holds. Past twenty it stops being a list of
@@ -9,20 +10,32 @@ import type { Game } from '../types/game';
 export const MAX_QUEUE = 20;
 
 /**
- * The backlog split into its queue (ranked, next up first) and the rest
- * (unranked, in the order given). A rank on a game that isn't in the
- * backlog is ignored rather than trusted, so a stale one can't put a
- * beaten game on the bill.
+ * The lineup split three ways: its queue (ranked, next up first), what's
+ * coming (not out yet, soonest first) and the rest (unranked, in the
+ * order given). A rank on a game that isn't in the lineup is ignored
+ * rather than trusted, so a stale one can't put a beaten game on the
+ * bill, and one on a game that isn't out yet is ignored too: the bill is
+ * what you can play.
  */
-export function splitBacklog<T extends Game>(games: T[]): { queue: T[]; rest: T[] } {
+export function splitBacklog<T extends Game>(
+  games: T[],
+  now: Date = new Date(),
+): { queue: T[]; upcoming: T[]; rest: T[] } {
   const queue: T[] = [];
+  const upcoming: T[] = [];
   const rest: T[] = [];
   for (const g of games) {
-    if (g.status === 'backlog' && typeof g.backlogRank === 'number') queue.push(g);
+    if (g.status === 'backlog' && isUpcoming(g.releaseDate, now)) upcoming.push(g);
+    else if (g.status === 'backlog' && typeof g.backlogRank === 'number') queue.push(g);
     else rest.push(g);
   }
   queue.sort((a, b) => (a.backlogRank as number) - (b.backlogRank as number));
-  return { queue: queue.slice(0, MAX_QUEUE), rest: [...queue.slice(MAX_QUEUE), ...rest] };
+  upcoming.sort(
+    (a, b) =>
+      (availableFrom(a.releaseDate as string) as number) -
+        (availableFrom(b.releaseDate as string) as number) || a.title.localeCompare(b.title),
+  );
+  return { queue: queue.slice(0, MAX_QUEUE), upcoming, rest: [...queue.slice(MAX_QUEUE), ...rest] };
 }
 
 /** `titles` with the item at `from` moved to `to`. */
