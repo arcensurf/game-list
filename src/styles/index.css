@@ -29,8 +29,10 @@
 @import './components/lamp-toggle.css';
 @import './components/modal.css';
 @import './components/data-load-failure.css';
+@import './components/crt-monitor.css';
 
 @import './views/layout.css';
 @import './views/stats.css';
 @import './views/leaderboard.css';
 @import './views/backlog.css';
+@import './views/library.css';

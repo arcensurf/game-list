@@ -1,8 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getInViewObserver } from '../hooks/useInView';
 import type { GameWithCover } from '../types/game';
-import GameCardHud from './GameCardHud';
-import CardBackFace from './CardBackFace';
 
 const MAX_COVER_RETRIES = 3;
 const COVER_RETRY_BASE_MS = 500;
@@ -46,12 +44,24 @@ function nextBatchIndex() {
   return i;
 }
 
+/**
+ * A game in the library: its cover, and the way to put it on the monitor.
+ * Everything else about the game (title, platforms, achievements) is the
+ * monitor's to show now, so the card no longer carries a hover panel.
+ * That panel was also the awkward part on phones, where a tap had to
+ * double as "show info" with a timer to put it away again.
+ */
 export default function GameCard({
   game,
   compactGogLabel = false,
+  inserted = false,
+  onInsert,
 }: {
   game: GameWithCover;
   compactGogLabel?: boolean;
+  /** This game is the one on the monitor; its slot shows as empty. */
+  inserted?: boolean;
+  onInsert?: (title: string) => void;
 }) {
   const [imgError, setImgError] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
@@ -105,50 +115,8 @@ export default function GameCard({
     setRetryCount(0);
   }, [game.coverUrl]);
 
-  const [infoOpen, setInfoOpen] = useState(false);
-  const [flipped, setFlipped] = useState(false);
-  const ffxivDetail = game.achievements?.ffxiv;
-  const canFlip = !!ffxivDetail;
-  const toggleFlip = useCallback(() => setFlipped((f) => !f), []);
-  const touchStartRef = useRef<{ x: number; y: number; t: number } | null>(null);
-  const dismissTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-
-  const openInfo = useCallback(() => {
-    setInfoOpen(true);
-    clearTimeout(dismissTimer.current);
-    dismissTimer.current = setTimeout(() => setInfoOpen(false), 3000);
-  }, []);
-
-  const handleTouchStart = useCallback((e: React.TouchEvent) => {
-    const t = e.touches[0];
-    touchStartRef.current = { x: t.clientX, y: t.clientY, t: Date.now() };
-  }, []);
-
-  const handleTouchEnd = useCallback((e: React.TouchEvent) => {
-    const start = touchStartRef.current;
-    touchStartRef.current = null;
-    if (!start) return;
-    const t = e.changedTouches[0];
-    const dx = Math.abs(t.clientX - start.x);
-    const dy = Math.abs(t.clientY - start.y);
-    const dt = Date.now() - start.t;
-    // Treat as a tap only if the finger barely moved AND the gesture
-    // was quick. Scroll gestures can start slow, so a generous time
-    // cap catches drags that paused before moving.
-    if (dx > 12 || dy > 12 || dt > 400) return;
-    if (infoOpen) {
-      clearTimeout(dismissTimer.current);
-      setInfoOpen(false);
-    } else {
-      openInfo();
-    }
-  }, [infoOpen, openInfo]);
-
   useEffect(() => {
-    return () => {
-      clearTimeout(dismissTimer.current);
-      clearTimeout(retryTimer.current);
-    };
+    return () => clearTimeout(retryTimer.current);
   }, []);
 
   const cardRef = useRef<HTMLDivElement>(null);
@@ -203,17 +171,11 @@ export default function GameCard({
     'game-card',
     game.gameOfGames ? 'game-of-games' : '',
     game.gameOfGames && compactGogLabel ? 'game-of-games--foil' : '',
-    infoOpen ? 'info-open' : '',
-    flipped ? 'flipped' : '',
-    canFlip ? 'can-flip' : '',
+    inserted ? 'game-card--inserted' : '',
     reveal !== null ? 'revealed' : '',
     reveal?.acquiring ? 'acquiring' : '',
   ].filter(Boolean).join(' ');
 
-  // Non-flippable cards render the cover as a direct child of
-  // .game-card — same DOM structure they always had, so existing CSS
-  // (foil, GoG, etc.) doesn't need to know about a wrapper. Only
-  // flippable cards introduce the flipper + back face.
   const cover = (
     <div className={`game-card-cover${coverLoaded ? ' cover-loaded' : ''}`}>
       {coverUrl && !imgError ? (
@@ -249,7 +211,6 @@ export default function GameCard({
           <span>{game.title}</span>
         </div>
       )}
-      <GameCardHud game={game} canFlip={canFlip} onFlip={toggleFlip} />
     </div>
   );
 
@@ -258,19 +219,23 @@ export default function GameCard({
       ref={cardRef}
       className={cardClasses}
       style={{ ['--card-index' as string]: reveal?.index ?? 0 } as React.CSSProperties}
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
+      role={onInsert ? 'button' : undefined}
+      tabIndex={onInsert ? 0 : undefined}
+      aria-label={onInsert ? `Insert ${game.title}` : undefined}
+      aria-pressed={onInsert ? inserted : undefined}
+      onClick={onInsert ? () => onInsert(game.title) : undefined}
+      onKeyDown={
+        onInsert
+          ? (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onInsert(game.title);
+              }
+            }
+          : undefined
+      }
     >
-      {canFlip && ffxivDetail ? (
-        <div className="game-card-flipper">
-          <div className="game-card-face game-card-face--front">{cover}</div>
-          <div className="game-card-face game-card-face--back">
-            <CardBackFace detail={ffxivDetail} onFlip={toggleFlip} />
-          </div>
-        </div>
-      ) : (
-        cover
-      )}
+      {cover}
       {game.gameOfGames && !compactGogLabel && (
         <div className="game-of-games-label">
           <span className="game-of-games-title">A Game of Games</span>

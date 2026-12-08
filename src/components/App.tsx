@@ -11,7 +11,7 @@ import { useMastheadFlip } from '../hooks/useMastheadFlip';
 import AlphabetNav from './AlphabetNav';
 import GogFilterToggle from './GogFilterToggle';
 import LeaderboardFilterToggles from './LeaderboardFilterToggles';
-import GameGrid from './GameGrid';
+import LibraryView from './LibraryView';
 import BacklogList from './BacklogList';
 import PublishButton from './PublishButton';
 import TrophyPickerView from './TrophyPickerView';
@@ -47,7 +47,10 @@ export default function App() {
     view === 'list' || backlogView || manageView,
   );
   const activeLetters = new Set(groups.map((g) => g.letter));
-  const effectiveLightsOn = lightsOn || gogOnly || statsView || backlogView || pickerView || leaderboardView || manageView;
+  // The list is lit too now: the monitor is where attention goes, so the
+  // scroll spotlight would be a second focus competing with it.
+  const listView = view === 'list';
+  const effectiveLightsOn = lightsOn || listView || gogOnly || statsView || backlogView || pickerView || leaderboardView || manageView;
 
   useEffect(() => {
     document.body.classList.toggle('lights-on', effectiveLightsOn);
@@ -120,7 +123,7 @@ export default function App() {
         ) : backlogView ? (
           <BacklogList games={groups.flatMap((g) => g.games)} />
         ) : (
-          <GameGrid groups={groups} flat={gogOnly} />
+          <LibraryView groups={groups} flat={gogOnly} />
         )}
       </main>
 

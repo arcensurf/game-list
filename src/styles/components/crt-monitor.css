@@ -1,0 +1,881 @@
+/* The library's monitor. Not a drawing of a TV: just the parts of an
+   arcade monitor that change how a picture reads — a bezel to sit in,
+   glass that bows, scanlines, phosphor glow on the text, and the tube's
+   habit of tuning in rather than cutting in. The same tuned-out-channel
+   language the card grain and cover lock-on already speak, given one
+   screen big enough to carry it. */
+
+.crt {
+  /* Sized from the window's height as well as the column's width, so
+     the whole set (screen + chin) fits under the masthead and above the
+     bottom nav on a laptop without the sticky column needing to scroll.
+     The 0.75 is the screen's 3:4; the rest is bezel and chin. */
+  width: min(100%, calc((100vh - 56px - 60px - 7rem) * 0.75 + 1.75rem));
+  margin-inline: auto;
+}
+
+.crt-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.crt-bezel {
+  padding: 0.875rem 0.875rem 0;
+  border-radius: 18px;
+  background:
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05), transparent 30%),
+    #171412;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.5),
+    0 18px 40px -20px rgba(0, 0, 0, 0.9);
+}
+
+.crt-screen {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: #050403;
+  clip-path: url(#crt-screen-shape);
+}
+
+.crt--attract .crt-screen {
+  cursor: pointer;
+}
+
+.crt-screen:focus-visible {
+  outline: none;
+}
+
+.crt-screen:focus-visible .crt-glass {
+  box-shadow:
+    inset 0 0 0 2px var(--accent),
+    inset 0 0 44px rgba(0, 0, 0, 0.85);
+}
+
+/* ── Picture ── */
+
+.crt-picture {
+  position: absolute;
+  inset: 0;
+}
+
+.crt-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  /* Overscan: a tube draws a little past its visible glass, so the
+     picture's edges fall under the bezel rather than stopping at it.
+     Also hides the 2:3 cover's crop against the 3:4 screen. Phosphor
+     runs a touch richer than an LCD, hence the grading. */
+  transform: scale(1.04);
+  filter: saturate(1.15) contrast(1.06);
+  /* Same lock-on the grid's covers do at startup (game-card.css), here
+     on every channel change since there's only ever one screen doing
+     it. */
+  animation: cover-lock-on 0.32s steps(1, end) 0.12s both;
+}
+
+.crt-cover--none {
+  background: var(--bg-card);
+}
+
+/* Static burst between channels: full noise that clears as the new
+   picture locks on underneath it. */
+.crt-static {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background-image: var(--grain-tile);
+  animation:
+    crt-static-burst 0.42s linear forwards,
+    grain-static 0.3s steps(5) infinite;
+}
+
+@keyframes crt-static-burst {
+  0%   { opacity: 0.95; }
+  45%  { opacity: 0.7; }
+  100% { opacity: 0; visibility: hidden; }
+}
+
+/* ── On-screen display ── */
+
+.crt-osd {
+  position: absolute;
+  left: 0;
+  right: 0;
+  /* Fades up after the picture has locked, like a set drawing its OSD
+     once it has a signal. steps() keeps it a flick rather than a fade. */
+  animation: crt-osd-in 0.2s steps(3, end) 0.38s both;
+}
+
+@keyframes crt-osd-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.crt-osd--top {
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 1.1rem 1.4rem 1.6rem;
+}
+
+.crt-input,
+.crt-demo {
+  font-family: 'VT323', monospace;
+  font-size: 1.45rem;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  color: var(--accent-light);
+  text-shadow:
+    0 0 6px rgba(var(--accent-glow), 0.7),
+    0 0 1px rgba(0, 0, 0, 0.9);
+}
+
+.crt-demo {
+  animation: crt-blink 1.2s steps(2, jump-none) infinite;
+}
+
+.crt-osd--bottom {
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  /* Padded in from the edge more than the top is, because the glass
+     curves away hardest at the bottom corners. */
+  padding: 3.5rem 1.4rem 1.5rem;
+}
+
+/* The OSD sits over the scrim, which sits over the picture. The
+   picture's own layers stay at auto, so these few numbers are the whole
+   order of the screen. */
+.crt-osd {
+  z-index: 2;
+}
+
+/* Shading the OSD reads against: a light band at the top for the
+   platform readout, a deep one at the bottom for the details. A fixed
+   layer rather than the OSD's own background, so it doesn't redraw on
+   every channel change (the picture and OSD remount; this doesn't).
+
+   The bottom band is a fixed height rather than following the text,
+   which also gives a game with little to show (no achievements, one
+   platform) a field dark enough to read against, instead of its title
+   landing on the cover's own logo. */
+.crt-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgba(5, 4, 3, 0.6), transparent 16%),
+    /* Only the name sits down here now, so the band can be shallower
+       and let more of the art through than when it carried every
+       detail. */
+    linear-gradient(
+      to top,
+      rgba(5, 4, 3, 0.9) 0%,
+      rgba(5, 4, 3, 0.7) 18%,
+      transparent 40%
+    );
+}
+
+/* Attract mode carries only the prompt, so it needs only a shallow band
+   under it. A second layer faded across rather than the gradient
+   swapped, because a background-image can't transition. */
+.crt-scrim::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgba(5, 4, 3, 0.6), transparent 16%),
+    linear-gradient(to top, rgba(5, 4, 3, 0.7), transparent 24%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.crt--attract .crt-scrim {
+  background-image: none;
+}
+
+/* Turned-down brightness (the knob sets --crt-veil on .crt). Lives in
+   the scrim, under the OSD, so it darkens the art and leaves the text at
+   full strength; dimming the picture element would take the title down
+   with it, since the OSD is inside the picture. */
+.crt-scrim {
+  background-color: rgba(5, 4, 3, var(--crt-veil, 0));
+  transition: background-color 0.3s ease;
+}
+
+.crt--attract .crt-scrim::after {
+  opacity: 1;
+}
+
+.crt-osd--attract {
+  padding-top: 2.5rem;
+}
+
+.crt-insert {
+  margin: 0;
+  font-family: 'VT323', monospace;
+  font-size: 1.5rem;
+  line-height: 1;
+  letter-spacing: 0.22em;
+  text-align: center;
+  color: var(--accent);
+  text-shadow: 0 0 8px rgba(var(--accent-glow), 0.8);
+  animation: crt-blink 1.2s steps(2, jump-none) infinite;
+}
+
+@keyframes crt-blink {
+  50% { opacity: 0; }
+}
+
+/* ── Game of Games reveal ──
+   The card hover's sequence, retimed to the monitor: the picture locks
+   on, the OSD draws, then the title corrupts and resolves iridescent
+   while the GoG label opens above it and flickers in from static. The
+   keyframes are card-hud.css's own, so it's the same reveal, not a
+   lookalike. Keyed off .crt-picture remounting, so it replays for every
+   GoG that comes on screen, attract reel included. */
+.crt-gog {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  animation:
+    crt-gog-open 0.25s ease 1.1s forwards,
+    gog-label-flicker-in 0.3s steps(6, end) 1.4s forwards;
+}
+
+@keyframes crt-gog-open {
+  to { grid-template-rows: 1fr; margin-bottom: var(--space-1); }
+}
+
+.crt-gog-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-tight);
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+}
+
+.crt-gog-mark {
+  font-family: 'VT323', monospace;
+  font-size: 1rem;
+  letter-spacing: 0.15em;
+  line-height: 1;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 110, 110, 1)   0%,
+    rgba(255, 200, 110, 1)  20%,
+    rgba(200, 255, 130, 1)  40%,
+    rgba(110, 230, 200, 1)  60%,
+    rgba(130, 170, 255, 1)  80%,
+    rgba(210, 130, 255, 1) 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: iridescent-flow 5s linear 1.7s infinite;
+}
+
+.crt-gog-tagline {
+  font-family: var(--font-figure);
+  font-size: var(--type-meta);
+  font-style: italic;
+  color: rgba(231, 224, 216, 0.78);
+}
+
+.crt--gog .crt-title {
+  animation:
+    gog-title-glitch 0.28s steps(8, end) 1.1s forwards,
+    iridescent-flow 5s linear 1.38s infinite;
+}
+
+/* The set itself marks a Game of Games: the bezel picks up the foil's
+   iridescent edge, its bright spot travelling round the frame as the
+   same light source the foil cards use drifts. Lands with the title's
+   glitch rather than on insert, so the reveal is one moment. A masked
+   pseudo rather than a border, so it can fade in and out without the
+   bezel's geometry changing under the screen. */
+.crt-bezel {
+  position: relative;
+}
+
+.crt-bezel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 2px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(
+    from 0deg at var(--gog-light-x) var(--gog-light-y),
+    rgba(255, 110, 110, 0.85)   0deg,
+    rgba(255, 200, 110, 0.85)  60deg,
+    rgba(200, 255, 130, 0.85) 120deg,
+    rgba(110, 230, 200, 0.85) 180deg,
+    rgba(130, 170, 255, 0.85) 240deg,
+    rgba(210, 130, 255, 0.85) 300deg,
+    rgba(255, 110, 110, 0.85) 360deg
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  -webkit-mask-composite: xor;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+/* Inserted only: the demo reel is all Games of Games, so in attract mode
+   the frame would never be off and would stop meaning anything. */
+.crt--gog.crt--inserted .crt-bezel::before {
+  opacity: 1;
+  transition-delay: 1.1s;
+  animation: gog-light-drift 32s linear infinite;
+}
+
+.crt-title {
+  margin: 0;
+  font-family: 'VT323', monospace;
+  font-size: 2.1rem;
+  font-weight: 400;
+  line-height: 0.95;
+  color: #fff4dc;
+  text-shadow:
+    0 0 8px rgba(var(--accent-glow), 0.55),
+    0 0 2px rgba(255, 244, 220, 0.6);
+  text-wrap: balance;
+}
+
+.crt-subtitle {
+  margin: 0;
+  font-family: var(--font-figure);
+  font-size: var(--type-meta);
+  color: var(--text-muted);
+}
+
+.crt-cleared {
+  font-family: var(--font-figure);
+  font-size: var(--type-label);
+  letter-spacing: var(--track-chrome);
+  color: var(--text-muted);
+}
+
+/* ── Glass ── */
+
+.crt-scanlines {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.26) 0,
+    rgba(0, 0, 0, 0.26) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+/* The slow bright band a tube rolls down its picture. Transform-only, so
+   it moves on the compositor without repainting the screen under it. */
+.crt-scanlines::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 22%;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(255, 240, 210, 0.045) 50%,
+    transparent
+  );
+  animation: crt-roll 9s linear infinite;
+}
+
+@keyframes crt-roll {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(460%); }
+}
+
+/* What sells the curve, since the picture itself is flat: the edges and
+   corners fall away into shadow as if the glass were turning from the
+   eye, and one soft reflection sits up and to the left where a room
+   light would catch a bulge. */
+.crt-glass {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 55% 30% at 30% 10%, rgba(255, 255, 255, 0.09), transparent 70%),
+    radial-gradient(ellipse 120% 110% at 50% 45%, transparent 58%, rgba(0, 0, 0, 0.6) 100%);
+  box-shadow: inset 0 0 44px rgba(0, 0, 0, 0.85);
+}
+
+/* ── Chin ── */
+
+.crt-chin {
+  /* Packed from the left with eject pushed right (margin-left: auto
+     below), not space-between: in attract mode the chin holds only the
+     lamp and knob, and space-between threw the knob to the far end,
+     so it jumped sides every time a game went in or came out. */
+  display: flex;
+  align-items: center;
+  height: 2.6rem;
+  padding: 0 0.35rem;
+}
+
+.crt-meter {
+  flex: 1;
+  min-width: 0;
+  margin: 0 var(--space-3);
+}
+
+.crt-meter-button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: 0.15rem 0.3rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: border-color var(--transition);
+}
+
+.crt-meter-button .achievement-bar {
+  flex: 1;
+  min-width: 0;
+}
+
+.crt-meter-button:hover,
+.crt-meter-button:focus-visible,
+.crt-meter-button--open {
+  border-color: rgba(216, 52, 52, 0.6);
+  outline: none;
+}
+
+/* Same crimson meteor, same mask technique, as the card's flip button
+   (card-hud.css). */
+.crt-meter-meteor {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background-color: #d83434;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  filter: drop-shadow(0 0 4px rgba(216, 52, 52, 0.55));
+}
+
+.crt-led {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 6px rgba(var(--accent-glow), 0.8);
+  /* Attract mode: the set is on but idle, so the lamp breathes. */
+  animation: crt-led-idle 2.4s ease-in-out infinite;
+}
+
+.crt-led--on {
+  animation: none;
+}
+
+/* ── Brightness knob ── */
+
+.crt-knob-wrap {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin-left: var(--space-2);
+}
+
+/* Detent marks round the dial, each a short line pointing out from the
+   centre: rotated about the middle of the wrap, drawn at its top edge. */
+.crt-knob-tick {
+  position: absolute;
+  inset: -3px;
+  pointer-events: none;
+}
+
+.crt-knob-tick::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1px;
+  height: 3px;
+  background: var(--text-muted);
+  opacity: 0.6;
+}
+
+.crt-knob {
+  position: relative;
+  width: 1.15rem;
+  height: 1.15rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  /* Knurled plastic: fine ridges round the edge, a soft top light. */
+  background:
+    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.14), transparent 55%),
+    repeating-conic-gradient(#2a2420 0deg 6deg, #1d1916 6deg 12deg);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.7),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  cursor: grab;
+  touch-action: none;
+  transform: rotate(var(--knob-angle));
+  transition: transform 0.18s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.crt-knob:active {
+  cursor: grabbing;
+}
+
+/* The pointer notch. */
+.crt-knob::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  width: 2px;
+  height: 35%;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--accent-light);
+  box-shadow: 0 0 3px rgba(var(--accent-glow), 0.6);
+}
+
+.crt-knob:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ── Brightness readout (on screen) ── */
+
+.crt-brightness {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0.6rem 0.9rem;
+  background: rgba(5, 4, 3, 0.75);
+  translate: -50% -50%;
+  pointer-events: none;
+  /* On at once, held, then gone; steps so it snaps like an OSD. */
+  animation: crt-readout 1.6s steps(1, end) forwards;
+}
+
+@keyframes crt-readout {
+  0%   { opacity: 1; }
+  88%  { opacity: 1; }
+  94%  { opacity: 0.4; }
+  100% { opacity: 0; visibility: hidden; }
+}
+
+.crt-brightness-label {
+  font-family: 'VT323', monospace;
+  font-size: 1.3rem;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  color: var(--accent-light);
+  text-shadow: 0 0 6px rgba(var(--accent-glow), 0.7);
+}
+
+.crt-brightness-blocks {
+  display: flex;
+  gap: 3px;
+}
+
+.crt-brightness-block {
+  width: 12px;
+  height: 10px;
+  background: rgba(var(--accent-glow), 0.18);
+}
+
+.crt-brightness-block--lit {
+  background: var(--accent-light);
+  box-shadow: 0 0 5px rgba(var(--accent-glow), 0.6);
+}
+
+@keyframes crt-led-idle {
+  50% { opacity: 0.3; }
+}
+
+.crt-eject {
+  /* A key on the set, in the knob's plastic: domed by a top light and a
+     darker foot, standing proud of the chin on a hard shadow. Pressing
+     drops it onto that shadow, which is the click you'd feel. */
+  flex: none;
+  display: grid;
+  place-items: center;
+  margin-left: auto;
+  padding: 0.3rem 0.7rem;
+  border: 0;
+  border-radius: 5px;
+  background: linear-gradient(to bottom, #2c2622, #1c1815);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.5),
+    0 2px 0 #0b0908,
+    0 3px 4px rgba(0, 0, 0, 0.6);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    color var(--transition),
+    translate 0.06s ease-out,
+    box-shadow 0.06s ease-out;
+}
+
+.crt-eject:hover {
+  color: var(--text);
+}
+
+.crt-eject:focus-visible {
+  color: var(--accent-light);
+  outline: 1px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.crt-eject:active {
+  translate: 0 2px;
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.6),
+    0 0 0 #0b0908,
+    0 1px 1px rgba(0, 0, 0, 0.5);
+}
+
+/* ── Under the set ── */
+
+.crt-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-3);
+  animation: crt-osd-in 0.2s steps(3, end) 0.38s both;
+}
+
+/* ── Extras ──
+   Under the set they're only a count; the list itself opens on the
+   screen (CrtExtrasMenu), the one surface with room for a long one. */
+
+.crt-extras-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding: 0.3rem 0.75rem;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-muted);
+  font-family: var(--font-figure);
+  font-size: var(--type-label);
+  letter-spacing: var(--track-chrome);
+  cursor: pointer;
+  transition: border-color var(--transition), color var(--transition);
+}
+
+.crt-extras-chip:hover,
+.crt-extras-chip:focus-visible,
+.crt-extras-chip--open {
+  border-color: var(--accent-dim);
+  color: var(--accent-light);
+}
+
+.crt-extras-chip-cue {
+  color: var(--accent);
+}
+
+/* The picture stays on behind the menu, turned down, the way a set's
+   menu draws over whatever's playing. One filter on one element, so
+   cheap; the title OSD steps aside entirely rather than showing through. */
+.crt-picture {
+  transition: filter 0.2s ease;
+}
+
+.crt--page .crt-picture {
+  filter: brightness(0.14) saturate(0.5);
+}
+
+.crt--page .crt-osd {
+  visibility: hidden;
+}
+
+.crt-page {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  animation: crt-osd-in 0.18s steps(3, end) both;
+}
+
+/* The FFXIV card back, blown up from card size to screen size. zoom
+   rather than transform: scale, so it lays out at the larger size
+   (text wraps and the grid fills the screen) instead of being a
+   magnified picture of a 170px card. Its own background goes: the
+   screen and its dimmed picture are the ground now. */
+.crt-page--ffxiv {
+  padding: 1.1rem 1.2rem;
+}
+
+/* The card only showed its meteor on hover; here it's the way out, so
+   it's always lit. */
+.crt-page--ffxiv .card-flip-button {
+  opacity: 1;
+}
+
+.crt-page--ffxiv .card-back-face {
+  zoom: 1.55;
+  background: none;
+  border-radius: 0;
+}
+
+.crt-menu {
+  display: flex;
+  flex-direction: column;
+  /* Inset well clear of the glass's curve, which eats the corners. */
+  padding: 1.2rem 1.5rem 1.4rem;
+}
+
+.crt-menu-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid rgba(var(--accent-glow), 0.35);
+}
+
+.crt-menu-title,
+.crt-menu-back {
+  font-family: 'VT323', monospace;
+  font-size: 1.45rem;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: var(--accent-light);
+  text-shadow: 0 0 6px rgba(var(--accent-glow), 0.7);
+}
+
+.crt-menu-back {
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.crt-menu-back:hover,
+.crt-menu-back:focus-visible {
+  color: #fff4dc;
+  outline: none;
+}
+
+.crt-menu-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-3) 0.25rem 0 0;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--accent-glow), 0.5) transparent;
+}
+
+.crt-menu-group + .crt-menu-group {
+  margin-top: var(--space-4);
+}
+
+.crt-menu-label {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 var(--space-1);
+  font-family: var(--font-display);
+  font-size: var(--type-label);
+  font-weight: 400;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.crt-menu-count {
+  font-family: var(--font-figure);
+  color: var(--text-muted);
+}
+
+.crt-menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.crt-menu li {
+  padding: 0.2rem 0;
+  font-family: var(--font-figure);
+  font-size: var(--type-meta);
+  line-height: 1.3;
+  color: #f1e6d0;
+  text-shadow: 0 0 4px rgba(var(--accent-glow), 0.35);
+}
+
+.crt-menu li::before {
+  content: '▸ ';
+  color: var(--accent-dim);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crt-cover,
+  .crt-osd {
+    animation: cover-fade-in 0.2s ease-out both;
+  }
+  .crt-page {
+    animation: none;
+  }
+  .crt-knob {
+    transition: none;
+  }
+  .crt-gog {
+    animation: none;
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  .crt-gog-mark,
+  .crt--gog .crt-title,
+  .crt--gog .crt-bezel::before {
+    animation: none;
+  }
+  .crt-static {
+    animation: crt-static-burst 0.2s linear forwards;
+  }
+  .crt-scanlines::after,
+  .crt-demo,
+  .crt-insert,
+  .crt-led {
+    animation: none;
+  }
+}

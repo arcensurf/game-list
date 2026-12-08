@@ -1,11 +1,18 @@
 import { useState, useRef, useCallback } from 'react';
 import type { LetterGroup, GameWithCover } from '../types/game';
 import GameCard from './GameCard';
-import AchievementBar from './AchievementBar';
 
 type DropSide = 'before' | 'after';
 
-export default function LetterSection({ group }: { group: LetterGroup }) {
+export default function LetterSection({
+  group,
+  insertedTitle,
+  onInsert,
+}: {
+  group: LetterGroup;
+  insertedTitle: string | null;
+  onInsert: (title: string) => void;
+}) {
   // Local state only exists for optimistic drag reorder. We track which
   // prop reference we last synced from so that ANY upstream change
   // (extras, order, title, deletion…) is picked up immediately.
@@ -113,10 +120,14 @@ export default function LetterSection({ group }: { group: LetterGroup }) {
             onDragEnd={isDev ? handleDragEnd : undefined}
             className={getCardClass(index)}
           >
-            <GameCard game={game} compactGogLabel />
-            <div className="achievement-slot">
-              <AchievementBar achievements={game.achievements} />
-            </div>
+            {/* The achievement bar that sat under each card now lives on
+                the monitor, with the rest of a game's detail. */}
+            <GameCard
+              game={game}
+              compactGogLabel
+              inserted={game.title === insertedTitle}
+              onInsert={onInsert}
+            />
           </div>
         ))}
       </div>
