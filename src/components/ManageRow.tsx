@@ -46,6 +46,11 @@ function ManageRow({
       </span>
       <span className="manage-row-flags">
         {backlog && <span className="manage-flag manage-flag--backlog">Backlog</span>}
+        {backlog && game.replayOf && (
+          <span className="manage-flag manage-flag--backlog" title={`Replay of ${game.replayOf}`}>
+            Replay
+          </span>
+        )}
         {game.gameOfGames && (
           <span className="manage-flag manage-flag--gog" title={game.gameOfGames}>
             ★ GoG

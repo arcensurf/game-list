@@ -22,6 +22,18 @@ function inkFor(platform: string | undefined): string {
 const inkStyle = (platform: string | undefined) =>
   ({ ['--ink' as string]: inkFor(platform) }) as React.CSSProperties;
 
+/**
+ * The mark on a replay: a remake or new platform of something already
+ * beaten. Billed the way a returning act is.
+ */
+function Encore({ of }: { of: string }) {
+  return (
+    <span className="poster-encore" title={`Replay of ${of}`}>
+      Encore
+    </span>
+  );
+}
+
 /** A fold in the sheet (backlog.css, Folds), across or down it. */
 function Crease({ dir, at, tilt }: { dir: 'h' | 'v'; at: string; tilt: string }) {
   return (
@@ -99,7 +111,10 @@ export default function BacklogBill({ queue }: { queue: GameWithCover[] }) {
           ))}
         </h2>
         {headliner.subtitle && <p className="poster-subtitle">{headliner.subtitle}</p>}
-        <p className="poster-meta">{headliner.platforms.join(' · ')}</p>
+        <p className="poster-meta">
+          {headliner.replayOf && <Encore of={headliner.replayOf} />}
+          <span>{headliner.platforms.join(' · ')}</span>
+        </p>
         {/* Where a gig poster prints the date: how long it's been
             waiting for its night. Bottom left, clear of the flyer pasted
             over the other corner. */}
@@ -121,7 +136,10 @@ export default function BacklogBill({ queue }: { queue: GameWithCover[] }) {
               <p className="poster-support" data-fit="support">
                 <span className="fit-line-text">{game.title}</span>
               </p>
-              <p className="poster-act-platform">{game.platforms[0]}</p>
+              <p className="poster-act-platform">
+                {game.replayOf && <Encore of={game.replayOf} />}
+                {game.platforms[0]}
+              </p>
             </div>
           ))}
         </article>
@@ -137,6 +155,7 @@ export default function BacklogBill({ queue }: { queue: GameWithCover[] }) {
             {undercard.map((game, i) => (
               <span key={game.title}>
                 {game.title}
+                {game.replayOf && <Encore of={game.replayOf} />}
                 {i < undercard.length - 1 && <span className="poster-dot"> · </span>}
               </span>
             ))}

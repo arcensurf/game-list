@@ -92,7 +92,14 @@ function BacklogBand({ game, index }: { game: GameWithCover; index: number }) {
         />
       )}
       <div className="backlog-band-name">
-        <span className="backlog-band-title">{game.title}</span>
+        <span className="backlog-band-title">
+          {game.title}
+          {game.replayOf && (
+            <span className="backlog-encore" title={`Replay of ${game.replayOf}`}>
+              Encore
+            </span>
+          )}
+        </span>
         {game.subtitle && (
           <span className="backlog-band-subtitle">{game.subtitle}</span>
         )}

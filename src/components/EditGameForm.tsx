@@ -110,6 +110,7 @@ function DateField({
 
 export default function EditGameForm({
   game,
+  beatenTitles = [],
   onSaved,
   onDeleted,
   onRevert,
@@ -117,6 +118,8 @@ export default function EditGameForm({
   cover,
 }: {
   game: GameWithCover;
+  /** Every beaten game's title: what a backlog entry can be a replay of. */
+  beatenTitles?: string[];
   /** Rendered beside the status and dates — the cover button, from the Manage editor. */
   cover?: ReactNode;
   /** Called with the title as saved, which differs from game.title after a rename. */
@@ -151,6 +154,8 @@ export default function EditGameForm({
   const editXboxTitleId = touching(setXboxTitleId, touch);
   const editFfxivLodestoneId = touching(setFfxivLodestoneId, touch);
   const [status, setStatusRaw] = useState<GameStatus>(game.status ?? 'beaten');
+  const [replayOf, setReplayOfRaw] = useState(game.replayOf ?? '');
+  const setReplayOf = touching(setReplayOfRaw, touch);
   const [addedAt, setAddedAt] = useState(game.addedAt ?? '');
   const [beatenAt, setBeatenAt] = useState(game.beatenAt ?? '');
   const editAddedAt = touching(setAddedAt, touch);
@@ -300,14 +305,20 @@ export default function EditGameForm({
           status,
           addedAt: addedAt || null,
           beatenAt: beatenAt || null,
+          // Sent whatever the status: switching a replay to Beaten is how
+          // it gets folded into its original (the API does the fold).
+          replayOf: replayOf.trim() || null,
         }),
       });
 
       if (res.ok) {
+        // A replay saved as beaten folds into its original and is gone,
+        // so the editor follows it there.
+        const saved = (await res.json()) as { title?: string };
         window.dispatchEvent(new Event('games-updated'));
         setDirty(false);
         setSaving(false);
-        onSaved(title.trim());
+        onSaved(saved.title ?? title.trim());
         return;
       }
       setError((await errorFrom(res)) || 'Failed to save');
@@ -406,6 +417,32 @@ export default function EditGameForm({
             />
           </label>
           <PlatformPicker selected={platforms} onChange={setPlatforms} />
+          {/* Stays up once linked, even switched to Beaten, so it's clear
+              what saving will do. */}
+          {(isBacklog || game.replayOf) && (
+            <label>
+              Replay of
+              <input
+                type="text"
+                list="edit-replay-of-options"
+                value={replayOf}
+                onChange={(e) => setReplayOf(e.target.value)}
+                placeholder="Optional — a beaten game this remakes or replays"
+              />
+              <datalist id="edit-replay-of-options">
+                {beatenTitles.map((t) => (
+                  <option key={t} value={t} />
+                ))}
+              </datalist>
+              {replayOf.trim() && (
+                <span className="edit-replay-hint">
+                  {isBacklog
+                    ? `Marking it beaten adds its platform to ${replayOf.trim()} instead of adding a new game.`
+                    : `Saving folds this into ${replayOf.trim()}: its platform is added there and this entry goes.`}
+                </span>
+              )}
+            </label>
+          )}
           {!isBacklog && (
             <div className="form-field">
               <button

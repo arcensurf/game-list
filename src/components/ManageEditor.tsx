@@ -4,12 +4,14 @@ import EditGameForm from './EditGameForm';
 
 export default function ManageEditor({
   game,
+  beatenTitles,
   onPickCover,
   onSaved,
   onDeleted,
   onDirtyChange,
 }: {
   game: GameWithCover;
+  beatenTitles: string[];
   onPickCover: () => void;
   onSaved: (title: string) => void;
   onDeleted: () => void;
@@ -37,6 +39,7 @@ export default function ManageEditor({
       <EditGameForm
         key={`${game.title}:${revision}`}
         game={game}
+        beatenTitles={beatenTitles}
         cover={cover}
         onSaved={onSaved}
         onDeleted={onDeleted}

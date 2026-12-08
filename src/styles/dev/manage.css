@@ -542,3 +542,10 @@
   opacity: 0.3;
   cursor: default;
 }
+
+.edit-replay-hint {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--type-meta);
+  color: var(--text-muted);
+}

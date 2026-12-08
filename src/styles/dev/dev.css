@@ -190,42 +190,6 @@
   max-width: 360px;
 }
 
-.add-game-status-actions {
-  display: flex;
-  gap: 0.5rem;
-  justify-content: stretch;
-}
-
-.add-game-status-actions button {
-  flex: 1;
-  padding: 0.65rem 0.75rem;
-  font-family: 'Share Tech', sans-serif;
-  font-size: 0.85rem;
-  letter-spacing: 0.06em;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  color: var(--text);
-  border-radius: 6px;
-  cursor: pointer;
-  transition: border-color var(--transition), background var(--transition), color var(--transition);
-}
-
-.add-game-status-actions button:hover {
-  border-color: var(--accent);
-  color: var(--accent-light);
-}
-
-.add-game-status-actions button.primary {
-  background: var(--accent);
-  border-color: transparent;
-  color: var(--text-on-dark);
-}
-
-.add-game-status-actions button.primary:hover {
-  background: var(--accent-light);
-  color: var(--text-on-dark);
-}
-
 /* Platform picker */
 /* Platform picker — label + pills sit on one row, search input below. */
 .platform-picker {
@@ -619,7 +583,8 @@
   color: var(--text-muted);
 }
 
-.add-game-actions button[type="submit"] {
+.add-game-actions button[type="submit"],
+.add-game-actions button.primary {
   background: var(--accent);
   border: none;
   color: #fff;
@@ -922,4 +887,10 @@
 .leaderboard-dev-lamp {
   --lamp-size: 0.6rem;
   flex-shrink: 0;
+}
+
+/* The add popup's Beaten / Backlog choice: the editor's status toggle,
+   given its own row. */
+.add-game-status {
+  align-self: flex-start;
 }

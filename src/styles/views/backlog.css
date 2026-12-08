@@ -794,3 +794,32 @@
     animation: none;
   }
 }
+
+/* ── Replays ──
+   A replay (a remake, or a new platform for something already beaten)
+   is marked the way a returning act is billed: "Encore", small and in
+   the accent, never louder than the name it follows. */
+.backlog-encore {
+  display: inline-block;
+  margin-left: 0.7rem;
+  padding: 0.1rem 0.45rem 0.05rem;
+  vertical-align: 0.35em;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  font-size: var(--type-label);
+  letter-spacing: 0.24em;
+  color: var(--accent-light);
+}
+
+/* On paper: a little boxed stamp in the sheet's ink. */
+.poster-encore {
+  display: inline-block;
+  margin: 0 0.6em;
+  padding: 0.05em 0.35em 0;
+  border: 1.5px solid var(--ink);
+  font-size: 0.72em;
+  letter-spacing: 0.2em;
+  line-height: 1.3;
+  vertical-align: 0.15em;
+  color: var(--ink);
+}

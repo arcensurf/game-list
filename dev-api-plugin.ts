@@ -1,4 +1,5 @@
 import type { Plugin } from 'vite';
+import { foldReplay } from './src/utils/replayFold';
 import { readFileSync, writeFileSync, existsSync, mkdirSync, unlinkSync, statSync, renameSync } from 'fs';
 import { resolve, extname, basename } from 'path';
 import { readdirSync } from 'fs';
@@ -464,14 +465,34 @@ export default function devApiPlugin(): Plugin {
 
           if (req.url === '/api/add-game') {
             const body = JSON.parse(await parseBody(req));
-            const { title, subtitle, platforms, status } = body as {
+            const { title, subtitle, platforms, status, replayOf } = body as {
               title: string;
               subtitle?: string | null;
               platforms: string[];
               status?: 'beaten' | 'backlog';
+              replayOf?: string | null;
             };
 
             const games = readJson(gamesPath) as GameEntry[];
+
+            // A replay goes into the backlog linked to a game already
+            // beaten; see foldReplay for what happens when it's finished.
+            if (replayOf) {
+              const target = games.find((g) => g.title === replayOf);
+              const why =
+                status !== 'backlog'
+                  ? 'a replay goes into the backlog; one already beaten is just a new platform on the original'
+                  : !target
+                    ? `"${replayOf}" isn't in the list`
+                    : target.status === 'backlog'
+                      ? `"${replayOf}" isn't beaten yet, so there's nothing to replay`
+                      : null;
+              if (why) {
+                res.writeHead(400, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ error: why }));
+                return;
+              }
+            }
 
             // Check for duplicate
             if (games.some((g: { title: string }) => g.title === title)) {
@@ -530,6 +551,7 @@ export default function devApiPlugin(): Plugin {
               ...(status === 'backlog'
                 ? { status: 'backlog', addedAt: new Date().toISOString().slice(0, 10) }
                 : { beatenAt: new Date().toISOString().slice(0, 10) }),
+              ...(replayOf ? { replayOf } : {}),
             });
 
             renumberOrders(games);
@@ -652,10 +674,11 @@ export default function devApiPlugin(): Plugin {
             // the fields above: a key that's absent means "leave it alone",
             // so an older caller can't wipe a date it never knew about.
             // Present-but-null is how a date gets cleared back to unknown.
-            const { status, addedAt, beatenAt } = body as {
+            const { status, addedAt, beatenAt, replayOf } = body as {
               status?: 'beaten' | 'backlog';
               addedAt?: string | null;
               beatenAt?: string | null;
+              replayOf?: string | null;
             };
             const isDateOrNull = (v: unknown) =>
               v === null || (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v));
@@ -671,7 +694,9 @@ export default function devApiPlugin(): Plugin {
                       : ('addedAt' in body && !isDateOrNull(addedAt)) ||
                           ('beatenAt' in body && !isDateOrNull(beatenAt))
                         ? 'dates must be YYYY-MM-DD or null'
-                        : null;
+                        : 'replayOf' in body && replayOf !== null && typeof replayOf !== 'string'
+                          ? 'replayOf must be a title or null'
+                          : null;
             if (invalid) {
               res.writeHead(400, { 'Content-Type': 'application/json' });
               res.end(JSON.stringify({ error: invalid }));
@@ -684,6 +709,21 @@ export default function devApiPlugin(): Plugin {
               res.writeHead(404, { 'Content-Type': 'application/json' });
               res.end(JSON.stringify({ error: `Game "${originalTitle}" not found` }));
               return;
+            }
+            if (replayOf) {
+              const target = games.find((g) => g.title === replayOf);
+              const why = !target
+                ? `"${replayOf}" isn't in the list`
+                : target === game
+                  ? "a game can't be a replay of itself"
+                  : target.status === 'backlog'
+                    ? `"${replayOf}" isn't beaten yet, so there's nothing to replay`
+                    : null;
+              if (why) {
+                res.writeHead(400, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ error: why }));
+                return;
+              }
             }
 
             // If title changed, update covers.json key too
@@ -700,6 +740,8 @@ export default function devApiPlugin(): Plugin {
                 delete covers[originalTitle];
                 writeJson(coversPath, covers);
               }
+              // Replays point at the original by title; follow the rename.
+              for (const g of games) if (g.replayOf === originalTitle) g.replayOf = title;
             }
 
             game.title = title;
@@ -717,12 +759,26 @@ export default function devApiPlugin(): Plugin {
             else if (status === 'backlog') game.status = 'backlog';
             if ('addedAt' in body) game.addedAt = addedAt;
             if ('beatenAt' in body) game.beatenAt = beatenAt;
+            if ('replayOf' in body) {
+              if (replayOf) game.replayOf = replayOf;
+              else delete game.replayOf;
+            }
+
+            // Saved as beaten while linked: it's a replay finished, so it
+            // folds into the original rather than staying a game.
+            let mergedInto: string | null = null;
+            if (!game.status && game.replayOf) {
+              const covers = existsSync(coversPath) ? readJson(coversPath) : null;
+              mergedInto = foldReplay(games, game, covers as Record<string, unknown> | null);
+              if (mergedInto && covers) writeJson(coversPath, covers);
+              renumberOrders(games);
+            }
             renumberBacklogRanks(games);
 
             writeJson(gamesPath, games);
 
             res.writeHead(200, { 'Content-Type': 'application/json' });
-            res.end(JSON.stringify({ title, platforms, extras }));
+            res.end(JSON.stringify({ title: mergedInto ?? title, platforms, extras, mergedInto }));
             return;
           }
 
@@ -742,11 +798,18 @@ export default function devApiPlugin(): Plugin {
             // Stamped here rather than left for the caller to backfill —
             // same reasoning as addedAt on the way into the backlog.
             game.beatenAt = new Date().toISOString().slice(0, 10);
+            let mergedInto: string | null = null;
+            if (game.replayOf) {
+              const covers = existsSync(coversPath) ? readJson(coversPath) : null;
+              mergedInto = foldReplay(games, game, covers as Record<string, unknown> | null);
+              if (mergedInto && covers) writeJson(coversPath, covers);
+              renumberOrders(games);
+            }
             renumberBacklogRanks(games);
             writeJson(gamesPath, games);
 
             res.writeHead(200, { 'Content-Type': 'application/json' });
-            res.end(JSON.stringify({ ok: true, title }));
+            res.end(JSON.stringify({ ok: true, title: mergedInto ?? title, mergedInto }));
             return;
           }
 
@@ -763,6 +826,8 @@ export default function devApiPlugin(): Plugin {
             }
 
             games.splice(index, 1);
+            // A replay of a game that's gone is just a backlog game now.
+            for (const g of games) if (g.replayOf === title) delete g.replayOf;
             renumberOrders(games);
             renumberBacklogRanks(games);
             writeJson(gamesPath, games);

@@ -39,6 +39,14 @@ export interface Game {
    * backlog.
    */
   backlogRank?: number | null;
+  /**
+   * On a backlog entry, the title of the beaten game it's a replay of:
+   * a remake or a new platform for something already finished (Persona 3
+   * Reload, of Persona 3). When it's beaten it folds into that game
+   * (platforms and any missing tracking IDs carry over, the original's
+   * beaten date stands) instead of becoming a game of its own.
+   */
+  replayOf?: string | null;
   steamAppId?: number | null;
   psnNpCommId?: string | null;
   xboxTitleId?: string | null;

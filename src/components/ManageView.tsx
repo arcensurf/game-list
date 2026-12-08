@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GameWithCover } from '../types/game';
 import { useManageList } from '../hooks/useManageList';
 import { MANAGE_FILTERS } from '../utils/manageFilters';
@@ -23,6 +23,11 @@ export default function ManageView({ games }: { games: GameWithCover[] }) {
   const searchRef = useRef<HTMLInputElement>(null);
   const list = useManageList(games, { canLeave, keysEnabled: !coverPickerOpen, searchRef });
   const { selected, selectedTitle, forceSelect } = list;
+  // What a backlog entry can be marked as a replay of.
+  const beatenTitles = useMemo(
+    () => games.filter((g) => g.status !== 'backlog').map((g) => g.title).sort(),
+    [games],
+  );
 
   // Before anything is clicked, the selection is just "whatever row is
   // first" and would follow a search to a different game. Starting an
@@ -61,7 +66,7 @@ export default function ManageView({ games }: { games: GameWithCover[] }) {
               }
             }}
           />
-          <AddGameForm onAdded={list.forceSelect} />
+          <AddGameForm onAdded={list.forceSelect} beatenTitles={beatenTitles} />
           <div className="manage-filters" role="radiogroup" aria-label="Filter">
             {MANAGE_FILTERS.map(({ id, label }) => (
               <button
@@ -108,6 +113,7 @@ export default function ManageView({ games }: { games: GameWithCover[] }) {
         {selected ? (
           <ManageEditor
             game={selected}
+            beatenTitles={beatenTitles}
             onPickCover={() => setCoverPickerOpen(true)}
             onSaved={list.forceSelect}
             onDeleted={() => list.forceSelect(list.neighbourOf(selected.title))}
