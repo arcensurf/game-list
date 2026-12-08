@@ -93,8 +93,69 @@
     position: static;
     width: min(100%, 420px);
     margin-inline: auto;
-    /* So the scroll-to-monitor on insert stops below the masthead. */
-    scroll-margin-top: calc(56px + var(--space-3));
+  }
+
+  /* Stacked, the monitor above the library only runs the demo, so it can
+     give up height on a short phone: enough that the first row of the
+     library always shows under it, which is what says the page goes on.
+     Taller phones already show it and keep the full width. */
+  .library-monitor .crt {
+    width: min(100%, calc((100dvh - 360px) * 0.75 + 1.75rem));
+  }
+}
+
+/* ── The phone's monitor sheet ──
+   An inserted game comes up over the library rather than in the monitor
+   above it, which a phone can't show alongside the grid. The library
+   stays put underneath, dimmed as the room is when the set is on. */
+
+.monitor-sheet {
+  position: fixed;
+  inset: 0;
+  /* Under the shared modal (1000): nothing on the monitor opens one, but
+     if anything ever does it should land on top. */
+  z-index: 900;
+  background: rgba(6, 4, 2, 0.88);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  animation: monitor-sheet-dim 0.2s ease-out both;
+}
+
+.monitor-sheet-panel {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding:
+    calc(var(--space-4) + env(safe-area-inset-top, 0))
+    var(--space-4)
+    calc(var(--space-4) + env(safe-area-inset-bottom, 0));
+  outline: none;
+  animation: monitor-sheet-rise 0.32s cubic-bezier(0.2, 0.85, 0.3, 1) both;
+}
+
+/* The set takes as much of the phone as it can while the details under
+   it still fit: the height left over is what sizes it, as the desktop
+   monitor's is (crt-monitor.css), just without a masthead and nav to
+   leave room for. */
+.monitor-sheet .crt {
+  width: min(100%, 460px, calc((100dvh - 11rem) * 0.75 + 1.75rem));
+}
+
+@keyframes monitor-sheet-dim {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes monitor-sheet-rise {
+  from { translate: 0 3rem; opacity: 0; }
+  to   { translate: 0 0; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .monitor-sheet,
+  .monitor-sheet-panel {
+    animation: none;
   }
 }
 

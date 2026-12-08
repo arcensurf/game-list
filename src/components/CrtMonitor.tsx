@@ -71,6 +71,23 @@ export default function CrtMonitor({
     game && setPageFor(page === which ? null : { title: game.title, page: which });
   const ffxiv = game?.achievements?.ffxiv;
 
+  // The demo reel dissolves from one game to the next rather than taking
+  // the full channel change: nobody asked for it, so it drifts instead of
+  // flashing. The cover going out is held here, worked out during render
+  // from what was showing last time, and dropped when its fade ends.
+  // How the picture came in is kept apart from that and lasts until the
+  // next change: taking the dissolve's classes off when the fade ended
+  // would hand the picture back its lock-on, and replay it.
+  const [shown, setShown] = useState({ game, mode });
+  const [outgoing, setOutgoing] = useState<GameWithCover | null>(null);
+  const [dissolving, setDissolving] = useState(false);
+  if (shown.game !== game || shown.mode !== mode) {
+    const demoToDemo = Boolean(shown.mode === 'attract' && attract && shown.game && game);
+    setOutgoing(demoToDemo ? shown.game : null);
+    setDissolving(demoToDemo);
+    setShown({ game, mode });
+  }
+
   return (
     <section
       className={`crt crt--${mode}${game?.gameOfGames ? ' crt--gog' : ''}${page ? ' crt--page' : ''}`}
@@ -111,41 +128,54 @@ export default function CrtMonitor({
           }
         >
           {game ? (
-            <div className="crt-picture" key={game.title}>
+            <div
+              className={`crt-picture${dissolving ? ' crt-picture--dissolve' : ''}`}
+              key={game.title}
+            >
               {game.coverUrl ? (
                 <img className="crt-cover" src={game.coverUrl} alt="" decoding="async" />
               ) : (
                 <div className="crt-cover crt-cover--none" />
               )}
+              {/* Over the new cover and under the OSD, so DEMO and INSERT
+                  GAME hold steady through the change. */}
+              {outgoing &&
+                (outgoing.coverUrl ? (
+                  <img
+                    className="crt-cover crt-cover--outgoing"
+                    src={outgoing.coverUrl}
+                    alt=""
+                    onAnimationEnd={() => setOutgoing(null)}
+                  />
+                ) : (
+                  <div
+                    className="crt-cover crt-cover--none crt-cover--outgoing"
+                    onAnimationEnd={() => setOutgoing(null)}
+                  />
+                ))}
 
-              <div className="crt-osd crt-osd--top">
-                {/* Platforms only once a game is in: the demo reel is
-                    pictures only. */}
-                {attract ? <span /> : <CrtInputLabel platforms={game.platforms} />}
-                {attract && <span className="crt-demo">DEMO</span>}
-              </div>
-
-              {/* The demo reel is pictures only: the art carries it, and
-                  the details are what you get for putting a game in. */}
-              {attract ? (
-                <div className="crt-osd crt-osd--bottom crt-osd--attract">
-                  <p className="crt-insert">INSERT GAME</p>
-                </div>
-              ) : (
-                <div className="crt-osd crt-osd--bottom">
-                  {/* Collapsed until the title's glitch, then opens and
-                      flickers in, as the card hover used to reveal it. */}
-                  {game.gameOfGames && (
-                    <div className="crt-gog">
-                      <p className="crt-gog-inner">
-                        <span className="crt-gog-mark">▸ A GAME OF GAMES</span>
-                        <span className="crt-gog-tagline">{game.gameOfGames}</span>
-                      </p>
-                    </div>
-                  )}
-                  <h2 className="crt-title">{game.title}</h2>
-                  {game.subtitle && <p className="crt-subtitle">{game.subtitle}</p>}
-                </div>
+              {/* The demo's labels aren't here: they belong to the set,
+                  not the channel (see below the static). */}
+              {!attract && (
+                <>
+                  <div className="crt-osd crt-osd--top">
+                    <CrtInputLabel platforms={game.platforms} />
+                  </div>
+                  <div className="crt-osd crt-osd--bottom">
+                    {/* Collapsed until the title's glitch, then opens and
+                        flickers in, as the card hover used to reveal it. */}
+                    {game.gameOfGames && (
+                      <div className="crt-gog">
+                        <p className="crt-gog-inner">
+                          <span className="crt-gog-mark">▸ A GAME OF GAMES</span>
+                          <span className="crt-gog-tagline">{game.gameOfGames}</span>
+                        </p>
+                      </div>
+                    )}
+                    <h2 className="crt-title">{game.title}</h2>
+                    {game.subtitle && <p className="crt-subtitle">{game.subtitle}</p>}
+                  </div>
+                </>
               )}
             </div>
           ) : (
@@ -184,7 +214,30 @@ export default function CrtMonitor({
               <CardBackFace detail={ffxiv} onFlip={closePage} />
             </CrtPage>
           )}
-          {game && <div className="crt-static" key={`static:${game.title}`} aria-hidden />}
+          {game && (
+            <div
+              className={`crt-static${dissolving ? ' crt-static--dissolve' : ''}`}
+              key={`static:${game.title}`}
+              aria-hidden
+            />
+          )}
+          {/* The demo reel's labels, outside the keyed picture so they
+              aren't rebuilt with every game: the blink keeps one steady
+              rhythm through the changes, and they're drawn over the
+              static, as a set's own text is over whatever signal it has.
+              The demo is pictures only; the details are what you get
+              for putting a game in. */}
+          {attract && game && (
+            <div className="crt-demo-osd" aria-hidden>
+              <div className="crt-osd crt-osd--top">
+                <span />
+                <span className="crt-demo">DEMO</span>
+              </div>
+              <div className="crt-osd crt-osd--bottom crt-osd--attract">
+                <p className="crt-insert">INSERT GAME</p>
+              </div>
+            </div>
+          )}
           <div className="crt-scanlines" aria-hidden />
           <div className="crt-glass" aria-hidden />
         </div>

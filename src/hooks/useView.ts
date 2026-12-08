@@ -56,11 +56,17 @@ export function useView(): {
 
   // Each nav pushed an entry, so Back and Forward now move between views.
   // The URL alone decides where they land — see viewFromLocation.
+  // An entry that lands on the view already showing isn't a view change
+  // (the phone's monitor sheet pushes one of those), so it leaves the
+  // page and its scroll alone.
   useEffect(() => {
-    const onPopState = () => applyView(viewFromLocation());
+    const onPopState = () => {
+      const next = viewFromLocation();
+      if (next !== view) applyView(next);
+    };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, [applyView]);
+  }, [applyView, view]);
 
   return { view, changeView, inTransition };
 }

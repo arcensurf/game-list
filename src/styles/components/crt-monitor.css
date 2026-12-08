@@ -103,6 +103,54 @@
   100% { opacity: 0; visibility: hidden; }
 }
 
+/* The demo reel's change: the screen fills with static, the cover is
+   swapped out of sight behind it, and the static clears onto the new one.
+   The new picture comes up through it with a softened version of the
+   lock-on's flash, a single washed-out bloom rather than the strobe, so
+   it still reads as a tube finding a signal without the hard cut the
+   channel change proper makes when you put a game in.
+
+   All three run on the same 1.5s clock so their percentages line up:
+   static full from 30% to 55%, the swap at 42% in the middle of it. */
+.crt-picture--dissolve .crt-cover {
+  animation: crt-dissolve-in 1.5s ease-out both;
+}
+
+@keyframes crt-dissolve-in {
+  0%, 55% { filter: brightness(1.6) saturate(0.3) contrast(1.2); }
+  68%     { filter: brightness(1.15) saturate(0.7) contrast(1.1); }
+  76%     { filter: brightness(1.35) saturate(0.6) contrast(1.12); }
+  100%    { filter: saturate(1.15) contrast(1.06); }
+}
+
+/* No fade: it's simply gone once the static is thick enough to hide it. */
+.crt-picture--dissolve .crt-cover--outgoing {
+  animation: crt-dissolve-out 1.5s steps(1, end) forwards;
+}
+
+@keyframes crt-dissolve-out {
+  0%, 41% { opacity: 1; }
+  42%, 100% { opacity: 0; }
+}
+
+.crt-static--dissolve {
+  /* The grain tile is partly transparent, so on its own even full static
+     lets the picture through. A grey ground under it, the colour of snow
+     on a dead channel, makes it solid enough to hide the swap. */
+  background-color: #57534d;
+  animation:
+    crt-static-swell 1.5s ease-in-out forwards,
+    grain-static 0.3s steps(5) infinite;
+}
+
+@keyframes crt-static-swell {
+  0%      { opacity: 0; }
+  30%, 55% { opacity: 1; }
+  70%     { opacity: 0.45; }
+  78%     { opacity: 0.6; }
+  100%    { opacity: 0; visibility: hidden; }
+}
+
 /* ── On-screen display ── */
 
 .crt-osd {
@@ -216,6 +264,16 @@
 
 .crt--attract .crt-scrim::after {
   opacity: 1;
+}
+
+/* Holds the demo's labels on the set's layer: after the static in the
+   screen and at its level, so drawn over it, and still under the
+   scanlines and glass that follow. */
+.crt-demo-osd {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
 }
 
 .crt-osd--attract {

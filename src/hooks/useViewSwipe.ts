@@ -13,7 +13,9 @@ export function useViewSwipe(
 
   const onTouchStart = useCallback((e: React.TouchEvent) => {
     const target = e.target as HTMLElement | null;
-    if (target?.closest('.alphabet-nav')) {
+    // The monitor sheet is a layer over the view, not the view: a swipe
+    // across it shouldn't change what's underneath.
+    if (target?.closest('.alphabet-nav, .monitor-sheet')) {
       swipeStart.current = null;
       return;
     }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GameWithCover } from '../types/game';
 import { gameSlug } from '../utils/gameSlug';
 
@@ -13,14 +13,17 @@ function readSlug(): string | null {
   return new URLSearchParams(window.location.search).get(GAME_PARAM);
 }
 
-// Replace, not push: inserting game after game while browsing shouldn't
+// Replace by default: inserting game after game while browsing shouldn't
 // turn Back into a walk through every one of them. The link is for
-// sharing and for surviving a refresh, not for history.
-function writeSlug(slug: string | null) {
+// sharing and for surviving a refresh, not for history. The exception is
+// the phone's sheet (see insert).
+function writeSlug(slug: string | null, { push = false } = {}) {
   const url = new URL(window.location.href);
   if (slug) url.searchParams.set(GAME_PARAM, slug);
   else url.searchParams.delete(GAME_PARAM);
-  if (url.href !== window.location.href) window.history.replaceState(null, '', url);
+  if (url.href === window.location.href) return false;
+  window.history[push ? 'pushState' : 'replaceState'](null, '', url);
+  return true;
 }
 
 // Small seeded PRNG, so the attract order is shuffled once per visit and
@@ -92,18 +95,42 @@ export function useMonitor(games: GameWithCover[]) {
 
   // Leaving the view drops the parameter, so ?game= doesn't ride along
   // onto the leaderboard and come back as a surprise later.
-  useEffect(() => () => writeSlug(null), []);
+  useEffect(() => () => {
+    writeSlug(null);
+  }, []);
 
-  const insert = useCallback((title: string) => {
+  // Whether the game in now has a history entry of its own, which eject
+  // then steps back off rather than leaving behind.
+  const pushed = useRef(false);
+
+  // Back and Forward carry the game with them when it was pushed.
+  useEffect(() => {
+    const onPopState = () => {
+      pushed.current = false;
+      setInsertedSlug(readSlug());
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  // `push` is for the phone, where an inserted game takes over the screen
+  // as a sheet: there it's a place you went, and Back is how a phone
+  // leaves one.
+  const insert = useCallback((title: string, { push = false } = {}) => {
     const slug = gameSlug(title);
     setInsertedSlug(slug);
-    writeSlug(slug);
+    if (writeSlug(slug, { push: push && !pushed.current })) pushed.current ||= push;
   }, []);
 
   const eject = useCallback(() => {
     setInsertedSlug(null);
-    writeSlug(null);
+    if (pushed.current) {
+      pushed.current = false;
+      window.history.back();
+    } else {
+      writeSlug(null);
+    }
   }, []);
 
-  return { game, mode, insert, eject, setPaused };
+  return { game, mode, attractGame, inserted, insert, eject, setPaused };
 }
