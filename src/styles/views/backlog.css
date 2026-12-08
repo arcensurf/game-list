@@ -1,224 +1,12 @@
-/* Backlog — a typographic manifest.
+/* Lineup — billed like a show.
    All Games leads with art and the Leaderboard leads with numbers, so
-   this view leads with type: full-width bands, the title set large, and
-   the cover demoted to a blurred wash that lends each band its colour.
-   Bands are deliberately not interactive in the public build — no
-   hover highlight, since there's nothing to click. */
+   this view leads with type: a bill whose order and size say what's next,
+   then quiet lists of what's coming out and what's for someday. Nothing
+   is interactive in the public build, since there's nothing to click. */
 .backlog-manifest {
-  /* A band is a full-width line, not a tile, so it takes the narrow
-     measure — this view had been inheriting the wide one from .app by
-     omission rather than by choice, which left the title and its count
-     at opposite ends of a 1200px band. */
+  /* The narrow measure: a bill and its lists, not a grid of tiles. */
   max-width: var(--view-narrow);
   margin: 1.5rem auto 0;
-}
-
-.backlog-system {
-  margin-top: 2.75rem;
-  /* Every trace inside this section runs in the platform's colour. */
-  --trace-color: var(--system-color);
-}
-
-.backlog-system:first-child {
-  margin-top: 0;
-}
-
-/* No mark on this list. Tried a spine per section first; on a page that
-   already carries a hue per heading and a wash per band it just read as
-   more colour, and the bands were never hard to tell apart — the heading
-   opens the run and each band's art tints it. Bands separate on a
-   hairline of background showing through, which is negative space doing
-   the work rather than a drawn line. */
-.backlog-system-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-tight);
-}
-
-/* System heading — see SystemHeading.tsx for how this differs from the
-   logo treatment the platform badges use. */
-.system-heading {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  padding: 0 1.25rem 0.7rem;
-}
-
-.system-heading-icon {
-  flex-shrink: 0;
-  width: 2.5rem;
-  height: 2.5rem;
-  background-color: var(--system-color);
-  opacity: 0.9;
-  mask-size: contain;
-  mask-repeat: no-repeat;
-  mask-position: center;
-  -webkit-mask-size: contain;
-  -webkit-mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-}
-
-/* Filled controllercons carry far more ink than the outline set, so
-   they sit back to match its weight. */
-.system-heading-icon--solid {
-  opacity: 0.65;
-}
-
-.system-heading-name {
-  flex-shrink: 0;
-  font-family: 'Share Tech', sans-serif;
-  font-size: 1.1rem;
-  font-weight: 700;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--system-color);
-}
-
-/* Geometry only — the mark itself is .trace-line (primitives/frame.css),
-   tinted by the section's --trace-color. This rule predated the trace and
-   was already the same idea drawn by hand; adopting the primitive makes
-   it literally the same object rather than a convincing lookalike. */
-.system-heading-rule {
-  flex: 1;
-  min-width: 1rem;
-  height: 1px;
-  opacity: 0.55;
-}
-
-.system-heading-count {
-  flex-shrink: 0;
-  font-family: 'Share Tech', sans-serif;
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.backlog-band {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  min-height: 72px;
-  padding: 0.7rem 1.25rem;
-  overflow: hidden;
-  /* The queue assembles top-down on arrival — 13 entries is short
-     enough that the whole cascade lands well under a second. */
-  animation: backlog-band-in 0.5s ease both;
-  animation-delay: calc(var(--band-index, 0) * 45ms);
-}
-
-@keyframes backlog-band-in {
-  from {
-    opacity: 0;
-    transform: translateY(0.75rem);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* Scaled past its own box (the band clips it) so the blur never leaves
-   a soft bare edge, and masked away on the left so the type it sits
-   behind stays on clean background. */
-.backlog-band-art {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.38;
-  filter: blur(34px) saturate(1.5);
-  transform: scale(1.35);
-  pointer-events: none;
-  mask-image: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(0, 0, 0, 0.3) 32%,
-    rgba(0, 0, 0, 1) 100%
-  );
-  -webkit-mask-image: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(0, 0, 0, 0.3) 32%,
-    rgba(0, 0, 0, 1) 100%
-  );
-}
-
-.backlog-band-name {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-}
-
-.backlog-band-title {
-  font-family: 'Share Tech', sans-serif;
-  font-size: clamp(1.3rem, 2.8vw, 2.05rem);
-  line-height: 1.05;
-  letter-spacing: 0.045em;
-  text-transform: uppercase;
-  color: var(--text);
-  text-wrap: balance;
-}
-
-.backlog-band-subtitle {
-  font-family: 'Share Tech', sans-serif;
-  font-size: 0.8rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.backlog-band-platforms {
-  flex-shrink: 0;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0.4rem 0.75rem;
-}
-
-/* The manifest's date stamp: how long the entry has been sitting there.
-   Set in the figure mono, small, hard right — marginalia against the
-   band's display type, not a readout. The Leaderboard is the view where
-   a number is the subject; here it's the annotation the huge title
-   hangs off. */
-.backlog-band-age {
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  line-height: 1;
-  /* Muted while the entry is new and ramping to accent across its
-     first year, so the shelf-warmers pull the eye on their own without
-     a threshold badge calling them out. */
-  color: color-mix(
-    in oklab,
-    var(--text-muted),
-    var(--accent) calc(var(--age-heat, 0) * 100%)
-  );
-}
-
-.backlog-band-age-count {
-  font-family: var(--font-figure);
-  font-size: var(--type-heading);
-  font-variant-numeric: tabular-nums;
-}
-
-.backlog-band-age-label {
-  margin-top: var(--space-tight);
-  font-family: var(--font-display);
-  font-size: var(--type-label);
-  letter-spacing: var(--track-label);
-  text-transform: uppercase;
-  opacity: 0.7;
 }
 
 .backlog-empty {
@@ -229,404 +17,125 @@
   letter-spacing: 0.06em;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .backlog-band {
-    animation: none;
-  }
-}
-
-@media (max-width: 700px) {
-  /* The band keeps its desktop shape here — title left, age hard right,
-     centred against each other. It used to give the title its own
-     full-width line, which pushed the age onto a second row and left a
-     band-wide gap between the two, so every entry stood ~80px tall with
-     nothing in the middle of it. The two belong on one line: the age is
-     marginalia hanging off the title, and that reads only when it sits
-     beside the thing it annotates. */
-  .backlog-band {
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.5rem 0.9rem;
-    min-height: 0;
-    padding: 0.75rem 0.9rem;
-  }
-  /* Multi-platform entries are the rare case (see groupBySystem), so the
-     badges yield the first line rather than squeezing the title: ordered
-     after the age, they wrap to their own row underneath. Every child is
-     numbered — an unset `order` counts as 0 and would jump that block
-     ahead of the title. */
-  .backlog-band-name {
-    order: 1;
-  }
-  .backlog-band-age {
-    order: 2;
-    margin-left: auto;
-  }
-  .backlog-band-platforms {
-    order: 3;
-    flex-basis: 100%;
-    justify-content: flex-start;
-  }
-  /* Sharing the line makes the figure the tallest thing in the band, so
-     it comes down to sit under the title rather than over it. */
-  .backlog-band-age-count {
-    font-size: 1rem;
-  }
-  .backlog-band-age-label {
-    margin-top: 0;
-    font-size: 0.6rem;
-  }
-  .system-heading {
-    gap: 0.7rem;
-    padding: 0 0.9rem 0.6rem;
-  }
-  .system-heading-icon {
-    width: 2rem;
-    height: 2rem;
-  }
-  .system-heading-name {
-    font-size: 0.95rem;
-    letter-spacing: 0.18em;
-  }
-  /* The type runs the full width on a narrow screen, so the wash has
-     no clean margin to hide in — pull it back and fade it upward
-     instead of leftward. */
-  .backlog-band-art {
-    opacity: 0.3;
-    mask-image: linear-gradient(
-      180deg,
-      transparent 0%,
-      rgba(0, 0, 0, 1) 100%
-    );
-    -webkit-mask-image: linear-gradient(
-      180deg,
-      transparent 0%,
-      rgba(0, 0, 0, 1) 100%
-    );
-  }
-}
-
 /* ── The bill ──
-   The ranked queue as posters pasted on a wall: the headliner's sheet,
-   a support flyer pasted half over it, and a strip of small print along
-   the bottom. Each is a sheet of paper, not a panel: its own stock, no
-   drawn border (the paper's edge is the edge), tape, grain, a crease, a
-   slight tilt and a shadow lifting it off the page.
+   The ranked queue billed like a show, without dressing up as a poster:
+   no paper, no tape, nothing pasted. Just a poster's billing, set flat on
+   the page: the headliner on a band of its own art, "with" the next two
+   on blocks of theirs, "and" the rest in plain type.
 
-   Type on each fills its sheet's width (utils/fitToWidth.ts), so the
-   headliner is as big as its name allows and size alone says who's
-   first. One ink plus black per sheet, as a cheap two-colour run would
-   be: --ink is the platform's colour, set per poster. */
-.backlog-wall {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  grid-template-areas:
-    'headliner support'
-    'undercard undercard';
-  align-items: start;
-  margin: 0.5rem 0 3.5rem;
-  padding: 0 0.5rem;
+   Each act's art is printed in two tones, its shadows near-black and its
+   highlights its platform's ink (--ink, set per act), so the top of the
+   page is a few strong colour fields rather than a row of covers. The
+   type sits over them in cream and fills the width it's given
+   (utils/fitToWidth.ts), so size alone says who's first. */
+.bill {
+  --cream: #f4ead2;
+  --shade: #120d0a;
+  margin: 0.5rem 0 3rem;
+  text-align: center;
 }
 
-/* A queue of one is just the headliner's sheet, centred. */
-.backlog-wall:has(> :only-child) {
-  grid-template-columns: minmax(0, 32rem);
-  justify-content: center;
-}
-
-.poster {
-  --paper: #e9dfc6;
-  --black: #1c1814;
+.bill-act {
   position: relative;
   isolation: isolate;
-  color: var(--black);
-  /* The shadow follows the torn edge (drop-shadow traces what's drawn,
-     where box-shadow would draw the clean box the edge was cut from).
-     Toned down from white so it sits on a dark page without glaring. */
-  filter: brightness(0.92) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3))
-    drop-shadow(0 12px 16px rgba(0, 0, 0, 0.5));
-  animation: poster-paste 0.45s cubic-bezier(0.2, 0.85, 0.3, 1) both;
+  overflow: hidden;
+  border-radius: var(--radius);
+  color: var(--cream);
+  background: var(--shade);
+  animation: bill-in 0.5s cubic-bezier(0.2, 0.85, 0.3, 1) both;
 }
 
-/* The sheet itself, on its own layer so its edge can be torn
-   (clip-path) without clipping the tape that overhangs it. Each poster
-   gets its own outline: the edge wanders a pixel or so, the corners
-   pull in unevenly. */
-.poster-paper {
+/* Duotone: the art in greyscale multiplied over the ink (white turns
+   ink, black stays black), then a deep shade of the ink lightened in,
+   so the darkest parts hold colour rather than going flat black. A
+   scrim from the bottom keeps the type off the busiest of the picture. */
+.bill-art {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background:
-    /* Light falling off toward the edges, so it isn't a flat swatch. */
-    radial-gradient(ellipse 120% 100% at 40% 30%, transparent 55%, rgba(60, 40, 10, 0.16)),
-    var(--paper);
-  clip-path: var(--torn);
+  background: var(--ink);
 }
 
-/* Paper grain. */
-.poster-paper::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: var(--grain-tile);
-  opacity: 0.12;
+.bill-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  display: block;
+  /* Blurred: box art is full of its own lettering, and sharp, it fights
+     the bill's. Scaled up so the soft edge falls outside the block. */
+  filter: grayscale(1) contrast(1.25) brightness(1.05) blur(var(--art-blur, 6px));
+  scale: 1.08;
   mix-blend-mode: multiply;
 }
 
-.poster--headliner {
-  --torn: polygon(
-    2.1px 2.1px, 10.0% 0.7px, 20.0% 1.2px, 30.0% 0.6px,
-    40.0% 0.7px, 50.0% 0.8px, 60.0% 0.2px, 70.0% 0.7px,
-    80.0% 0.8px, 90.0% 1.0px, calc(100% - 2.0px) 2.0px, calc(100% - 0.4px) 10.0%,
-    calc(100% - 0.1px) 20.0%, calc(100% - 1.1px) 30.0%, calc(100% - 0.9px) 40.0%, calc(100% - 0.1px) 50.0%,
-    calc(100% - 1.3px) 60.0%, calc(100% - 1.3px) 70.0%, calc(100% - 0.9px) 80.0%, calc(100% - 0.8px) 90.0%,
-    calc(100% - 2.1px) calc(100% - 2.1px), 90.0% calc(100% - 0.0px), 80.0% calc(100% - 0.7px), 70.0% calc(100% - 0.1px),
-    60.0% calc(100% - 0.2px), 50.0% calc(100% - 0.3px), 40.0% calc(100% - 0.0px), 30.0% calc(100% - 0.6px),
-    20.0% calc(100% - 0.6px), 10.0% calc(100% - 1.1px), 1.6px calc(100% - 1.6px), 0.8px 90.0%,
-    0.6px 80.0%, 0.9px 70.0%, 0.6px 60.0%, 0.4px 50.0%,
-    1.3px 40.0%, 1.3px 30.0%, 1.1px 20.0%, 0.9px 10.0%
-  );
-}
-
-.poster--support {
-  --torn: polygon(
-    2.4px 2.4px, 12.5% 1.2px, 25.0% 1.2px, 37.5% 0.1px,
-    50.0% 0.8px, 62.5% 0.6px, 75.0% 0.7px, 87.5% 0.2px,
-    calc(100% - 2.9px) 2.9px, calc(100% - 0.6px) 12.5%, calc(100% - 0.3px) 25.0%, calc(100% - 0.6px) 37.5%,
-    calc(100% - 0.0px) 50.0%, calc(100% - 0.1px) 62.5%, calc(100% - 0.9px) 75.0%, calc(100% - 0.5px) 87.5%,
-    calc(100% - 2.7px) calc(100% - 2.7px), 87.5% calc(100% - 1.0px), 75.0% calc(100% - 0.5px), 62.5% calc(100% - 0.1px),
-    50.0% calc(100% - 1.0px), 37.5% calc(100% - 0.8px), 25.0% calc(100% - 0.9px), 12.5% calc(100% - 0.8px),
-    2.4px calc(100% - 2.4px), 0.5px 87.5%, 1.0px 75.0%, 0.5px 62.5%,
-    0.7px 50.0%, 0.9px 37.5%, 0.4px 25.0%, 0.1px 12.5%
-  );
-}
-
-.poster--undercard {
-  --torn: polygon(
-    2.6px 2.6px, 7.1% 0.1px, 14.3% 0.8px, 21.4% 1.1px,
-    28.6% 1.1px, 35.7% 0.7px, 42.9% 0.8px, 50.0% 0.5px,
-    57.1% 0.7px, 64.3% 0.1px, 71.4% 0.9px, 78.6% 0.8px,
-    85.7% 0.4px, 92.9% 0.5px, calc(100% - 1.5px) 1.5px, calc(100% - 0.6px) 7.1%,
-    calc(100% - 1.2px) 14.3%, calc(100% - 1.3px) 21.4%, calc(100% - 1.1px) 28.6%, calc(100% - 0.1px) 35.7%,
-    calc(100% - 0.1px) 42.9%, calc(100% - 0.4px) 50.0%, calc(100% - 0.5px) 57.1%, calc(100% - 0.9px) 64.3%,
-    calc(100% - 1.1px) 71.4%, calc(100% - 0.7px) 78.6%, calc(100% - 0.8px) 85.7%, calc(100% - 0.7px) 92.9%,
-    calc(100% - 2.8px) calc(100% - 2.8px), 92.9% calc(100% - 0.7px), 85.7% calc(100% - 0.3px), 78.6% calc(100% - 0.5px),
-    71.4% calc(100% - 0.0px), 64.3% calc(100% - 0.9px), 57.1% calc(100% - 1.2px), 50.0% calc(100% - 0.1px),
-    42.9% calc(100% - 0.8px), 35.7% calc(100% - 0.0px), 28.6% calc(100% - 0.5px), 21.4% calc(100% - 0.2px),
-    14.3% calc(100% - 1.1px), 7.1% calc(100% - 0.9px), 1.7px calc(100% - 1.7px), 0.3px 92.9%,
-    0.9px 85.7%, 0.9px 78.6%, 0.7px 71.4%, 1.2px 64.3%,
-    0.8px 57.1%, 0.4px 50.0%, 0.9px 42.9%, 0.6px 35.7%,
-    0.3px 28.6%, 0.8px 21.4%, 0.1px 14.3%, 0.6px 7.1%
-  );
-}
-
-/* Masking tape: crepe paper, so nearly opaque and matte, faintly
-   streaked along its length, with ends torn off the roll in a zig-zag
-   rather than cut square. */
-.poster::before {
+.bill-art::after {
   content: '';
   position: absolute;
-  z-index: 3;
-  top: -0.6rem;
-  width: 4.5rem;
-  height: 1.4rem;
-  background:
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.03) 0 1px,
-      transparent 1px 3px,
-      rgba(90, 70, 30, 0.025) 3px 4px,
-      transparent 4px 6px
-    ),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.08), rgba(120, 95, 50, 0.08)),
-    rgba(221, 204, 160, 0.9);
-  clip-path: polygon(
-    3% 0, 97% 0, 100% 12%, 97% 25%, 100% 38%, 97% 50%, 100% 63%, 97% 75%, 100% 88%, 97% 100%,
-    3% 100%, 0 88%, 3% 75%, 0 63%, 3% 50%, 0 38%, 3% 25%, 0 12%
-  );
+  inset: 0;
+  /* The shadows' tone: a deep shade of the ink rather than black, so a
+     mostly dark cover still prints in its colour instead of going flat. */
+  background: color-mix(in oklab, var(--ink) 38%, var(--shade));
+  mix-blend-mode: lighten;
 }
 
-@keyframes poster-paste {
+.bill-art::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(to top, rgba(18, 13, 10, 0.7), rgba(18, 13, 10, 0.1) 60%);
+}
+
+@keyframes bill-in {
   from {
     opacity: 0;
-    translate: 0 -0.6rem;
-    scale: 1.03;
+    translate: 0 0.5rem;
   }
   to {
     opacity: 1;
     translate: 0 0;
-    scale: 1;
   }
 }
 
-.poster--headliner {
-  grid-area: headliner;
-  z-index: 1;
-  /* Type at the top of the sheet: the lower corner is where the support
-     flyer gets pasted, and it mustn't land on the name. */
-  min-height: 21rem;
-  display: flex;
-  flex-direction: column;
-  padding: 2.75rem 1.75rem 1.75rem;
-  text-align: center;
-  rotate: -1.6deg;
-}
-
-.poster--headliner::before {
-  left: 1.25rem;
-  rotate: -8deg;
-}
-
-.poster--support {
-  grid-area: support;
-  z-index: 2;
-  --paper: #e6c98f;
-  /* Pasted over the headliner's lower right corner, below its name:
-     the name runs edge to edge, so any overlap higher up lands on it. */
-  margin: 16rem 0 0 -2.25rem;
-  padding: 1.75rem 1.4rem 1.6rem;
-  text-align: center;
-  rotate: 2.4deg;
-  animation-delay: 120ms;
-}
-
-.poster--support::before {
-  right: 1.5rem;
-  rotate: 6deg;
-}
-
-.poster--undercard {
-  grid-area: undercard;
-  z-index: 3;
-  --paper: #d8d3c6;
-  /* Over the bottom of both, a little narrower than the pair. */
-  margin: -0.75rem 2.5rem 0 4rem;
-  padding: 1.4rem 1.75rem 1.2rem;
-  text-align: center;
-  rotate: -0.7deg;
-  animation-delay: 220ms;
-}
-
-.poster--undercard::before {
-  left: 50%;
-  translate: -50% 0;
-  rotate: -2deg;
-}
-
-/* ── Folds ──
-   Each sheet was folded to be carried, and the crease is drawn the way
-   paper actually takes one rather than as a line: the panel on one side
-   of the fold turned slightly from the light (a soft shadow running into
-   it), a bright ridge where the fold peaks, and the ink cracked along it
-   (grain lightened in, broken up so it wears unevenly). Over the type,
-   so the ink cracks too.
-
-   The headliner is folded in quarters, the flyer once across, and the
-   strip in thirds the short way: across its small print a horizontal
-   fold just sat between the lines and read as a ruled divider. */
-.poster-crease {
-  position: absolute;
-  z-index: 2;
-  pointer-events: none;
-  --shade: rgba(50, 32, 8, 0.04);
-  --ridge: rgba(255, 250, 236, 0.28);
-}
-
-.poster-crease--h {
-  left: 4px;
-  right: 4px;
-  top: var(--at, 50%);
-  height: 3.5rem;
-  translate: 0 -50%;
-  background: linear-gradient(
-    to bottom,
-    transparent 0%,
-    var(--shade) 47%,
-    rgba(50, 32, 8, 0.07) 49.4%,
-    var(--ridge) 50%,
-    rgba(255, 250, 236, 0.12) 53%,
-    transparent 75%
-  );
-}
-
-.poster-crease--v {
-  top: 4px;
-  bottom: 4px;
-  left: var(--at, 50%);
-  width: 3.5rem;
-  translate: -50% 0;
-  background: linear-gradient(
-    to right,
-    transparent 25%,
-    rgba(255, 250, 236, 0.1) 47%,
-    var(--ridge) 50%,
-    rgba(50, 32, 8, 0.065) 50.6%,
-    var(--shade) 54%,
-    transparent 100%
-  );
-}
-
-/* The cracked ink: a hairline of grain screened in along the ridge,
-   masked into broken runs so it wears in patches, not a ruled line. */
-.poster-crease::after {
-  content: '';
-  position: absolute;
-  background-image: var(--grain-tile);
-  mix-blend-mode: screen;
-  opacity: 0.38;
-}
-
-.poster-crease--h::after {
-  left: 0;
-  right: 0;
-  top: calc(50% - 1px);
-  height: 2px;
-  mask-image: linear-gradient(90deg, #000 0 14%, transparent 18% 23%, #000 27% 52%, rgba(0,0,0,0.3) 56% 61%, #000 66% 88%, transparent 92%);
-  -webkit-mask-image: linear-gradient(90deg, #000 0 14%, transparent 18% 23%, #000 27% 52%, rgba(0,0,0,0.3) 56% 61%, #000 66% 88%, transparent 92%);
-}
-
-.poster-crease--v::after {
-  top: 0;
-  bottom: 0;
-  left: calc(50% - 1px);
-  width: 2px;
-  mask-image: linear-gradient(180deg, transparent 0 6%, #000 10% 38%, rgba(0,0,0,0.3) 42% 47%, #000 52% 79%, transparent 83% 87%, #000 91%);
-  -webkit-mask-image: linear-gradient(180deg, transparent 0 6%, #000 10% 38%, rgba(0,0,0,0.3) 42% 47%, #000 52% 79%, transparent 83% 87%, #000 91%);
-}
-
-.fit-line-text {
-  display: inline-block;
-}
-
-.poster-presents,
-.poster-venues {
+/* "The lineup presents" / "Coming soon": tracked out between two rules. */
+.bill-presents {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.9rem;
   margin: 0;
   font-family: var(--font-display);
   font-size: var(--type-label);
-  font-weight: 700;
-  letter-spacing: 0.38em;
+  letter-spacing: 0.42em;
   text-transform: uppercase;
-  color: var(--ink);
 }
 
-.poster-presents::before,
-.poster-presents::after,
-.poster-venues::before,
-.poster-venues::after {
+.bill-presents::before,
+.bill-presents::after {
   content: '';
   flex: 1;
-  height: 3px;
+  height: 2px;
   background: currentColor;
+  opacity: 0.7;
 }
 
-.poster-presents {
-  margin-bottom: 1.25rem;
+/* The headliner: a band the full width of the bill, the name filling
+   its top and the billing details along its foot. */
+.bill-act--headliner {
+  /* The band is much wider than the cover, so the art is scaled up and
+     its lettering with it: it needs more blur to stay out of the way. */
+  --art-blur: 12px;
+  display: flex;
+  flex-direction: column;
+  min-height: 24rem;
+  padding: 2.25rem 2.5rem 2rem;
 }
 
-.poster-headliner {
+.bill-act--headliner .bill-presents {
+  margin-bottom: 1.4rem;
+}
+
+.bill-headliner {
   display: flex;
   flex-direction: column;
   margin: 0;
@@ -636,264 +145,297 @@
   letter-spacing: 0.01em;
   text-transform: uppercase;
   text-wrap: balance;
-  color: var(--black);
-  /* The second ink a couple of pixels out of register under the black,
-     the way a two-pass screenprint lands. */
-  text-shadow: 0.035em 0.03em 0 var(--ink);
+  /* The ink a hair out of register under the cream. */
+  text-shadow: 0.03em 0.03em 0 var(--ink);
 }
 
-.poster-subtitle {
-  margin: 0.7rem 0 0;
-  font-family: var(--font-display);
-  font-size: 0.9rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.poster-meta {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.1rem;
-  margin: 1.1rem 0 0;
-  font-family: var(--font-display);
-  font-size: var(--type-meta);
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-}
-
-.poster-headliner-line {
+.bill-headliner-line {
   display: block;
 }
 
-/* The date block: a big figure in the ink, bottom left, pushed down by
-   whatever room the title left. */
-.poster-wait {
+.fit-line-text {
+  display: inline-block;
+}
+
+.bill-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-top: auto;
+  padding-top: 1.75rem;
+  text-align: left;
+}
+
+.bill-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 1.1rem;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--type-meta);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.bill-days {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  margin: auto 0 0;
-  padding-top: 1.25rem;
-  text-align: left;
-  color: var(--ink);
+  align-items: flex-end;
+  margin: 0;
+  text-align: right;
 }
 
-.poster-wait-days {
+.bill-days-figure {
   font-family: var(--font-display);
-  font-size: clamp(3rem, 8vw, 4.5rem);
+  font-size: clamp(3rem, 7vw, 4.5rem);
   line-height: 0.85;
-  letter-spacing: -0.01em;
 }
 
-.poster-wait-label {
-  margin-top: 0.35rem;
+.bill-days-label {
+  margin-top: 0.4rem;
   font-family: var(--font-display);
   font-size: var(--type-label);
-  font-weight: 700;
   letter-spacing: 0.3em;
   text-transform: uppercase;
-  color: var(--black);
+  opacity: 0.85;
 }
 
-.poster-joiner {
-  margin: 0 0 0.6rem;
+/* "with" and "and", between the tiers, on the page itself. */
+.bill-joiner {
+  margin: 1.1rem 0 0.8rem;
   font-family: var(--font-display);
-  font-size: 0.95rem;
-  letter-spacing: 0.3em;
-  color: var(--black);
-  opacity: 0.7;
+  font-size: 1rem;
+  letter-spacing: 0.4em;
+  color: var(--text-muted);
 }
 
-.poster-act + .poster-act {
-  margin-top: 1rem;
+.bill-support {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--space-3);
 }
 
-.poster-support {
+.bill-act--support {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  min-height: 10rem;
+  padding: 1.5rem 1.5rem 1.25rem;
+  animation-delay: 100ms;
+}
+
+.bill-act--support + .bill-act--support {
+  animation-delay: 180ms;
+}
+
+.bill-support-title {
   margin: 0;
   font-family: var(--font-display);
   line-height: 0.95;
   letter-spacing: 0.02em;
   text-transform: uppercase;
   text-wrap: balance;
-  color: var(--ink);
+  text-shadow: 0.03em 0.03em 0 var(--ink);
 }
 
-.poster-act-platform {
-  margin: 0.25rem 0 0;
-  font-family: var(--font-display);
-  font-size: var(--type-label);
-  font-weight: 700;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
+.bill-act--support .bill-meta {
+  justify-content: center;
 }
 
-/* Each name holds together; the spaces after the dots are where lines
-   break. A name too long for a line of its own wraps inside itself
-   rather than running off the sheet: an inline block keeps it whole
-   when it fits, and its max-width lets it break when it doesn't.
-   Centred rather than justified: with two or three names to a line,
-   justifying opened gaps that read as missing acts. */
-.poster-undercard {
-  margin: 0;
+/* The rest, in type on the page: each name in its platform's colour. */
+.bill-undercard {
+  max-width: 52rem;
+  margin: 0 auto;
   font-family: var(--font-display);
-  font-size: clamp(0.95rem, 2vw, 1.15rem);
-  line-height: 1.55;
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  line-height: 1.6;
   letter-spacing: 0.1em;
   text-transform: uppercase;
+  color: var(--text);
 }
 
-.poster-name {
+/* Whole when it fits a line; wraps inside itself when it doesn't. */
+.bill-name {
   display: inline-block;
   max-width: 100%;
 }
 
-.poster-dot {
-  color: var(--ink);
+.bill-dot {
+  color: var(--ink-light);
 }
 
-.poster-venues {
-  margin-top: 1rem;
+.bill-venues {
+  margin: 1.5rem 0 0;
+  font-family: var(--font-display);
+  font-size: var(--type-label);
+  letter-spacing: 0.38em;
+  text-transform: uppercase;
+  color: var(--text-muted);
 }
 
-/* A phone has no room to paste side by side: the sheets stack, still
-   overlapping, alternating their lean. */
+/* "Encore", "Expansion": one size wherever it's billed, in the colour
+   of whatever it sits in. */
+.bill-tag {
+  display: inline-block;
+  margin: 0 0.6em;
+  padding: 0.1em 0.45em 0;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  font-family: var(--font-display);
+  font-size: var(--type-label);
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  line-height: 1.3;
+  vertical-align: middle;
+}
+
+.bill-meta .bill-tag {
+  margin: 0;
+}
+
+.bill-undercard .bill-tag,
+.bill-date-act .bill-tag {
+  color: var(--ink-light);
+}
+
 @media (max-width: 640px) {
-  .backlog-wall {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      'headliner'
-      'support'
-      'undercard';
+  .bill-act--headliner {
+    min-height: 20rem;
+    padding: 1.75rem 1.25rem 1.5rem;
   }
 
-  .poster--headliner {
-    min-height: 0;
-    padding: 2.25rem 1.25rem 2rem;
+  .bill-foot {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
-  .poster--support {
-    margin: -1rem 0 0 2.5rem;
-  }
-
-  .poster--undercard {
-    margin: -0.75rem 1.5rem 0 0.5rem;
+  .bill-days {
+    align-items: flex-start;
+    text-align: left;
   }
 }
 
 /* ── Coming soon ──
-   The games not out yet, as a handbill pasted under the bill: a tour's
-   list of dates, the date in the ink and the act after it. Its own
-   stock and its own lean, and the same torn edge as the flyer. */
-.backlog-coming {
-  display: flex;
-  justify-content: center;
-  margin: 0 0 3rem;
-  padding: 0 0.5rem;
+   The games not out yet, as a tour's list of dates under the bill: the
+   date in the act's colour, then the act. Type on the page, the same as
+   the undercard. */
+.bill-coming {
+  width: min(100%, 40rem);
+  margin: 0 auto 3rem;
+  color: var(--text-muted);
 }
 
-.poster--coming {
-  --paper: #ddd5bf;
-  --torn: polygon(
-    2.4px 2.4px, 12.5% 1.2px, 25.0% 0.4px, 37.5% 1.1px,
-    50.0% 0.3px, 62.5% 0.9px, 75.0% 0.2px, 87.5% 1.0px,
-    calc(100% - 2.2px) 2.2px, calc(100% - 0.8px) 12.5%, calc(100% - 0.2px) 25.0%, calc(100% - 1.0px) 37.5%,
-    calc(100% - 0.3px) 50.0%, calc(100% - 0.6px) 62.5%, calc(100% - 1.1px) 75.0%, calc(100% - 0.4px) 87.5%,
-    calc(100% - 2.6px) calc(100% - 2.6px), 87.5% calc(100% - 0.6px), 75.0% calc(100% - 1.2px), 62.5% calc(100% - 0.3px),
-    50.0% calc(100% - 0.9px), 37.5% calc(100% - 0.2px), 25.0% calc(100% - 1.0px), 12.5% calc(100% - 0.5px),
-    2.0px calc(100% - 2.0px), 0.9px 87.5%, 0.3px 75.0%, 1.1px 62.5%,
-    0.4px 50.0%, 0.8px 37.5%, 0.2px 25.0%, 1.0px 12.5%
-  );
-  width: min(100%, 34rem);
-  padding: 1.9rem 1.75rem 1.6rem;
-  rotate: 0.9deg;
-  animation-delay: 320ms;
+.bill-coming .bill-presents {
+  margin-bottom: 0.75rem;
 }
 
-.poster--coming::before {
-  left: 50%;
-  translate: -50% 0;
-  rotate: 3deg;
-}
-
-.poster-dates {
+.bill-dates {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.poster-date-row {
+.bill-date-row {
   display: grid;
   grid-template-columns: 7.5rem minmax(0, 1fr) auto;
   align-items: baseline;
   gap: 0 1rem;
-  padding: 0.45rem 0;
+  padding: 0.55rem 0;
 }
 
-.poster-date-row + .poster-date-row {
-  border-top: 1px dotted rgba(28, 24, 20, 0.35);
+.bill-date-row + .bill-date-row {
+  border-top: 1px solid var(--border);
 }
 
-.poster-date {
-  font-family: var(--font-display);
+.bill-date {
+  font-family: var(--font-figure);
   font-size: var(--type-meta);
-  font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ink);
+  color: var(--ink-light);
 }
 
-.poster-date-act {
+.bill-date-act {
   font-family: var(--font-display);
-  font-size: 1.2rem;
-  line-height: 1.05;
-  letter-spacing: 0.03em;
+  font-size: 1.15rem;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--black);
+  color: var(--text);
 }
 
-.poster-date-venue {
+.bill-date-venue {
   display: block;
   margin-top: 0.2rem;
   font-size: var(--type-label);
-  font-weight: 700;
   letter-spacing: 0.24em;
-  opacity: 0.65;
+  color: var(--text-muted);
 }
 
-.poster-date-countdown {
-  font-family: var(--font-display);
-  font-size: var(--type-label);
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+.bill-date-countdown {
+  font-family: var(--font-figure);
+  font-size: var(--type-meta);
   white-space: nowrap;
-  color: var(--ink);
+  color: var(--text-muted);
 }
 
 @media (max-width: 640px) {
-  .poster-date-row {
+  .bill-date-row {
     grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .poster-date {
+  .bill-date {
     grid-column: 1 / -1;
   }
 }
 
-/* Where the bill ends and the shelves of everything unqueued begin. */
-.backlog-someday {
-  margin: 0 0 1.75rem;
-  font-family: var(--font-display);
+/* ── Someday ──
+   Everything else on the lineup, quieter still than Coming soon: the
+   same columns, one line each, the platform where the date would be. */
+.bill-someday-row {
+  padding: 0.3rem 0;
+}
+
+/* A little air where one platform's run gives way to the next. */
+.bill-someday-row--first:not(:first-child) {
+  margin-top: 0.9rem;
+}
+
+.bill-someday-row + .bill-someday-row {
+  border-top: 0;
+}
+
+.bill-someday .bill-date-act {
+  font-size: 0.95rem;
+}
+
+/* Still one line on a phone: the platform keeps a narrow column rather
+   than going above the name the way Coming soon's dates do. */
+@media (max-width: 640px) {
+  .bill-someday-row {
+    grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+    gap: 0 0.6rem;
+  }
+
+  .bill-someday-row .bill-date {
+    grid-column: auto;
+    overflow-wrap: anywhere;
+  }
+}
+
+.bill-someday-aside {
+  margin-left: 0.7em;
   font-size: var(--type-label);
-  letter-spacing: 0.42em;
-  text-transform: uppercase;
-  text-align: center;
+  letter-spacing: 0.2em;
   color: var(--text-muted);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .poster {
+  .bill-act {
     animation: none;
   }
 }
@@ -912,25 +454,4 @@
   font-size: var(--type-label);
   letter-spacing: 0.24em;
   color: var(--accent-light);
-}
-
-/* On paper: a little boxed stamp in the sheet's ink. */
-.poster-encore {
-  display: inline-block;
-  margin: 0 0.6em;
-  padding: 0.1em 0.4em 0;
-  border: 1.5px solid var(--ink);
-  /* One size on every sheet. It used to be a fraction of whatever it
-     sat in, and the headliner, support and undercard lines are all set
-     at different sizes, so the same stamp came out three ways. Face,
-     weight and case are pinned for the same reason: the support line it
-     sits on is bold. */
-  font-family: var(--font-display);
-  font-size: var(--type-label);
-  font-weight: 400;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  line-height: 1.3;
-  vertical-align: middle;
-  color: var(--ink);
 }

@@ -25,7 +25,7 @@
 // Falls back to the plain mean for genuinely greyscale covers, since for
 // those the mean IS the honest answer.
 
-const SAMPLE = 48;
+export const SAMPLE = 48;
 // Fraction trimmed from each edge before sampling. Packaging chrome lives
 // at the edges and artwork lives in the middle: the Xbox 360 case has a
 // green band across the top of every box, which made 23% of Xbox tints
@@ -33,7 +33,7 @@ const SAMPLE = 48;
 // Assassin's Creed games all resolved to the same #81c41d, because that
 // is the banner, not the art. Trimming also takes out spine strips, ESRB
 // blocks and letterbox bars without needing to know what any of them are.
-const EDGE_TRIM = 0.16;
+export const EDGE_TRIM = 0.16;
 const HUE_BUCKETS = 24; // 15 degrees each
 const MIN_L = 0.12;
 const MAX_L = 0.9;
@@ -123,11 +123,25 @@ export async function dominantColor(imageBuffer, sharp) {
   } catch {
     return null;
   }
+  return colorFromPixels(data);
+}
 
+/**
+ * The colour pick itself, over pixels already sampled small with the
+ * edges trimmed (see dominantColor for how). Shared with the browser,
+ * which samples a cover through a canvas and so hands over RGBA.
+ *
+ * @param {ArrayLike<number>} data raw pixels, `stride` bytes each, RGB first
+ * @param {{ stride?: number, meanFallback?: boolean }} [options]
+ *   meanFallback: for a greyscale cover, return its mean lifted into the
+ *   usable band (the leaderboard's choice) rather than null.
+ * @returns {string|null} hex colour
+ */
+export function colorFromPixels(data, { stride = 3, meanFallback = true } = {}) {
   const buckets = new Array(HUE_BUCKETS);
   let meanR = 0, meanG = 0, meanB = 0, meanN = 0;
 
-  for (let i = 0; i < data.length; i += 3) {
+  for (let i = 0; i + 2 < data.length; i += stride) {
     const r = data[i], g = data[i + 1], b = data[i + 2];
     meanR += r; meanG += g; meanB += b; meanN++;
 
@@ -180,7 +194,7 @@ export async function dominantColor(imageBuffer, sharp) {
   if (!best) {
     // Greyscale cover: the mean is the honest answer, just lifted into
     // the usable band.
-    if (!meanN) return null;
+    if (!meanN || !meanFallback) return null;
     const [h, s] = rgbToHsl(meanR / meanN, meanG / meanN, meanB / meanN);
     return hslToHex(h, s, WASH_L_MIN);
   }
