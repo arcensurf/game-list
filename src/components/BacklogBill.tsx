@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { Fragment, useLayoutEffect, useRef } from 'react';
 import type { GameWithCover } from '../types/game';
 import { daysOnBacklog } from '../utils/backlogAge';
 import { daysUntil, formatRelease, waitingSince } from '../utils/releaseDate';
@@ -163,12 +163,17 @@ export default function BacklogBill({ queue }: { queue: GameWithCover[] }) {
           <Crease dir="v" at="68.5%" tilt="-0.5deg" />
           <p className="poster-joiner">and</p>
           <p className="poster-undercard">
+            {/* The dot rides on the end of its name, and the plain space
+                after it is where a line can break. */}
             {undercard.map((game, i) => (
-              <span key={game.title}>
-                {billedTitle(game)}
-                <Mark game={game} />
-                {i < undercard.length - 1 && <span className="poster-dot"> · </span>}
-              </span>
+              <Fragment key={game.title}>
+                <span className="poster-name">
+                  {billedTitle(game)}
+                  <Mark game={game} />
+                  {i < undercard.length - 1 && <span className="poster-dot">{'\u00a0·'}</span>}
+                </span>
+                {i < undercard.length - 1 && ' '}
+              </Fragment>
             ))}
           </p>
           <p className="poster-venues">{platforms.join(' · ')}</p>

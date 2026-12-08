@@ -256,16 +256,8 @@
   color: #f87171;
 }
 
-.manage-editor-cover--draft {
-  display: block;
-  border-style: dashed;
-  cursor: default;
-}
-
+/* Nothing missing yet on a draft, so not the warning red. */
 .manage-editor-cover--draft .manage-editor-cover-empty {
-  padding: var(--space-2);
-  font-size: var(--type-micro);
-  text-align: center;
   color: var(--text-muted);
 }
 

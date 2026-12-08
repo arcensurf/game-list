@@ -89,8 +89,9 @@ export default function EditGameForm({
   linkTargets?: LinkTarget[];
   /** The cover button, from the Manage editor. */
   cover?: ReactNode;
-  /** Called with the title as saved, which differs from game.title after a rename. */
-  onSaved: (title: string) => void;
+  /** Called with the title as saved, which differs from game.title after a
+      rename; `pickCover` when a draft was added from its cover slot. */
+  onSaved: (title: string, pickCover?: boolean) => void;
   onDeleted: () => void;
   /** A draft's way out: drops it without adding anything. */
   onDiscard?: () => void;
@@ -241,7 +242,7 @@ export default function EditGameForm({
   // replay), then edit-game writes everything add-game doesn't take. If
   // the second fails the game still exists, so the editor moves to it
   // either way and the rest can be saved again from there.
-  const add = async () => {
+  const add = async (pickCover: boolean) => {
     const res = await post('/api/add-game', {
       title: title.trim(),
       subtitle: subtitle.trim() || null,
@@ -255,7 +256,7 @@ export default function EditGameForm({
     await post('/api/edit-game', editBody(added, added)).catch(() => null);
     window.dispatchEvent(new Event('games-updated'));
     setDirty(false);
-    onSaved(added);
+    onSaved(added, pickCover);
   };
 
   const save = async () => {
@@ -284,7 +285,10 @@ export default function EditGameForm({
     }
     setSaving(true);
     try {
-      await (isNew ? add() : save());
+      // A draft's cover slot is a submit button too: a cover is saved
+      // against a game in games.json, so picking one adds the game first.
+      const submitter = (e.nativeEvent as SubmitEvent).submitter;
+      await (isNew ? add(submitter?.dataset.then === 'cover') : save());
     } catch {
       setError("Couldn't reach the dev server.");
     }

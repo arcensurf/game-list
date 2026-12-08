@@ -167,9 +167,11 @@ export default function ManageView({ games }: { games: GameWithCover[] }) {
             draft={draft}
             linkTargets={linkTargets}
             onPickCover={() => setCoverPickerOpen(true)}
-            onSaved={(title) => {
+            onSaved={(title, pickCover) => {
               setDraft(null);
               forceSelect(title);
+              // The picker waits on `selected`, which arrives with the refetch.
+              if (pickCover) setCoverPickerOpen(true);
             }}
             onDeleted={() => selected && forceSelect(list.neighbourOf(selected.title))}
             onDiscard={() => setDraft(null)}

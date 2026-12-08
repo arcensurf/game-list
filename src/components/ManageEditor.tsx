@@ -43,7 +43,7 @@ export default function ManageEditor({
   draft: GameStatus | null;
   linkTargets: LinkTarget[];
   onPickCover: () => void;
-  onSaved: (title: string) => void;
+  onSaved: (title: string, pickCover?: boolean) => void;
   onDeleted: () => void;
   onDiscard: () => void;
   onDirtyChange: (dirty: boolean) => void;
@@ -55,12 +55,18 @@ export default function ManageEditor({
   const editing = blank ?? game;
   if (!editing) return null;
 
-  // A cover is picked against an entry in games.json, so a draft gets
-  // one once it's been added.
+  // A cover is picked against an entry in games.json, so on a draft the
+  // slot submits the form: it adds the game, then opens the picker.
   const cover = blank ? (
-    <span className="manage-editor-cover manage-editor-cover--draft">
-      <span className="manage-editor-cover-empty">Cover after adding</span>
-    </span>
+    <button
+      type="submit"
+      data-then="cover"
+      className="manage-editor-cover manage-editor-cover--draft"
+      title="Add the game and pick its cover"
+    >
+      <span className="manage-editor-cover-empty">No cover</span>
+      <span className="manage-editor-cover-hint">Pick</span>
+    </button>
   ) : (
     <button type="button" className="manage-editor-cover" onClick={onPickCover} title="Change cover">
       {editing.coverUrl ? (
