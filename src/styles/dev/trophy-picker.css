@@ -51,7 +51,7 @@
   pointer-events: none;
 }
 
-/* Scrim + CRT scanlines, the card-hud recipe — the scanline pitch and
+/* Scrim + CRT scanlines, the old card HUD recipe — the scanline pitch and
    the warm near-black are lifted from it so the panel reads as part of
    the same machine. */
 .picker-stage::after {
@@ -192,7 +192,7 @@
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 
-/* The card-hud title treatment, at stage scale: VT323 in amber with
+/* The old card HUD title treatment, at stage scale: VT323 in amber with
    the same soft glow, so a trophy name reads like a game title does
    everywhere else in the app. */
 .picker-trophy {
@@ -210,7 +210,7 @@
   flex-wrap: wrap;
 }
 
-/* The card-hud's typewriter cursor, lifted as-is — same box metrics
+/* The old card HUD typewriter cursor, lifted as-is — same box metrics
    (in em, so it scales with the trophy name's own font-size) and the
    same amber glow. The card only blinks it once the typewriter reveal
    finishes and gates it on hover; the picker has no reveal or hover

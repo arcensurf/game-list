@@ -22,7 +22,6 @@ export default function GameGrid({
             <div key={game.title}>
               <GameCard
                 game={game}
-                compactGogLabel
                 inserted={game.title === insertedTitle}
                 onInsert={onInsert}
               />

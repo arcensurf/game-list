@@ -297,11 +297,11 @@
 }
 
 /* ── Game of Games reveal ──
-   The card hover's sequence, retimed to the monitor: the picture locks
-   on, the OSD draws, then the title corrupts and resolves iridescent
-   while the GoG label opens above it and flickers in from static. The
-   keyframes are card-hud.css's own, so it's the same reveal, not a
-   lookalike. Keyed off .crt-picture remounting, so it replays for every
+   The old card hover's sequence, retimed to the monitor: the picture
+   locks on, the OSD draws, then the title corrupts and resolves
+   iridescent while the GoG label opens above it and flickers in from
+   static. The keyframes are shared (primitives/crt-text.css), so it's
+   the same reveal the modals use, not a lookalike. Keyed off .crt-picture remounting, so it replays for every
    GoG that comes on screen, attract reel included. */
 .crt-gog {
   display: grid;
@@ -528,8 +528,8 @@
   outline: none;
 }
 
-/* Same crimson meteor, same mask technique, as the card's flip button
-   (card-hud.css). */
+/* Same crimson meteor, same mask technique, as the FFXIV page's flip
+   button (card-back.css). */
 .crt-meter-meteor {
   flex: none;
   width: 16px;

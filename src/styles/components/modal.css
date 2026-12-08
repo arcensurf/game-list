@@ -149,8 +149,8 @@
 }
 
 /* ── Cleared banner ──
-   A GoG card announces itself with a label that opens above the title
-   as the glitch fires (.card-hud-gog-label, card-hud.css), expanding a
+   A GoG on the monitor announces itself with a label that opens above
+   the title as the glitch fires (.crt-gog, crt-monitor.css), expanding a
    grid row from 0fr so the title is pushed down during the corruption.
 
    Same announcement, and the same ▸ marking it, but a different
@@ -235,8 +235,7 @@
 
 /* The prompt stays live after the name lands. Empty box rather than a
    glyph, which is what keeps it out of the background-clip mask on the
-   complete-title rule below — see the long note on the HUD's cursor in
-   card-hud.css. Delay lines up with the end of the type. */
+   complete-title rule below. Delay lines up with the end of the type. */
 .leaderboard-modal-title::after {
   content: '';
   display: inline-block;
@@ -251,7 +250,7 @@
 
 /* 100% cleared — the Game of Games title treatment, borrowed whole:
    the name corrupts and resolves into iridescence (gog-title-glitch and
-   iridescent-flow, card-hud.css). The app already reserves that for what
+   iridescent-flow, primitives/crt-text.css). The app already reserves that for what
    it considers finished and special, and a full clear is this panel's
    version of the same claim, so it should be the same event and not a
    lookalike.
@@ -368,8 +367,9 @@
 
 /* Only while it's actually waiting — a cursor on "no data for this game"
    would say the panel is still working on it. Same block cursor and
-   cadence as the HUD title's (hud-cursor-blink, card-hud.css); it is the
-   same object, so it borrows the keyframes rather than restating them. */
+   cadence as the title's own (hud-cursor-blink, primitives/crt-text.css);
+   it is the same object, so it borrows the keyframes rather than
+   restating them. */
 .leaderboard-modal-empty--loading::after {
   content: '';
   display: inline-block;

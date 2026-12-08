@@ -40,7 +40,6 @@ export default function AchievementBar({ achievements }: { achievements: GameAch
           <span
             key={i}
             className={`achievement-block${i < earnedBlocks ? ' achievement-block--earned' : ''}`}
-            style={{ ['--block-index' as string]: i } as React.CSSProperties}
             aria-hidden
           />
         ))}

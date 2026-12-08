@@ -28,14 +28,6 @@
   margin-bottom: -3.5rem;
 }
 
-/* Cards snapped to the centre so a scroll would settle one in the
-   spotlight band (game-card.css). The library has no spotlight, and the
-   snap fought the scroll back up to the monitor on insert, pulling the
-   page down to the nearest card again once it arrived. */
-.library .game-card {
-  scroll-snap-align: none;
-}
-
 .library .game-card[role='button'] {
   cursor: pointer;
   /* translate, not transform: the reveal animation holds transform with
@@ -54,27 +46,18 @@
   outline-offset: 2px;
 }
 
-/* The card hover's CRT ignition flash (card-hud.css) belonged to the
-   info panel opening; with no panel there's nothing for it to ignite. */
-.library .game-card:hover .game-card-cover::after {
-  animation: none;
-}
-
 /* With a game on the monitor, the rest of the library tunes down to a
    light static, so the one that's in stays plainly lit without needing
    an outline (which fought the Game of Games frame). Light enough that
    every cover is still easy to make out: this marks the selection, it
    doesn't hide the shelf.
 
-   Rides the card's top layer (the spotlight dim, game-card.css), swapped
-   to a gentler mix: a thin dark veil under the grain instead of the
-   spotlight's 80%. Hovering a card clears it, so the one you're about to
-   pick lights up the way the one that's in already is. */
+   Rides the card's top layer (game-card.css). Hovering a card clears
+   it, so the one you're about to pick lights up the way the one that's
+   in already is. */
 .library--inserted .game-card:not(.game-card--inserted)::after {
   opacity: 0.42;
-  background-image:
-    linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)),
-    var(--grain-tile);
+  animation: grain-static 0.6s steps(5) infinite;
 }
 
 @media (hover: hover) {

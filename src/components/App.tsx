@@ -1,12 +1,9 @@
-import { useEffect } from 'react';
 import { useView } from '../hooks/useView';
 import { useGames } from '../hooks/useGames';
 import { useGogFilter } from '../hooks/useGogFilter';
 import { useLeaderboardFilters } from '../hooks/useLeaderboardFilters';
-import { useCardSpotlight } from '../hooks/useCardSpotlight';
 import { useViewSwipe } from '../hooks/useViewSwipe';
 import { useScrollReset } from '../hooks/useScrollReset';
-import { useScrollInputMode } from '../hooks/useScrollInputMode';
 import { useMastheadFlip } from '../hooks/useMastheadFlip';
 import AlphabetNav from './AlphabetNav';
 import GogFilterToggle from './GogFilterToggle';
@@ -23,7 +20,6 @@ import BottomNav from './BottomNav';
 
 export default function App() {
   const { view, changeView, inTransition } = useView();
-  const lightsOn = false;
 
   const { gogOnly, toggleGog } = useGogFilter(view);
   const leaderboardFilters = useLeaderboardFilters(view);
@@ -47,18 +43,8 @@ export default function App() {
     view === 'list' || backlogView || manageView,
   );
   const activeLetters = new Set(groups.map((g) => g.letter));
-  // The list is lit too now: the monitor is where attention goes, so the
-  // scroll spotlight would be a second focus competing with it.
-  const listView = view === 'list';
-  const effectiveLightsOn = lightsOn || listView || gogOnly || statsView || backlogView || pickerView || leaderboardView || manageView;
 
-  useEffect(() => {
-    document.body.classList.toggle('lights-on', effectiveLightsOn);
-  }, [effectiveLightsOn]);
-
-  useCardSpotlight(!effectiveLightsOn);
   useScrollReset(`${view}${gogOnly ? ':gog' : ''}`);
-  useScrollInputMode();
   const mastheadFlipped = useMastheadFlip(view);
   const { onTouchStart, onTouchEnd } = useViewSwipe(view, changeView);
 

@@ -7,9 +7,8 @@
      components  one UI object each, reusable across views
      views       one screen each; composes the above, owns no primitives
 
-   Within components the order is load-bearing: card-hud.css deliberately
-   overrides rules from game-card.css (the shared .game-card-info element),
-   and game-of-games.css layers on top of both.
+   Within components the order is load-bearing: game-of-games.css layers
+   on top of game-card.css.
 
    Dev-only styles are NOT imported here — see main.tsx. */
 
@@ -18,10 +17,10 @@
 
 @import './primitives/frame.css';
 @import './primitives/grain.css';
+@import './primitives/crt-text.css';
 
 @import './components/alphabet-nav.css';
 @import './components/game-card.css';
-@import './components/card-hud.css';
 @import './components/card-back.css';
 @import './components/game-of-games.css';
 @import './components/achievement.css';

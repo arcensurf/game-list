@@ -46,15 +46,9 @@ export default function AlphabetNav({ activeLetters }: { activeLetters: Set<stri
             onClick={(e) => {
               if (!activeLetters.has(letter)) return;
               e.preventDefault();
-              const target = document.getElementById(`section-${letter}`);
-              if (!target) return;
-              const html = document.documentElement;
-              const prevSnap = html.style.scrollSnapType;
-              html.style.scrollSnapType = 'none';
-              target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              window.setTimeout(() => {
-                html.style.scrollSnapType = prevSnap;
-              }, 800);
+              document
+                .getElementById(`section-${letter}`)
+                ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }}
           >
             {letter}

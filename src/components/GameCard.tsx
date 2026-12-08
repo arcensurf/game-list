@@ -53,13 +53,11 @@ function nextBatchIndex() {
  */
 export default function GameCard({
   game,
-  compactGogLabel = false,
   inserted = false,
   onInsert,
 }: {
   game: GameWithCover;
-  compactGogLabel?: boolean;
-  /** This game is the one on the monitor; its slot shows as empty. */
+  /** This game is the one on the monitor: it stays lit while the rest tune down. */
   inserted?: boolean;
   onInsert?: (title: string) => void;
 }) {
@@ -170,7 +168,7 @@ export default function GameCard({
   const cardClasses = [
     'game-card',
     game.gameOfGames ? 'game-of-games' : '',
-    game.gameOfGames && compactGogLabel ? 'game-of-games--foil' : '',
+    game.gameOfGames ? 'game-of-games--foil' : '',
     inserted ? 'game-card--inserted' : '',
     reveal !== null ? 'revealed' : '',
     reveal?.acquiring ? 'acquiring' : '',
@@ -236,12 +234,6 @@ export default function GameCard({
       }
     >
       {cover}
-      {game.gameOfGames && !compactGogLabel && (
-        <div className="game-of-games-label">
-          <span className="game-of-games-title">A Game of Games</span>
-          <span className="game-of-games-tagline">{game.gameOfGames}</span>
-        </div>
-      )}
     </div>
   );
 }

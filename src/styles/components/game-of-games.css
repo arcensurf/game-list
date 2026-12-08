@@ -104,12 +104,9 @@
 .game-card.game-of-games {
   border: 2px solid transparent;
   background-origin: border-box;
-  /* Middle layer is the spotlight dim (game-card.css), which can't reach
-     the border any other way. */
-  background-clip: padding-box, border-box, border-box;
+  background-clip: padding-box, border-box;
   background-image:
     linear-gradient(var(--bg-card), var(--bg-card)),
-    var(--card-shade),
     linear-gradient(135deg, var(--gold), var(--gold-bright), var(--gold));
   animation: gog-pulse 6s ease-in-out infinite;
 }
@@ -124,18 +121,16 @@
 /* Slow, held pulse — the breath rises and falls over ~2.4s, then rests
    for the remainder of the 6s cycle so it feels like an occasional
    surprise rather than a constant animation. */
-/* The glow sits outside the card, out of reach of the spotlight dim's
-   overlay, so it takes the dim itself — the same 0.75 the cover loses. */
 @keyframes gog-pulse {
   0%, 40%, 100% {
     box-shadow:
       0 0 0 0 rgba(245, 208, 96, 0),
-      0 0 10px 0 rgba(245, 208, 96, calc(0.12 * (1 - var(--card-dim, 0) * 0.75)));
+      0 0 10px 0 rgba(245, 208, 96, 0.12);
   }
   20% {
     box-shadow:
-      0 0 16px 2px rgba(245, 208, 96, calc(0.45 * (1 - var(--card-dim, 0) * 0.75))),
-      0 0 28px 6px rgba(245, 208, 96, calc(0.2 * (1 - var(--card-dim, 0) * 0.75)));
+      0 0 16px 2px rgba(245, 208, 96, 0.45),
+      0 0 28px 6px rgba(245, 208, 96, 0.2);
   }
 }
 
@@ -146,40 +141,9 @@
   }
 }
 
-/* GoG cards share the universal HUD info panel — no gold-specific
-   overrides for title/subtitle/extras. The foil border + rays are
-   what signal GoG; the info panel stays consistent across all cards. */
-
-.game-of-games-label {
-  position: relative;
-  z-index: 1;
-  background: linear-gradient(135deg, var(--gold), var(--gold-bright), var(--gold));
-  padding: 0.35rem 0.75rem;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-}
-
-.game-of-games-title {
-  font-size: 0.55rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--text-on-dark);
-}
-
-.game-of-games-tagline {
-  font-size: 0.6rem;
-  font-style: italic;
-  font-weight: 600;
-  color: rgba(0, 0, 0, 0.75);
-  line-height: 1.3;
-}
-
-/* ───────────────────────── Foil variant ─────────────────────────
-   Alternative to the compact banner. The cover fills the full card
-   (no reserved top strip), and a subtle holographic sheen plays over
+/* ───────────────────────── Foil ─────────────────────────
+   How a Game of Games shows on the shelf. The cover fills the full
+   card, and a subtle holographic sheen plays over
    the cover on hover — like a foil trading card. The frame and the
    sheen carry the "this one's special" signal on their own; there's
    no badge or marker on the card besides them. */
@@ -201,7 +165,6 @@
      interior rays instead of looking like a separate gold frame. */
   background-image:
     linear-gradient(var(--bg-card), var(--bg-card)),
-    var(--card-shade),
     var(--gog-border-conic);
   /* Drop the gold pulse — the foil already signals "this one's
      special," and a gold box-shadow glow layered on top reads as
@@ -256,6 +219,13 @@
   inset: 0;
   pointer-events: none;
   z-index: 1;
+  /* This is the same pseudo-element as the cover's no-signal static
+     (game-card.css), which fades it out once the cover loads and runs
+     the grain's position animation on it. Left to that, the foil
+     vanished with the static and only the border was ever seen. A GoG
+     cover keeps its rays instead of the static. */
+  opacity: 1;
+  animation: none;
   background:
     /* Primary: the shared ray fan (see :root at the top). */
     var(--gog-rays),
@@ -313,10 +283,6 @@
   }
 }
 
-.game-card.game-of-games--foil.info-open {
-  --gog-foil-strength: 2.8;
-}
-
 /* Cover image sits below the foil layers; info panel sits above so
    the title/platforms stay readable. */
 .game-card.game-of-games--foil .game-card-cover img,
@@ -330,97 +296,4 @@
   .game-card.game-of-games--foil.revealed {
     animation: none;
   }
-}
-
-/* Compact banner: absolute-positioned so its expansion overlays the
-   cover instead of shifting it. Expanded size follows the tagline's
-   natural content via the grid-template-rows 1fr/0fr trick. The card
-   itself locks to a 2/3 aspect-ratio so it matches non-GoG card heights
-   across a grid row, and the cover fills whatever remains below the
-   reserved top strip. */
-.game-card.game-of-games--compact {
-  aspect-ratio: 2 / 3;
-}
-
-.game-card.game-of-games--compact .game-card-cover {
-  aspect-ratio: auto;
-  height: calc(100% - var(--gog-banner-rest, 1.4rem));
-  margin-top: var(--gog-banner-rest, 1.4rem);
-}
-
-.game-of-games-label--compact {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-
-/* Each row is its own 0fr <-> 1fr grid so the height tracks the row's
-   actual content on expand — no max-height overshoot. */
-.game-of-games-label-row {
-  display: grid;
-  transition: grid-template-rows 0.3s ease;
-}
-
-.game-of-games-label-row > span {
-  min-height: 0;
-  overflow: hidden;
-}
-
-.game-of-games-label-row--title {
-  grid-template-rows: 1fr;
-}
-
-.game-of-games-label-row--tagline {
-  grid-template-rows: 0fr;
-}
-
-/* Opacity is sequenced via dual-transition: delay applies only in the
-   direction we're leaving, so title fully fades before tagline fades
-   in (and vice versa on hover-off). */
-.game-of-games-label-row--title > .game-of-games-title {
-  opacity: 1;
-  transition: opacity 0.15s ease 0.15s;
-}
-
-.game-of-games-label-row--tagline > .game-of-games-tagline {
-  opacity: 0;
-  transition: opacity 0.15s ease;
-}
-
-@media (hover: hover) {
-  .game-card.game-of-games--compact:hover .game-of-games-label-row--title {
-    grid-template-rows: 0fr;
-  }
-  .game-card.game-of-games--compact:hover .game-of-games-label-row--tagline {
-    grid-template-rows: 1fr;
-  }
-  .game-card.game-of-games--compact:hover .game-of-games-label-row--title > .game-of-games-title {
-    opacity: 0;
-    transition: opacity 0.15s ease;
-  }
-  .game-card.game-of-games--compact:hover .game-of-games-label-row--tagline > .game-of-games-tagline {
-    opacity: 1;
-    transition: opacity 0.15s ease 0.15s;
-  }
-}
-
-/* Touch: the card's existing tap-to-open state drives the same reveal. */
-.game-card.game-of-games--compact.info-open .game-of-games-label-row--title {
-  grid-template-rows: 0fr;
-}
-.game-card.game-of-games--compact.info-open .game-of-games-label-row--tagline {
-  grid-template-rows: 1fr;
-}
-.game-card.game-of-games--compact.info-open .game-of-games-label-row--title > .game-of-games-title {
-  opacity: 0;
-  transition: opacity 0.15s ease;
-}
-.game-card.game-of-games--compact.info-open .game-of-games-label-row--tagline > .game-of-games-tagline {
-  opacity: 1;
-  transition: opacity 0.15s ease 0.15s;
 }

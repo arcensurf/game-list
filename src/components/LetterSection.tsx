@@ -124,7 +124,6 @@ export default function LetterSection({
                 the monitor, with the rest of a game's detail. */}
             <GameCard
               game={game}
-              compactGogLabel
               inserted={game.title === insertedTitle}
               onInsert={onInsert}
             />
