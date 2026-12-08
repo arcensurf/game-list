@@ -90,11 +90,18 @@ describe('foldExtra', () => {
     expect(original.extras).toEqual([{ label: 'DLC', items: ['Evercold'] }]);
   });
 
-  it('leaves everything alone when the game is not beaten', () => {
-    const original = { ...xiv(), status: 'backlog' };
-    const games = [original, evercold()];
-    expect(foldExtra(games, games[1], null)).toBeNull();
-    expect(games).toHaveLength(2);
+  it('joins a game still in the lineup all the same', () => {
+    const original = { ...xiv(), status: 'backlog', extras: [] };
+    const games = [original, evercold({ extraGroup: 'DLC' })];
+    expect(foldExtra(games, games[1], null)).toBe('Final Fantasy XIV');
+    expect(original.extras).toEqual([{ label: 'DLC', items: ['Evercold'] }]);
+    expect(games).toHaveLength(1);
+  });
+
+  it('leaves everything alone when the game is gone', () => {
+    const games = [evercold()];
+    expect(foldExtra(games, games[0], null)).toBeNull();
+    expect(games).toHaveLength(1);
   });
 });
 

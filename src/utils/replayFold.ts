@@ -40,8 +40,11 @@ export function foldReplay(
  * group if there's none), and its own entry and cover record go. The
  * game's dates and everything else stand.
  *
+ * The game needn't be beaten itself: DLC for a game still in the lineup
+ * joins its extras all the same, there when the game is beaten.
+ *
  * Returns the game's title, or null, changing nothing, when there's
- * nothing to fold into: no link, or the game is gone or not beaten.
+ * nothing to fold into: no link, or the game is gone.
  */
 export function foldExtra(
   games: Entry[],
@@ -49,7 +52,7 @@ export function foldExtra(
   covers: Record<string, unknown> | null,
 ): string | null {
   const original = games.find(
-    (g) => g !== extra && g.title === extra.extraOf && g.status !== 'backlog',
+    (g) => g !== extra && g.title === extra.extraOf,
   );
   if (!original) return null;
   const label = (typeof extra.extraGroup === 'string' && extra.extraGroup.trim()) || 'DLC';

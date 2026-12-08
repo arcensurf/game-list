@@ -45,13 +45,18 @@ export default function ManageView({ games }: { games: GameWithCover[] }) {
   const startDraft = () => {
     if (canLeave()) setDraft(ranking ? 'backlog' : 'beaten');
   };
-  // What a lineup entry can be linked to, as a replay or an extra: the
-  // beaten games, with the groups their extras are already filed under.
+  // What a lineup entry can be linked to, as a replay or an extra: any
+  // game that isn't itself linked (those fold away), with the groups its
+  // extras are already filed under. Replays only offer the beaten ones.
   const linkTargets = useMemo<LinkTarget[]>(
     () =>
       games
-        .filter((g) => g.status !== 'backlog')
-        .map((g) => ({ title: g.title, groups: g.extras.map((e) => e.label) }))
+        .filter((g) => !g.replayOf && !g.extraOf)
+        .map((g) => ({
+          title: g.title,
+          groups: g.extras.map((e) => e.label),
+          beaten: g.status !== 'backlog',
+        }))
         .sort((a, b) => a.title.localeCompare(b.title)),
     [games],
   );

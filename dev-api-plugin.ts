@@ -192,10 +192,15 @@ function linkError(
   const game = games.find((g) => g.title === target);
   if (!game) return `"${target}" isn't in the list`;
   if (game === self) return `a game can't be ${kind === 'replay' ? 'a replay' : 'an extra'} of itself`;
-  if (game.status === 'backlog') {
-    return kind === 'replay'
-      ? `"${target}" isn't beaten yet, so there's nothing to replay`
-      : `"${target}" isn't beaten yet, so there's nothing to add it to`;
+  // A replay needs something already played through. An extra doesn't:
+  // DLC can be announced for a game still in the lineup, and it joins
+  // that game's extras whenever it's beaten.
+  if (kind === 'replay' && game.status === 'backlog') {
+    return `"${target}" isn't beaten yet, so there's nothing to replay`;
+  }
+  // Linked entries fold away, so nothing can hang off one.
+  if (game.replayOf || game.extraOf) {
+    return `"${target}" is itself ${game.replayOf ? 'a replay' : 'an extra'}, so it'll fold into another game`;
   }
   return null;
 }

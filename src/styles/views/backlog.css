@@ -254,17 +254,20 @@
   line-height: 1.6;
   letter-spacing: 0.1em;
   text-transform: uppercase;
+  /* Even lines, the way a bill's small print is set. */
+  text-wrap: balance;
   color: var(--text);
 }
 
-/* Whole when it fits a line; wraps inside itself when it doesn't. */
+/* Names flow like any text and wrap where they fall: kept whole, a long
+   one jumped to a line of its own and left short lines either side. */
 .bill-name {
-  display: inline-block;
-  max-width: 100%;
+  display: inline;
 }
 
 .bill-dot {
-  color: var(--ink-light);
+  /* The joiners' grey, so the dots read as punctuation, not names. */
+  color: var(--text-muted);
 }
 
 .bill-venues {
@@ -300,6 +303,11 @@
 .bill-undercard .bill-tag,
 .bill-date-act .bill-tag {
   color: var(--ink-light);
+}
+
+/* The dot after it brings its own space. */
+.bill-undercard .bill-tag {
+  margin-right: 0.1em;
 }
 
 @media (max-width: 640px) {

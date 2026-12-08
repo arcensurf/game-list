@@ -4,8 +4,9 @@ import LampToggle from './LampToggle';
 import { EditorRow } from './EditorSection';
 
 /**
- * Ties a lineup entry to a game already beaten, as a replay of it (a
- * remake, a new platform) or an extra for it (an expansion, a DLC).
+ * Ties a lineup entry to another game: as a replay of one already
+ * beaten (a remake, a new platform), or an extra for any game, beaten or
+ * still in the lineup (an expansion, a DLC).
  * Either way it folds into that game once it's finished rather than
  * becoming a game of its own (utils/replayFold.ts).
  */
@@ -54,7 +55,7 @@ export default function LineupLinkFields({
       {/* Toggles, not a radio pair: most entries are neither, so both
           start off, and pressing the lit one turns it off again. */}
       <EditorRow label="Link">
-        <div className="lamp-group" role="group" aria-label="Link to a beaten game">
+        <div className="lamp-group" role="group" aria-label="Link to another game">
           {(['replay', 'extra'] as const).map((k) => (
             <LampToggle
               key={k}
@@ -73,10 +74,10 @@ export default function LineupLinkFields({
             list={`${idPrefix}-link-targets`}
             value={target}
             onChange={(e) => onTarget(e.target.value)}
-            placeholder="Optional — a beaten game"
+            placeholder={kind === 'replay' ? 'Optional — a beaten game' : 'Optional — any game'}
           />
           <datalist id={`${idPrefix}-link-targets`}>
-            {targets.map((t) => (
+            {targets.filter((t) => kind !== 'replay' || t.beaten).map((t) => (
               <option key={t.title} value={t.title} />
             ))}
           </datalist>

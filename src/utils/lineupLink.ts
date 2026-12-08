@@ -1,10 +1,15 @@
-/** A beaten game a lineup entry can be linked to, with its extras' groups. */
+/**
+ * A game a lineup entry can be linked to, with its extras' groups. A
+ * replay needs one that's beaten; an extra can go on one still in the
+ * lineup too.
+ */
 export interface LinkTarget {
   title: string;
   groups: string[];
+  beaten: boolean;
 }
 
-/** What a lineup entry is to a beaten game, if anything. */
+/** What a lineup entry is to another game, if anything. */
 export type LinkKind = 'none' | 'replay' | 'extra';
 
 /**

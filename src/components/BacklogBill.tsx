@@ -173,8 +173,8 @@ export default function BacklogBill({ queue }: { queue: GameWithCover[] }) {
         <>
           <p className="bill-joiner">and</p>
           <p className="bill-undercard">
-            {/* Each name holds together, its dot riding on its end; the
-                plain space after the dot is where a line can break. */}
+            {/* Each dot rides on the end of its name, so a line never
+                starts with one. */}
             {undercard.map((game, i) => (
               <Fragment key={game.title}>
                 <span className="bill-name" style={inkStyle(game.platforms[0])}>
