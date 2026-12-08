@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GameWithCover } from '../types/game';
 import { useManageList } from '../hooks/useManageList';
 import { MANAGE_FILTERS } from '../utils/manageFilters';
+import type { LinkTarget } from '../utils/lineupLink';
 import AddGameForm from './AddGameForm';
 import BacklogRanker from './BacklogRanker';
 import CoverPicker from './CoverPicker';
@@ -25,13 +26,14 @@ export default function ManageView({ games }: { games: GameWithCover[] }) {
     searchRef,
   });
   const { selected, selectedTitle, forceSelect } = list;
-  // What a backlog entry can be marked as a replay of.
-  const beatenTitles = useMemo(
+  // What a lineup entry can be linked to, as a replay or an extra: the
+  // beaten games, with the groups their extras are already filed under.
+  const linkTargets = useMemo<LinkTarget[]>(
     () =>
       games
         .filter((g) => g.status !== 'backlog')
-        .map((g) => g.title)
-        .sort(),
+        .map((g) => ({ title: g.title, groups: g.extras.map((e) => e.label) }))
+        .sort((a, b) => a.title.localeCompare(b.title)),
     [games],
   );
 
@@ -93,7 +95,7 @@ export default function ManageView({ games }: { games: GameWithCover[] }) {
           )}
           {/* In both modes, beside the tabs (manage.css): a game you think
               of while ranking lands in Unranked, ready to rank. */}
-          <AddGameForm onAdded={list.forceSelect} beatenTitles={beatenTitles} />
+          <AddGameForm onAdded={list.forceSelect} linkTargets={linkTargets} />
           {!ranking && (
             <div className="manage-filters">
               <div className="lamp-group" role="radiogroup" aria-label="Filter">
@@ -136,7 +138,7 @@ export default function ManageView({ games }: { games: GameWithCover[] }) {
         {selected ? (
           <ManageEditor
             game={selected}
-            beatenTitles={beatenTitles}
+            linkTargets={linkTargets}
             onPickCover={() => setCoverPickerOpen(true)}
             onSaved={list.forceSelect}
             onDeleted={() => list.forceSelect(list.neighbourOf(selected.title))}

@@ -1,0 +1,99 @@
+import type { LinkKind, LinkTarget } from '../utils/lineupLink';
+import { extraGroupFor } from '../utils/lineupLink';
+import LampToggle from './LampToggle';
+
+/**
+ * Ties a lineup entry to a game already beaten, as a replay of it (a
+ * remake, a new platform) or an extra for it (an expansion, a DLC).
+ * Either way it folds into that game once it's finished rather than
+ * becoming a game of its own (utils/replayFold.ts). Shared by Add Game
+ * and the editor.
+ */
+export default function LineupLinkFields({
+  idPrefix,
+  kind,
+  target,
+  group,
+  targets,
+  beaten,
+  onKind,
+  onTarget,
+  onGroup,
+}: {
+  idPrefix: string;
+  kind: LinkKind;
+  target: string;
+  group: string;
+  targets: LinkTarget[];
+  /** The entry is set to Beaten: saving folds it now, not later. */
+  beaten: boolean;
+  onKind: (kind: LinkKind) => void;
+  onTarget: (target: string) => void;
+  onGroup: (group: string) => void;
+}) {
+  const of = target.trim();
+  const known = targets.find((t) => t.title === of);
+  const filed = extraGroupFor(targets, of, group);
+  const hint =
+    !of || kind === 'none'
+      ? null
+      : kind === 'replay'
+        ? beaten
+          ? `Saving folds this into ${of}: its platform is added there and this entry goes.`
+          : `Once beaten, it adds its platform to ${of} instead of becoming a new game.`
+        : beaten
+          ? `Saving adds this to ${of}'s ${filed} and this entry goes.`
+          : `Once beaten, it joins ${of}'s ${filed} instead of becoming a new game.`;
+
+  return (
+    <div className="lineup-link">
+      {/* Toggles, not a radio pair: most entries are neither, so both
+          start off, and pressing the lit one turns it off again. */}
+      <div className="lamp-group" role="group" aria-label="Link to a beaten game">
+        {(['replay', 'extra'] as const).map((k) => (
+          <LampToggle
+            key={k}
+            on={kind === k}
+            label={k === 'replay' ? 'Replay' : 'Extra'}
+            onClick={() => onKind(kind === k ? 'none' : k)}
+          />
+        ))}
+      </div>
+      {kind !== 'none' && (
+        <label>
+          {kind === 'replay' ? 'Replay of' : 'Extra for'}
+          <input
+            type="text"
+            list={`${idPrefix}-link-targets`}
+            value={target}
+            onChange={(e) => onTarget(e.target.value)}
+            placeholder="Optional — a beaten game"
+          />
+          <datalist id={`${idPrefix}-link-targets`}>
+            {targets.map((t) => (
+              <option key={t.title} value={t.title} />
+            ))}
+          </datalist>
+        </label>
+      )}
+      {kind === 'extra' && (
+        <label>
+          Goes in
+          <input
+            type="text"
+            list={`${idPrefix}-link-groups`}
+            value={group}
+            onChange={(e) => onGroup(e.target.value)}
+            placeholder={known?.groups[0] ?? 'DLC'}
+          />
+          <datalist id={`${idPrefix}-link-groups`}>
+            {[...new Set([...(known?.groups ?? []), 'DLC', 'Expansions'])].map((g) => (
+              <option key={g} value={g} />
+            ))}
+          </datalist>
+        </label>
+      )}
+      {hint && <span className="edit-replay-hint lineup-link-hint">{hint}</span>}
+    </div>
+  );
+}

@@ -54,6 +54,15 @@ export interface Game {
    * it's out is worked out from the date, so release day needs no edit.
    */
   releaseDate?: string | null;
+  /**
+   * On a lineup entry, the title of the beaten game it's an extra for:
+   * an expansion or a DLC. When it's beaten it folds into that game,
+   * joining its extras under `extraGroup` ("Expansions", "DLC"), rather
+   * than becoming a game of its own. An entry is a replay or an extra,
+   * never both.
+   */
+  extraOf?: string | null;
+  extraGroup?: string | null;
   steamAppId?: number | null;
   psnNpCommId?: string | null;
   xboxTitleId?: string | null;

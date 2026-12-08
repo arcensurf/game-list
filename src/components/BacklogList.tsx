@@ -6,6 +6,7 @@ import BacklogBill, { ComingSoon } from './BacklogBill';
 import SystemHeading from './SystemHeading';
 import { getLightColor } from '../utils/platformColors';
 import { splitBacklog } from '../utils/backlogQueue';
+import { billedTitle, lineupMark } from '../utils/lineupLink';
 
 type SystemGroup = { platform: string; games: GameWithCover[] };
 
@@ -77,6 +78,7 @@ export default function BacklogList({ games }: { games: GameWithCover[] }) {
 }
 
 function BacklogBand({ game, index }: { game: GameWithCover; index: number }) {
+  const mark = lineupMark(game);
   return (
     <li
       className="backlog-band"
@@ -96,15 +98,18 @@ function BacklogBand({ game, index }: { game: GameWithCover; index: number }) {
       )}
       <div className="backlog-band-name">
         <span className="backlog-band-title">
-          {game.title}
-          {game.replayOf && (
-            <span className="backlog-encore" title={`Replay of ${game.replayOf}`}>
-              Encore
+          {billedTitle(game)}
+          {mark && (
+            <span className="backlog-encore" title={mark.title}>
+              {mark.label}
             </span>
           )}
         </span>
-        {game.subtitle && (
-          <span className="backlog-band-subtitle">{game.subtitle}</span>
+        {/* An extra names the game it's for: "Evercold" alone says little. */}
+        {(game.subtitle || game.extraOf) && (
+          <span className="backlog-band-subtitle">
+            {[game.extraOf, game.subtitle].filter(Boolean).join(' · ')}
+          </span>
         )}
       </div>
       {/* The section heading already names the system, so a band only

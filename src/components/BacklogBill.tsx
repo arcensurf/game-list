@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import type { GameWithCover } from '../types/game';
 import { daysOnBacklog } from '../utils/backlogAge';
 import { daysUntil, formatRelease, waitingSince } from '../utils/releaseDate';
+import { billedTitle, lineupMark } from '../utils/lineupLink';
 import { fitToWidth } from '../utils/fitToWidth';
 import { stackTitle } from '../utils/backlogQueue';
 import { PLATFORM_COLORS } from '../utils/platformColors';
@@ -24,13 +25,15 @@ const inkStyle = (platform: string | undefined) =>
   ({ ['--ink' as string]: inkFor(platform) }) as React.CSSProperties;
 
 /**
- * The mark on a replay: a remake or new platform of something already
- * beaten. Billed the way a returning act is.
+ * The stamp on a linked entry: "Encore" on a replay, billed the way a
+ * returning act is; an extra's group ("Expansion", "DLC") on an extra.
  */
-function Encore({ of }: { of: string }) {
+function Mark({ game }: { game: GameWithCover }) {
+  const mark = lineupMark(game);
+  if (!mark) return null;
   return (
-    <span className="poster-encore" title={`Replay of ${of}`}>
-      Encore
+    <span className="poster-encore" title={mark.title}>
+      {mark.label}
     </span>
   );
 }
@@ -105,8 +108,8 @@ export default function BacklogBill({ queue }: { queue: GameWithCover[] }) {
         <p className="poster-presents">The lineup presents</p>
         {/* Stacked a few words to a line, each line stretched to the
             sheet: a headliner's name filling the top of the poster. */}
-        <h2 className="poster-headliner" aria-label={headliner.title}>
-          {stackTitle(headliner.title).map((line) => (
+        <h2 className="poster-headliner" aria-label={billedTitle(headliner)}>
+          {stackTitle(billedTitle(headliner)).map((line) => (
             <span key={line} className="poster-headliner-line" data-fit="headliner" aria-hidden>
               <span className="fit-line-text">{line}</span>
             </span>
@@ -114,7 +117,9 @@ export default function BacklogBill({ queue }: { queue: GameWithCover[] }) {
         </h2>
         {headliner.subtitle && <p className="poster-subtitle">{headliner.subtitle}</p>}
         <p className="poster-meta">
-          {headliner.replayOf && <Encore of={headliner.replayOf} />}
+          <Mark game={headliner} />
+          {/* An extra's own name rarely says what it's for. */}
+          {headliner.extraOf && <span>{headliner.extraOf}</span>}
           <span>{headliner.platforms.join(' · ')}</span>
         </p>
         {/* Where a gig poster prints the date: how long it's been
@@ -139,10 +144,11 @@ export default function BacklogBill({ queue }: { queue: GameWithCover[] }) {
           {support.map((game) => (
             <div key={game.title} className="poster-act">
               <p className="poster-support" data-fit="support">
-                <span className="fit-line-text">{game.title}</span>
+                <span className="fit-line-text">{billedTitle(game)}</span>
               </p>
               <p className="poster-act-platform">
-                {game.replayOf && <Encore of={game.replayOf} />}
+                <Mark game={game} />
+                {game.extraOf && `${game.extraOf} · `}
                 {game.platforms[0]}
               </p>
             </div>
@@ -159,8 +165,8 @@ export default function BacklogBill({ queue }: { queue: GameWithCover[] }) {
           <p className="poster-undercard">
             {undercard.map((game, i) => (
               <span key={game.title}>
-                {game.title}
-                {game.replayOf && <Encore of={game.replayOf} />}
+                {billedTitle(game)}
+                <Mark game={game} />
                 {i < undercard.length - 1 && <span className="poster-dot"> · </span>}
               </span>
             ))}
@@ -193,9 +199,11 @@ export function ComingSoon({ games }: { games: GameWithCover[] }) {
               <li key={game.title} className="poster-date-row">
                 <span className="poster-date">{formatRelease(game.releaseDate as string)}</span>
                 <span className="poster-date-act">
-                  {game.title}
-                  {game.replayOf && <Encore of={game.replayOf} />}
-                  <span className="poster-date-venue">{game.platforms[0]}</span>
+                  {billedTitle(game)}
+                  <Mark game={game} />
+                  <span className="poster-date-venue">
+                    {[game.extraOf, game.platforms[0]].filter(Boolean).join(' · ')}
+                  </span>
                 </span>
                 {days !== null && (
                   <span className="poster-date-countdown">

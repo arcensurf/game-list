@@ -1,17 +1,18 @@
 import { useState } from 'react';
 import type { GameWithCover } from '../types/game';
 import EditGameForm from './EditGameForm';
+import type { LinkTarget } from '../utils/lineupLink';
 
 export default function ManageEditor({
   game,
-  beatenTitles,
+  linkTargets,
   onPickCover,
   onSaved,
   onDeleted,
   onDirtyChange,
 }: {
   game: GameWithCover;
-  beatenTitles: string[];
+  linkTargets: LinkTarget[];
   onPickCover: () => void;
   onSaved: (title: string) => void;
   onDeleted: () => void;
@@ -39,7 +40,7 @@ export default function ManageEditor({
       <EditGameForm
         key={`${game.title}:${revision}`}
         game={game}
-        beatenTitles={beatenTitles}
+        linkTargets={linkTargets}
         cover={cover}
         onSaved={onSaved}
         onDeleted={onDeleted}

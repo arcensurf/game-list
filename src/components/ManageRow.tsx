@@ -3,6 +3,7 @@ import type { GameWithCover } from '../types/game';
 import { hasNoCover, isUnmatched } from '../utils/manageFilters';
 import PlatformBadge from './PlatformBadge';
 import { formatRelease, isUpcoming } from '../utils/releaseDate';
+import { lineupMark } from '../utils/lineupLink';
 
 function ManageRow({
   game,
@@ -55,6 +56,11 @@ function ManageRow({
         {backlog && game.replayOf && (
           <span className="manage-flag manage-flag--backlog" title={`Replay of ${game.replayOf}`}>
             Replay
+          </span>
+        )}
+        {backlog && game.extraOf && (
+          <span className="manage-flag manage-flag--backlog" title={lineupMark(game)?.title}>
+            Extra
           </span>
         )}
         {game.gameOfGames && (

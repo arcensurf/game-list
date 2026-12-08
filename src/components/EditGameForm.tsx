@@ -3,6 +3,8 @@ import type { AchievementData, ExtraContent, GameStatus, GameWithCover, Platform
 import LampToggle from './LampToggle';
 import StatusLamps from './StatusLamps';
 import ReleaseDateField from './ReleaseDateField';
+import LineupLinkFields from './LineupLinkFields';
+import { extraGroupFor, linkBody, type LinkKind, type LinkTarget } from '../utils/lineupLink';
 import { releaseDateOk } from '../utils/releaseDate';
 import { buildTitleIndex, normalizeTitle, PLATFORM_FAMILIES } from '../utils/achievementMatch';
 import { DATA_BASE } from '../utils/dataBase';
@@ -114,7 +116,7 @@ function DateField({
 
 export default function EditGameForm({
   game,
-  beatenTitles = [],
+  linkTargets = [],
   onSaved,
   onDeleted,
   onRevert,
@@ -123,7 +125,7 @@ export default function EditGameForm({
 }: {
   game: GameWithCover;
   /** Every beaten game's title: what a backlog entry can be a replay of. */
-  beatenTitles?: string[];
+  linkTargets?: LinkTarget[];
   /** Rendered beside the status and dates — the cover button, from the Manage editor. */
   cover?: ReactNode;
   /** Called with the title as saved, which differs from game.title after a rename. */
@@ -158,10 +160,16 @@ export default function EditGameForm({
   const editXboxTitleId = touching(setXboxTitleId, touch);
   const editFfxivLodestoneId = touching(setFfxivLodestoneId, touch);
   const [status, setStatusRaw] = useState<GameStatus>(game.status ?? 'beaten');
-  const [replayOf, setReplayOfRaw] = useState(game.replayOf ?? '');
+  const [linkKind, setLinkKindRaw] = useState<LinkKind>(
+    game.extraOf ? 'extra' : game.replayOf ? 'replay' : 'none',
+  );
+  const [linkTarget, setLinkTargetRaw] = useState(game.extraOf ?? game.replayOf ?? '');
+  const [extraGroup, setExtraGroupRaw] = useState(game.extraGroup ?? '');
+  const setLinkKind = touching(setLinkKindRaw, touch);
+  const setLinkTarget = touching(setLinkTargetRaw, touch);
+  const setExtraGroup = touching(setExtraGroupRaw, touch);
   const [releaseDate, setReleaseDateRaw] = useState(game.releaseDate ?? '');
   const setReleaseDate = touching(setReleaseDateRaw, touch);
-  const setReplayOf = touching(setReplayOfRaw, touch);
   const [addedAt, setAddedAt] = useState(game.addedAt ?? '');
   const [beatenAt, setBeatenAt] = useState(game.beatenAt ?? '');
   const editAddedAt = touching(setAddedAt, touch);
@@ -319,7 +327,7 @@ export default function EditGameForm({
           beatenAt: beatenAt || null,
           // Sent whatever the status: switching a replay to Beaten is how
           // it gets folded into its original (the API does the fold).
-          replayOf: replayOf.trim() || null,
+          ...linkBody(linkKind, linkTarget, extraGroupFor(linkTargets, linkTarget, extraGroup)),
           releaseDate: releaseDateOk(releaseDate) ? releaseDate.trim() || null : null,
         }),
       });
@@ -422,29 +430,18 @@ export default function EditGameForm({
           <PlatformPicker selected={platforms} onChange={setPlatforms} />
           {/* Stays up once linked, even switched to Beaten, so it's clear
               what saving will do. */}
-          {(isBacklog || game.replayOf) && (
-            <label>
-              Replay of
-              <input
-                type="text"
-                list="edit-replay-of-options"
-                value={replayOf}
-                onChange={(e) => setReplayOf(e.target.value)}
-                placeholder="Optional — the beaten original"
-              />
-              <datalist id="edit-replay-of-options">
-                {beatenTitles.map((t) => (
-                  <option key={t} value={t} />
-                ))}
-              </datalist>
-              {replayOf.trim() && (
-                <span className="edit-replay-hint">
-                  {isBacklog
-                    ? `Marking it beaten adds its platform to ${replayOf.trim()} instead of adding a new game.`
-                    : `Saving folds this into ${replayOf.trim()}: its platform is added there and this entry goes.`}
-                </span>
-              )}
-            </label>
+          {(isBacklog || game.replayOf || game.extraOf) && (
+            <LineupLinkFields
+              idPrefix="edit"
+              kind={linkKind}
+              target={linkTarget}
+              group={extraGroup}
+              targets={linkTargets}
+              beaten={!isBacklog}
+              onKind={setLinkKind}
+              onTarget={setLinkTarget}
+              onGroup={setExtraGroup}
+            />
           )}
           {/* Lineup only, like the replay link: kept but hidden once beaten. */}
           {isBacklog && (

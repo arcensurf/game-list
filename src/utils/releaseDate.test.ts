@@ -61,3 +61,29 @@ describe('waitingSince', () => {
     expect(waitingSince('2026-01-05', null)).toBe('2026-01-05');
   });
 });
+
+import { lineupMark } from './lineupLink';
+
+describe('lineupMark', () => {
+  it('bills a replay as an encore and an extra by its group, singular', () => {
+    expect(lineupMark({ replayOf: 'Persona 3' })).toEqual({ label: 'Encore', title: 'Replay of Persona 3' });
+    expect(lineupMark({ extraOf: 'FFXIV', extraGroup: 'Expansions' })?.label).toBe('Expansion');
+    expect(lineupMark({ extraOf: 'ME2', extraGroup: 'DLC' })?.label).toBe('DLC');
+    expect(lineupMark({})).toBeNull();
+  });
+});
+
+import { billedTitle, replayTitle } from './lineupLink';
+
+describe('replay titles', () => {
+  it('files an unnamed replay under the original, numbered when taken', () => {
+    expect(replayTitle(['Persona 3'], 'Persona 3')).toBe('Persona 3 (Replay)');
+    expect(replayTitle(['Persona 3', 'Persona 3 (Replay)'], 'Persona 3')).toBe('Persona 3 (Replay 2)');
+  });
+
+  it('prints a filed replay as its original, and anything else as stored', () => {
+    expect(billedTitle({ title: 'Persona 3 (Replay 2)', replayOf: 'Persona 3' })).toBe('Persona 3');
+    expect(billedTitle({ title: 'Persona 3 Reload', replayOf: 'Persona 3' })).toBe('Persona 3 Reload');
+    expect(billedTitle({ title: 'Hades (Replay)' })).toBe('Hades (Replay)');
+  });
+});

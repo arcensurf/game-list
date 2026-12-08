@@ -2,6 +2,8 @@ import { useState } from 'react';
 import type { GameStatus } from '../types/game';
 import StatusLamps from './StatusLamps';
 import ReleaseDateField from './ReleaseDateField';
+import LineupLinkFields from './LineupLinkFields';
+import { extraGroupFor, linkBody, type LinkKind, type LinkTarget } from '../utils/lineupLink';
 import { releaseDateOk } from '../utils/releaseDate';
 
 // Two-step add: this only creates the entry. The rest of the details
@@ -9,33 +11,43 @@ import { releaseDateOk } from '../utils/releaseDate';
 // which onAdded hands the new title to so it can select it.
 export default function AddGameForm({
   onAdded,
-  beatenTitles = [],
+  linkTargets = [],
 }: {
   onAdded: (title: string) => void;
   /** What a new backlog entry can be a replay of. */
-  beatenTitles?: string[];
+  linkTargets?: LinkTarget[];
 }) {
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState('');
-  // A remake or new platform of something already beaten: it goes in the
-  // lineup linked to the original, and folds into it once finished.
-  const [replayOf, setReplayOf] = useState('');
+  // A remake or new platform of something already beaten (a replay), or
+  // an expansion or DLC for it (an extra): it goes in the lineup linked
+  // to that game, and folds into it once finished.
+  const [linkKind, setLinkKind] = useState<LinkKind>('none');
+  const [linkTarget, setLinkTarget] = useState('');
+  const [extraGroup, setExtraGroup] = useState('');
   // Which list it's going on, chosen up front with the same toggle the
   // editor uses. It used to be two submit buttons, one pre-highlighted,
   // which read as a selector rather than as two separate actions.
   const [status, setStatus] = useState<GameStatus>('beaten');
-  // Only a lineup entry can be a replay (see the dev API's add-game).
-  const replay = status === 'backlog' ? replayOf.trim() : '';
+  // Only a lineup entry can be linked (see the dev API's add-game).
+  const link = linkBody(
+    linkKind,
+    status === 'backlog' ? linkTarget : '',
+    extraGroupFor(linkTargets, linkTarget, extraGroup),
+  );
   // Only on the lineup, like a replay: it's what holds a game back from
   // the queue until it's out.
   const [releaseDate, setReleaseDate] = useState('');
   const release = status === 'backlog' ? releaseDate.trim() : '';
   const [error, setError] = useState('');
+  // A replay can go without a name: the dev API files it as "<original>
+  // (Replay)", since it can't share the original's title.
+  const unnamedReplay = status === 'backlog' && linkKind === 'replay' && !!linkTarget.trim();
 
   const submit = async () => {
     setError('');
     const trimmed = title.trim();
-    if (!trimmed) {
+    if (!trimmed && !unnamedReplay) {
       setError('Title required');
       return;
     }
@@ -53,7 +65,7 @@ export default function AddGameForm({
           title: trimmed,
           platforms: [],
           status,
-          replayOf: replay || null,
+          ...link,
           releaseDate: release || null,
         }),
       });
@@ -79,10 +91,15 @@ export default function AddGameForm({
       return;
     }
 
+    // Select it under the name it was filed as, which for an unnamed
+    // replay isn't what was typed.
+    const added = ((await res.json().catch(() => ({}))) as { title?: string }).title;
     window.dispatchEvent(new Event('games-updated'));
-    onAdded(trimmed);
+    onAdded(added ?? trimmed);
     setTitle('');
-    setReplayOf('');
+    setLinkKind('none');
+    setLinkTarget('');
+    setExtraGroup('');
     setReleaseDate('');
     setStatus('beaten');
     setOpen(false);
@@ -107,6 +124,7 @@ export default function AddGameForm({
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
+                placeholder={unnamedReplay ? `Optional — ${linkTarget.trim()} (Replay)` : undefined}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
                     e.preventDefault();
@@ -118,27 +136,17 @@ export default function AddGameForm({
             </label>
             <StatusLamps value={status} onChange={setStatus} label="Add to" />
             {status === 'backlog' && (
-              <label>
-                Replay of
-                <input
-                  type="text"
-                  list="add-replay-of-options"
-                  value={replayOf}
-                  onChange={(e) => setReplayOf(e.target.value)}
-                  placeholder="Optional — the beaten original"
-                />
-                <datalist id="add-replay-of-options">
-                  {beatenTitles.map((t) => (
-                    <option key={t} value={t} />
-                  ))}
-                </datalist>
-                {replay && (
-                  <span className="edit-replay-hint">
-                    Goes in the lineup. Once beaten, it adds its platform to {replay} instead of
-                    becoming a new game.
-                  </span>
-                )}
-              </label>
+              <LineupLinkFields
+                idPrefix="add"
+                kind={linkKind}
+                target={linkTarget}
+                group={extraGroup}
+                targets={linkTargets}
+                beaten={false}
+                onKind={setLinkKind}
+                onTarget={setLinkTarget}
+                onGroup={setExtraGroup}
+              />
             )}
             {status === 'backlog' && (
               <ReleaseDateField id="add-release-date" value={releaseDate} onChange={setReleaseDate} />

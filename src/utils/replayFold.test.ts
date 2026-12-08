@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { foldReplay } from './replayFold';
+import { foldExtra, foldLinked, foldReplay } from './replayFold';
 
 const p3 = () => ({
   title: 'Persona 3',
@@ -51,6 +51,57 @@ describe('foldReplay', () => {
     const self = { title: 'Loop', platforms: ['PC'], replayOf: 'Loop' };
     const games = [self];
     expect(foldReplay(games, self, null)).toBeNull();
+    expect(games).toHaveLength(1);
+  });
+});
+
+describe('foldExtra', () => {
+  const xiv = () => ({
+    title: 'Final Fantasy XIV',
+    platforms: ['PS5'],
+    beatenAt: '2014-01-01',
+    extras: [{ label: 'Expansions', items: ['Heavensward'] }],
+  });
+  const evercold = (over = {}) => ({
+    title: 'Evercold',
+    status: 'beaten',
+    platforms: ['PS5'],
+    extraOf: 'Final Fantasy XIV',
+    extraGroup: 'expansions',
+    ...over,
+  });
+
+  it('files it in the matching group and drops its entry and cover', () => {
+    const original = xiv();
+    const extra = evercold();
+    const games = [original, extra];
+    const covers: Record<string, unknown> = { Evercold: { file: 'e.webp' } };
+    expect(foldExtra(games, extra, covers)).toBe('Final Fantasy XIV');
+    expect(games).toEqual([original]);
+    expect(original.extras).toEqual([{ label: 'Expansions', items: ['Heavensward', 'Evercold'] }]);
+    expect(original.beatenAt).toBe('2014-01-01');
+    expect(covers).toEqual({});
+  });
+
+  it('starts a group the game does not have yet', () => {
+    const original = { ...xiv(), extras: [] };
+    const games = [original, evercold({ extraGroup: 'DLC' })];
+    foldExtra(games, games[1], null);
+    expect(original.extras).toEqual([{ label: 'DLC', items: ['Evercold'] }]);
+  });
+
+  it('leaves everything alone when the game is not beaten', () => {
+    const original = { ...xiv(), status: 'backlog' };
+    const games = [original, evercold()];
+    expect(foldExtra(games, games[1], null)).toBeNull();
+    expect(games).toHaveLength(2);
+  });
+});
+
+describe('foldLinked', () => {
+  it('folds nothing for an entry with no link', () => {
+    const games = [{ title: 'Solo', platforms: ['PC'] }];
+    expect(foldLinked(games, games[0], null)).toBeNull();
     expect(games).toHaveLength(1);
   });
 });
