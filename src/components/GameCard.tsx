@@ -3,7 +3,6 @@ import { getInViewObserver } from '../hooks/useInView';
 import type { GameWithCover } from '../types/game';
 import GameCardHud from './GameCardHud';
 import CardBackFace from './CardBackFace';
-import CoverPicker from './CoverPicker';
 
 const MAX_COVER_RETRIES = 3;
 const COVER_RETRY_BASE_MS = 500;
@@ -55,16 +54,13 @@ export default function GameCard({
   compactGogLabel?: boolean;
 }) {
   const [imgError, setImgError] = useState(false);
-  const [pickerOpen, setPickerOpen] = useState(false);
-  const [localCoverUrl, setLocalCoverUrl] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
   const [coverLoaded, setCoverLoaded] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
 
-  const baseCoverUrl = localCoverUrl ?? game.coverUrl;
-  const coverUrl = baseCoverUrl && retryCount > 0
-    ? baseCoverUrl.split('?')[0] + '?retry=' + retryCount
-    : baseCoverUrl;
+  const coverUrl = game.coverUrl && retryCount > 0
+    ? game.coverUrl.split('?')[0] + '?retry=' + retryCount
+    : game.coverUrl;
 
   // onLoad alone isn't enough. An image served from the memory cache can
   // finish before React commits the handler, so the event never reaches us
@@ -107,19 +103,7 @@ export default function GameCard({
     clearTimeout(retryTimer.current);
     setImgError(false);
     setRetryCount(0);
-    setLocalCoverUrl(null);
   }, [game.coverUrl]);
-
-  const handleCoverChanged = (newUrl: string) => {
-    const stripped = newUrl.split('?')[0];
-    const baseUrl = import.meta.env.BASE_URL;
-    // API returns paths without the base prefix — add it if missing
-    const prefixed = stripped.startsWith(baseUrl) ? stripped : baseUrl + stripped.replace(/^\//, '');
-    setLocalCoverUrl(prefixed + '?t=' + Date.now());
-    setImgError(false);
-    setRetryCount(0);
-    setPickerOpen(false);
-  };
 
   const [infoOpen, setInfoOpen] = useState(false);
   const [flipped, setFlipped] = useState(false);
@@ -231,11 +215,7 @@ export default function GameCard({
   // (foil, GoG, etc.) doesn't need to know about a wrapper. Only
   // flippable cards introduce the flipper + back face.
   const cover = (
-    <div
-      className={`game-card-cover${coverLoaded ? ' cover-loaded' : ''}`}
-      onClick={import.meta.env.DEV ? () => setPickerOpen(true) : undefined}
-      style={import.meta.env.DEV ? { cursor: 'pointer' } : undefined}
-    >
+    <div className={`game-card-cover${coverLoaded ? ' cover-loaded' : ''}`}>
       {coverUrl && !imgError ? (
         <img
           ref={imgRef}
@@ -269,11 +249,6 @@ export default function GameCard({
           <span>{game.title}</span>
         </div>
       )}
-      {import.meta.env.DEV && (
-        <div className="dev-upload-overlay">
-          <span>Change Image</span>
-        </div>
-      )}
       <GameCardHud game={game} canFlip={canFlip} onFlip={toggleFlip} />
     </div>
   );
@@ -283,8 +258,8 @@ export default function GameCard({
       ref={cardRef}
       className={cardClasses}
       style={{ ['--card-index' as string]: reveal?.index ?? 0 } as React.CSSProperties}
-      onTouchStart={import.meta.env.DEV ? undefined : handleTouchStart}
-      onTouchEnd={import.meta.env.DEV ? undefined : handleTouchEnd}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
     >
       {canFlip && ffxivDetail ? (
         <div className="game-card-flipper">
@@ -301,19 +276,6 @@ export default function GameCard({
           <span className="game-of-games-title">A Game of Games</span>
           <span className="game-of-games-tagline">{game.gameOfGames}</span>
         </div>
-      )}
-      {pickerOpen && (
-        <CoverPicker
-          title={game.title}
-          sgdbId={game.sgdbId}
-          onClose={(newCoverUrl) => {
-            if (newCoverUrl) {
-              handleCoverChanged(newCoverUrl);
-            } else {
-              setPickerOpen(false);
-            }
-          }}
-        />
       )}
     </div>
   );

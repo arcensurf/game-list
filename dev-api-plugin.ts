@@ -637,6 +637,17 @@ export default function devApiPlugin(): Plugin {
             // g.platforms.some(...) at its next load and renders nothing,
             // having reported the save as successful. Cheap to check, and
             // the failure it prevents costs a hand-edit of the data file.
+            // status / addedAt / beatenAt are optional in the body, unlike
+            // the fields above: a key that's absent means "leave it alone",
+            // so an older caller can't wipe a date it never knew about.
+            // Present-but-null is how a date gets cleared back to unknown.
+            const { status, addedAt, beatenAt } = body as {
+              status?: 'beaten' | 'backlog';
+              addedAt?: string | null;
+              beatenAt?: string | null;
+            };
+            const isDateOrNull = (v: unknown) =>
+              v === null || (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v));
             const invalid =
               typeof title !== 'string' || title.trim() === ''
                 ? 'title must be a non-empty string'
@@ -644,7 +655,12 @@ export default function devApiPlugin(): Plugin {
                   ? 'platforms must be an array of strings'
                   : !Array.isArray(extras)
                     ? 'extras must be an array'
-                    : null;
+                    : status !== undefined && status !== 'beaten' && status !== 'backlog'
+                      ? "status must be 'beaten' or 'backlog'"
+                      : ('addedAt' in body && !isDateOrNull(addedAt)) ||
+                          ('beatenAt' in body && !isDateOrNull(beatenAt))
+                        ? 'dates must be YYYY-MM-DD or null'
+                        : null;
             if (invalid) {
               res.writeHead(400, { 'Content-Type': 'application/json' });
               res.end(JSON.stringify({ error: invalid }));
@@ -684,6 +700,12 @@ export default function devApiPlugin(): Plugin {
             game.psnNpCommId = psnNpCommId ?? null;
             game.xboxTitleId = xboxTitleId ?? null;
             game.ffxivLodestoneId = ffxivLodestoneId ?? null;
+            // Beaten is stored as no status at all, which is what every
+            // reader defaults to — same as /api/mark-beaten leaves it.
+            if (status === 'beaten') delete game.status;
+            else if (status === 'backlog') game.status = 'backlog';
+            if ('addedAt' in body) game.addedAt = addedAt;
+            if ('beatenAt' in body) game.beatenAt = beatenAt;
 
             writeJson(gamesPath, games);
 

@@ -221,52 +221,6 @@
   opacity: 0.7;
 }
 
-.backlog-band-actions {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-.backlog-cover-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.9rem;
-  height: 1.9rem;
-  color: var(--text-muted);
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  cursor: pointer;
-  transition: color var(--transition), border-color var(--transition);
-}
-
-.backlog-cover-btn:hover,
-.backlog-cover-btn:focus-visible {
-  color: var(--accent-light);
-  border-color: var(--accent-dim);
-}
-
-.backlog-beat-btn {
-  flex-shrink: 0;
-  padding: 0.4rem 0.75rem;
-  font-family: 'Share Tech', sans-serif;
-  font-size: 0.7rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent);
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid var(--accent);
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background var(--transition), color var(--transition);
-}
-
-.backlog-beat-btn:hover {
-  background: var(--accent);
-  color: var(--text-on-dark);
-}
-
 .backlog-empty {
   text-align: center;
   color: var(--text-muted);
@@ -299,8 +253,8 @@
   /* Multi-platform entries are the rare case (see groupBySystem), so the
      badges yield the first line rather than squeezing the title: ordered
      after the age, they wrap to their own row underneath. Every child is
-     numbered, including the dev-only controls — an unset `order` counts
-     as 0 and would jump that block ahead of the title. */
+     numbered — an unset `order` counts as 0 and would jump that block
+     ahead of the title. */
   .backlog-band-name {
     order: 1;
   }
@@ -312,9 +266,6 @@
     order: 3;
     flex-basis: 100%;
     justify-content: flex-start;
-  }
-  .backlog-band-actions {
-    order: 4;
   }
   /* Sharing the line makes the figure the tallest thing in the band, so
      it comes down to sit under the title rather than over it. */

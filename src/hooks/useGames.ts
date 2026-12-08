@@ -18,7 +18,8 @@ export type PlatformStat = { platform: string; count: number };
 export function useGames(
   filter?: string,
   gogOnly?: boolean,
-  status: GameStatus = 'beaten',
+  // 'all' is for the dev Manage view, which edits both shelves at once.
+  status: GameStatus | 'all' = 'beaten',
   // The game grid (List/Backlog) needs covers + achievement data merged
   // into every game; the masthead count and Stats' platformStats only
   // ever need the raw games.json list. Defaulting to true keeps existing
@@ -132,7 +133,7 @@ export function useGames(
   const result = useMemo(() => {
     // Status filter runs first — backlog games never participate in
     // gog/stats. Games without a status default to 'beaten'.
-    let filtered = games.filter((g) => (g.status ?? 'beaten') === status);
+    let filtered = status === 'all' ? games : games.filter((g) => (g.status ?? 'beaten') === status);
 
     if (gogOnly) {
       filtered = filtered.filter((g) => g.gameOfGames);

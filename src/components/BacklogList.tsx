@@ -1,14 +1,9 @@
-import { useState } from 'react';
 import type React from 'react';
 import type { GameWithCover } from '../types/game';
 import PlatformBadge from './PlatformBadge';
 import BacklogAge from './BacklogAge';
 import SystemHeading from './SystemHeading';
 import { getLightColor } from '../utils/platformColors';
-import DevEditControls from './DevEditControls';
-import CoverPicker from './CoverPicker';
-
-const isDev = import.meta.env.DEV;
 
 type SystemGroup = { platform: string; games: GameWithCover[] };
 
@@ -73,20 +68,6 @@ export default function BacklogList({ games }: { games: GameWithCover[] }) {
 }
 
 function BacklogBand({ game, index }: { game: GameWithCover; index: number }) {
-  const [pickerOpen, setPickerOpen] = useState(false);
-
-  const handleMarkBeaten = async () => {
-    if (!confirm(`Mark "${game.title}" as beaten?`)) return;
-    const res = await fetch('/api/mark-beaten', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title: game.title }),
-    });
-    if (res.ok) {
-      window.dispatchEvent(new Event('games-updated'));
-    }
-  };
-
   return (
     <li
       className="backlog-band"
@@ -120,38 +101,6 @@ function BacklogBand({ game, index }: { game: GameWithCover; index: number }) {
         </div>
       )}
       <BacklogAge addedAt={game.addedAt} />
-      {isDev && (
-        <div className="backlog-band-actions">
-          <button
-            className="backlog-cover-btn"
-            onClick={() => setPickerOpen(true)}
-            aria-label="Change cover"
-            title="Change cover"
-          >
-            <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
-              <path
-                d="M11.5 1.5l3 3-9 9H2.5v-3l9-9zm-1.06 1.06l1.94 1.94 1.06-1.06-1.94-1.94-1.06 1.06z"
-                fill="currentColor"
-              />
-            </svg>
-          </button>
-          <DevEditControls game={game} />
-          <button
-            className="backlog-beat-btn"
-            onClick={handleMarkBeaten}
-            title="Mark as beaten"
-          >
-            Mark Beaten
-          </button>
-        </div>
-      )}
-      {pickerOpen && (
-        <CoverPicker
-          title={game.title}
-          sgdbId={game.sgdbId}
-          onClose={() => setPickerOpen(false)}
-        />
-      )}
     </li>
   );
 }

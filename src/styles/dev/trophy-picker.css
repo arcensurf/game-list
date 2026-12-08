@@ -466,7 +466,6 @@ body.stage-only {
 }
 
 body.stage-only .masthead,
-body.stage-only .header-controls,
 body.stage-only .bottom-nav,
 body.stage-only .picker-controls {
   display: none;

@@ -3,3 +3,4 @@
    App.tsx; their CSS was shipping to every visitor regardless. */
 @import './trophy-picker.css';
 @import './dev.css';
+@import './manage.css';

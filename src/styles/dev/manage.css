@@ -1,0 +1,418 @@
+/* Manage view (dev only) — a list to scan and a fixed editor to fix
+   things in. Built for working through the library quickly, not for
+   show: it borrows the app's tokens so it doesn't look foreign, but
+   none of the views' signature devices. */
+
+.manage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 420px);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+/* ── List pane ── */
+
+.manage-toolbar {
+  /* Pinned under the masthead (56px, layout.css) so search and the
+     filters stay in reach however far down the list you are. */
+  position: sticky;
+  top: 56px;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) 0;
+  background: var(--bg);
+}
+
+.manage-search {
+  padding: 0.55rem 0.75rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: var(--font-figure);
+  font-size: var(--type-body);
+  outline: none;
+}
+
+.manage-search:focus {
+  border-color: var(--accent);
+}
+
+.manage-filters {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.manage-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0.25rem 0.6rem;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: var(--type-meta);
+  letter-spacing: var(--track-chrome);
+  cursor: pointer;
+  transition: border-color var(--transition), color var(--transition);
+}
+
+.manage-filter:hover {
+  border-color: var(--accent-dim);
+  color: var(--text);
+}
+
+.manage-filter--active {
+  border-color: var(--accent);
+  color: var(--accent-light);
+}
+
+.manage-filter-count {
+  font-family: var(--font-figure);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+.manage-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.manage-row {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-2);
+  border-radius: 6px;
+  cursor: pointer;
+  /* Keeps a keyboard-stepped row clear of the sticky toolbar when
+     scrollIntoView brings it up from below. */
+  scroll-margin-top: 9rem;
+  scroll-margin-bottom: 5rem;
+}
+
+.manage-row:hover {
+  background: var(--bg-surface);
+}
+
+.manage-row--selected,
+.manage-row--selected:hover {
+  background: rgba(var(--accent-glow), 0.1);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.manage-row-thumb {
+  width: 2.4rem;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--bg-surface);
+}
+
+.manage-row-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.manage-row-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.manage-row-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: var(--type-body);
+  color: var(--text);
+}
+
+.manage-row-subtitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--type-meta);
+  color: var(--text-muted);
+}
+
+.manage-row-platforms {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
+.manage-row-platforms .platform-badge {
+  min-height: 1.4rem;
+}
+
+.manage-row-flags {
+  display: flex;
+  gap: var(--space-1);
+  justify-content: flex-end;
+  min-width: 4.5rem;
+}
+
+.manage-flag {
+  padding: 0.1rem 0.4rem;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font-family: var(--font-display);
+  font-size: var(--type-label);
+  letter-spacing: var(--track-chrome);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.manage-flag--backlog {
+  color: var(--text-muted);
+}
+
+.manage-flag--gog {
+  color: var(--gold-bright);
+}
+
+.manage-flag--warn {
+  color: #f87171;
+}
+
+.manage-empty {
+  padding: var(--space-6) 0;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+/* ── Editor pane ── */
+
+.manage-editor-pane {
+  /* Stays put while the list scrolls past it, and scrolls on its own
+     when the form outgrows the window. 60px is the bottom nav. */
+  position: sticky;
+  top: calc(56px + var(--space-2));
+  max-height: calc(100vh - 56px - 60px - var(--space-4));
+  overflow-y: auto;
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.manage-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.manage-editor-head {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.manage-editor-cover {
+  position: relative;
+  width: 4.5rem;
+  aspect-ratio: 2 / 3;
+  padding: 0;
+  overflow: hidden;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.manage-editor-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.manage-editor-cover-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-size: var(--type-meta);
+  color: #f87171;
+}
+
+.manage-editor-cover-hint {
+  position: absolute;
+  inset: auto 0 0;
+  padding: var(--space-1) 0;
+  background: rgba(0, 0, 0, 0.7);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: var(--type-label);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+
+.manage-editor-cover:hover .manage-editor-cover-hint,
+.manage-editor-cover:focus-visible .manage-editor-cover-hint {
+  opacity: 1;
+}
+
+.manage-editor-meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.edit-status {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 2px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.edit-status-option {
+  padding: 0.15rem 0.7rem;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: var(--type-meta);
+  letter-spacing: var(--track-chrome);
+  cursor: pointer;
+}
+
+.edit-status-option--active {
+  background: var(--accent);
+  color: var(--text-on-dark);
+}
+
+/* A narrower label column than the generic `.edit-game-form label` row
+   further down, to fit beside the cover. The extra class is what lets it
+   win, since that rule comes later in the file. */
+.edit-game-form .manage-editor-meta label.edit-date {
+  grid-template-columns: 3.4rem minmax(0, 1fr);
+}
+
+.edit-date-control {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.edit-date-control input {
+  flex: 1;
+  min-width: 0;
+  /* Native picker glyph is drawn dark by default and vanishes on our
+     background. */
+  color-scheme: dark;
+  font-family: var(--font-figure);
+}
+
+.edit-date-clear {
+  width: 1.4rem;
+  height: 1.4rem;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-muted);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.edit-date-clear:hover {
+  border-color: #f87171;
+  color: #f87171;
+}
+
+.edit-date-unknown {
+  min-width: 1.4rem;
+  font-size: var(--type-micro);
+  color: var(--text-muted);
+  opacity: 0.7;
+}
+
+.edit-achievements {
+  margin: 0;
+  font-family: var(--font-figure);
+  font-size: var(--type-meta);
+  color: var(--text-muted);
+}
+
+/* The edit form was built as a modal card; in the pane the pane is the
+   card, so it sheds its own box — and tightens up, because the whole
+   form has to fit a laptop-height window without the pane scrolling. */
+.edit-game-form {
+  max-width: none;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  gap: var(--space-3);
+}
+
+.edit-game-form .edit-tab {
+  padding: 0.2rem 0.7rem;
+}
+
+/* Label beside its input rather than above it: one line per field
+   instead of two. The hint under a tracking ID drops into the input's
+   column so it still lines up under the field it describes. */
+.edit-game-form label:not(.gog-toggle) {
+  display: grid;
+  grid-template-columns: 4.75rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-tight) var(--space-2);
+}
+
+.edit-game-form label .field-hint {
+  grid-column: 2;
+  margin-top: 0;
+}
+
+.edit-game-form input,
+.edit-game-form textarea {
+  padding: 0.35rem 0.6rem;
+}
+
+.edit-game-form .gog-row {
+  padding: 0.4rem 0.7rem;
+}
+
+.edit-game-form .tracking-tab {
+  gap: var(--space-2);
+}
+
+.add-game-actions button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+@media (max-width: 900px) {
+  .manage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .manage-editor-pane {
+    position: static;
+    max-height: none;
+    order: -1;
+  }
+}

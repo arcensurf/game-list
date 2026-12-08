@@ -78,41 +78,19 @@
   cursor: pointer;
 }
 
-/* Dev upload overlay */
-.dev-upload-overlay {
-  position: absolute;
-  inset: 0;
+/* Publish, docked at the end of the bottom nav (dev only). Sized down
+   to sit inside the bar's height rather than stand over it. */
+.bottom-nav-trailing {
+  flex: none;
   display: flex;
   align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.6);
-  opacity: 0;
-  transition: opacity var(--transition);
+  padding: 0 0.75rem;
+  border-left: 1px solid var(--border);
 }
 
-.game-card-cover:hover .dev-upload-overlay {
-  opacity: 1;
-}
-
-.dev-upload-overlay span {
-  color: #fff;
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 0.3rem 0.6rem;
-  background: var(--accent);
-  border-radius: 4px;
-}
-
-/* Header controls (dev only) */
-.header-controls {
-  position: fixed;
-  /* Sits above the bottom nav. */
-  bottom: calc(60px + 1rem + env(safe-area-inset-bottom, 0));
-  right: 1rem;
-  z-index: 200;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+.bottom-nav-trailing .publish-btn {
+  padding: 0.35rem 0.85rem;
+  font-size: 0.8rem;
 }
 
 /* Add game button / modal */
@@ -390,11 +368,7 @@
   cursor: pointer;
 }
 
-/* Edit modal — tabs sit beside the title for a compact header. */
-.add-game-form--tabbed {
-  max-width: 480px;
-}
-
+/* Edit form — tabs sit beside the title for a compact header. */
 .edit-modal-header {
   display: flex;
   align-items: center;
@@ -707,34 +681,6 @@
   cursor: help;
 }
 
-/* Dev edit button */
-.dev-edit-btn {
-  font-size: 0.55rem;
-  font-weight: 600;
-  padding: 0.1rem 0.3rem;
-  border-radius: 3px;
-  background: var(--bg-surface);
-  color: var(--text-muted);
-  border: 1px solid var(--border);
-  cursor: pointer;
-  font-family: inherit;
-  white-space: nowrap;
-}
-
-.dev-edit-btn:hover {
-  border-color: var(--accent);
-  color: var(--text);
-}
-
-/* External variant: dev-only Edit button rendered below each card
-   (outside the HUD overlay) so it doesn't interfere with previewing
-   HUD content like platform rotation or extras ticker. */
-.dev-edit-btn--external {
-  display: block;
-  width: 100%;
-  margin-top: 0.25rem;
-}
-
 /* Cover picker modal */
 .cover-picker-backdrop {
   position: fixed;
@@ -859,20 +805,6 @@
   height: 100%;
   object-fit: cover;
   display: block;
-}
-
-/* Moved out of views/backlog.css: this only ever applies to the dev-only
-   edit button, so it belongs with the dev styles rather than shipping to
-   every visitor as a rule that can never match. */
-/* Reset external-edit-btn flow so it sits inline with the other band
-   actions instead of blocking full-width like in the grid layout. */
-.backlog-band-actions .dev-edit-btn--external {
-  display: inline-flex;
-  width: auto;
-  margin-top: 0;
-  font-size: 0.7rem;
-  padding: 0.4rem 0.6rem;
-  letter-spacing: 0.06em;
 }
 
 /* Moved out of views/leaderboard.css — the stale-snapshot hint it styles

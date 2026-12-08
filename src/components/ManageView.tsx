@@ -1,0 +1,119 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { GameWithCover } from '../types/game';
+import { useManageList } from '../hooks/useManageList';
+import { MANAGE_FILTERS } from '../utils/manageFilters';
+import AddGameForm from './AddGameForm';
+import CoverPicker from './CoverPicker';
+import ManageEditor from './ManageEditor';
+import ManageRow from './ManageRow';
+
+// Dev-only. Everything that edits games.json lives here, so the public
+// views render in local dev exactly as they do on the deployed site.
+export default function ManageView({ games }: { games: GameWithCover[] }) {
+  const dirtyRef = useRef(false);
+  const [coverPickerOpen, setCoverPickerOpen] = useState(false);
+
+  const canLeave = useCallback(
+    () => !dirtyRef.current || confirm('Discard unsaved changes?'),
+    [],
+  );
+  const searchRef = useRef<HTMLInputElement>(null);
+  const list = useManageList(games, { canLeave, keysEnabled: !coverPickerOpen, searchRef });
+  const { selected, selectedTitle, forceSelect } = list;
+
+  // Before anything is clicked, the selection is just "whatever row is
+  // first" and would follow a search to a different game. Starting an
+  // edit pins it, so typing a query can't swap the form out from under
+  // unsaved changes without the discard prompt.
+  const selectedTitleRef = useRef(selectedTitle);
+  useEffect(() => {
+    selectedTitleRef.current = selectedTitle;
+  }, [selectedTitle]);
+  const onDirtyChange = useCallback(
+    (dirty: boolean) => {
+      dirtyRef.current = dirty;
+      if (dirty && selectedTitleRef.current) forceSelect(selectedTitleRef.current);
+    },
+    [forceSelect],
+  );
+
+  return (
+    <div className="manage">
+      <div className="manage-list-pane">
+        <div className="manage-toolbar">
+          <input
+            ref={searchRef}
+            className="manage-search"
+            type="search"
+            placeholder="Search title or platform  ( / )"
+            value={list.query}
+            onChange={(e) => list.setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && list.visible[0]) {
+                list.select(list.visible[0].title);
+                e.currentTarget.blur();
+              } else if (e.key === 'Escape') {
+                if (list.query) list.setQuery('');
+                else e.currentTarget.blur();
+              }
+            }}
+          />
+          <AddGameForm onAdded={list.forceSelect} />
+          <div className="manage-filters" role="radiogroup" aria-label="Filter">
+            {MANAGE_FILTERS.map(({ id, label }) => (
+              <button
+                key={id}
+                type="button"
+                role="radio"
+                aria-checked={list.filter === id}
+                className={`manage-filter${list.filter === id ? ' manage-filter--active' : ''}`}
+                onClick={() => list.setFilter(id)}
+              >
+                {label}
+                <span className="manage-filter-count">{list.counts[id]}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        {list.visible.length === 0 ? (
+          <p className="manage-empty">Nothing matches.</p>
+        ) : (
+          <ul className="manage-list" role="listbox" aria-label="Games">
+            {list.visible.map((game) => (
+              <ManageRow
+                key={game.title}
+                game={game}
+                selected={game.title === selectedTitle}
+                onSelect={list.select}
+              />
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <aside className="manage-editor-pane">
+        {selected ? (
+          <ManageEditor
+            game={selected}
+            onPickCover={() => setCoverPickerOpen(true)}
+            onSaved={list.forceSelect}
+            onDeleted={() => list.forceSelect(list.neighbourOf(selected.title))}
+            onDirtyChange={onDirtyChange}
+          />
+        ) : (
+          // A selection with no matching game is a save or add still
+          // waiting on the refetch to bring the new title back.
+          <p className="manage-empty">{selectedTitle ? 'Loading…' : 'Pick a game.'}</p>
+        )}
+      </aside>
+
+      {coverPickerOpen && selected && (
+        <CoverPicker
+          title={selected.title}
+          sgdbId={selected.sgdbId}
+          onClose={() => setCoverPickerOpen(false)}
+        />
+      )}
+    </div>
+  );
+}

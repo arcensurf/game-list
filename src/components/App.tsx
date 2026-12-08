@@ -13,11 +13,11 @@ import GogFilterToggle from './GogFilterToggle';
 import LeaderboardFilterToggles from './LeaderboardFilterToggles';
 import GameGrid from './GameGrid';
 import BacklogList from './BacklogList';
-import AddGameForm from './AddGameForm';
 import PublishButton from './PublishButton';
 import TrophyPickerView from './TrophyPickerView';
 import LeaderboardView from './LeaderboardView';
 import StatsView from './StatsView';
+import ManageView from './ManageView';
 import DataLoadFailure from './DataLoadFailure';
 import BottomNav from './BottomNav';
 
@@ -33,20 +33,21 @@ export default function App() {
   // without this the view stays reachable code and Rollup ships the
   // whole picker (and its dev-API calls) to the public bundle.
   const pickerView = import.meta.env.DEV && view === 'picker';
+  const manageView = import.meta.env.DEV && view === 'manage';
   const leaderboardView = view === 'leaderboard';
 
-  // Only the grid views (list/backlog) render individual game cards, so
-  // only they need covers.json + achievements.json merged in — Stats
+  // Only the views that render individual games (list/backlog/manage)
+  // need covers.json + achievements.json merged in — Stats
   // reads just platformStats, which comes straight off games.json. See
   // the `detailed` param on useGames.
   const { groups, totalCount, platformStats, loading, failed, retry } = useGames(
     undefined,
     gogOnly,
-    backlogView ? 'backlog' : 'beaten',
-    view === 'list' || backlogView,
+    backlogView ? 'backlog' : manageView ? 'all' : 'beaten',
+    view === 'list' || backlogView || manageView,
   );
   const activeLetters = new Set(groups.map((g) => g.letter));
-  const effectiveLightsOn = lightsOn || gogOnly || statsView || backlogView || pickerView || leaderboardView;
+  const effectiveLightsOn = lightsOn || gogOnly || statsView || backlogView || pickerView || leaderboardView || manageView;
 
   useEffect(() => {
     document.body.classList.toggle('lights-on', effectiveLightsOn);
@@ -72,7 +73,9 @@ export default function App() {
                 ? 'Games of Games'
                 : backlogView
                   ? 'in the backlog'
-                  : 'games completed'}
+                  : manageView
+                    ? 'entries'
+                    : 'games completed'}
             </p>
             {/* The masthead only flips on the list view, so the leaderboard's
                 modifiers live on the title face where they are always
@@ -96,13 +99,6 @@ export default function App() {
           </div>
         </div>
       </div>
-      {import.meta.env.DEV && (
-        <div className="header-controls">
-          <AddGameForm />
-          <PublishButton />
-        </div>
-      )}
-
       <main>
         {inTransition ? null : pickerView ? (
           <TrophyPickerView />
@@ -119,6 +115,8 @@ export default function App() {
           </p>
         ) : failed ? (
           <DataLoadFailure onRetry={retry} />
+        ) : manageView ? (
+          <ManageView games={groups.flatMap((g) => g.games)} />
         ) : backlogView ? (
           <BacklogList games={groups.flatMap((g) => g.games)} />
         ) : (
@@ -126,7 +124,14 @@ export default function App() {
         )}
       </main>
 
-      <BottomNav view={view} onChange={changeView} />
+      {/* Publish docks in the nav bar in dev: floating over the page it
+          covered whatever sat bottom-right, like the Manage editor. The
+          DEV check here is what keeps it out of the public bundle. */}
+      <BottomNav
+        view={view}
+        onChange={changeView}
+        trailing={import.meta.env.DEV ? <PublishButton /> : null}
+      />
     </div>
   );
 }

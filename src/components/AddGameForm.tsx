@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import EditGameModal from './EditGameModal';
-import type { GameStatus, GameWithCover } from '../types/game';
+import type { GameStatus } from '../types/game';
 
-export default function AddGameForm() {
+// Two-step add: this only creates the entry. The rest of the details
+// (platforms, extras, cover) are filled in by the Manage view's editor,
+// which onAdded hands the new title to so it can select it.
+export default function AddGameForm({ onAdded }: { onAdded: (title: string) => void }) {
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [error, setError] = useState('');
-  const [createdStub, setCreatedStub] = useState<GameWithCover | null>(null);
 
   const submit = async (status: GameStatus) => {
     setError('');
@@ -50,19 +51,7 @@ export default function AddGameForm() {
     }
 
     window.dispatchEvent(new Event('games-updated'));
-    setCreatedStub({
-      title: trimmed,
-      subtitle: null,
-      platforms: [],
-      extras: [],
-      sgdbId: null,
-      coverOverride: null,
-      gameOfGames: null,
-      order: 0,
-      status,
-      coverUrl: null,
-      achievements: null,
-    });
+    onAdded(trimmed);
     setTitle('');
     setOpen(false);
   };
@@ -117,12 +106,6 @@ export default function AddGameForm() {
             </div>
           </div>
         </div>
-      )}
-      {createdStub && (
-        <EditGameModal
-          game={createdStub}
-          onClose={() => setCreatedStub(null)}
-        />
       )}
     </>
   );
