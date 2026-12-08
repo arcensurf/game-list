@@ -346,11 +346,14 @@ export default function EditGameForm({
         {cover}
         <div className="manage-editor-meta">
           <StatusLamps value={status} onChange={setStatus} />
-          {/* Both dates show whatever the status: a beaten game that came
-              through the backlog keeps its added date, and that span is
-              the only record of how long it sat there. */}
-          <DateField label="Added" value={addedAt} onChange={editAddedAt} />
-          <DateField label="Beaten" value={beatenAt} onChange={editBeatenAt} />
+          {/* Only the date the status's tab uses. The other stays in the
+              form state and is saved untouched, so a game that came
+              through the backlog keeps its added date. */}
+          {status === 'backlog' ? (
+            <DateField label="Added" value={addedAt} onChange={editAddedAt} />
+          ) : (
+            <DateField label="Beaten" value={beatenAt} onChange={editBeatenAt} />
+          )}
           {game.achievements && (
             <p className="edit-achievements">
               {game.achievements.best.earned}/{game.achievements.best.total} achievements

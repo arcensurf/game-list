@@ -423,13 +423,6 @@
   color: var(--text-muted);
 }
 
-.crt-cleared {
-  font-family: var(--font-figure);
-  font-size: var(--type-label);
-  letter-spacing: var(--track-chrome);
-  color: var(--text-muted);
-}
-
 /* ── Glass ── */
 
 .crt-scanlines {
@@ -492,48 +485,236 @@
      lamp and knob, and space-between threw the knob to the far end,
      so it jumped sides every time a game went in or came out. */
   display: flex;
-  align-items: center;
-  height: 2.6rem;
-  padding: 0 0.35rem;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: 0.3rem 0.35rem 0.5rem;
 }
 
-.crt-meter {
+/* Each control over its printed name. The body row is one fixed height
+   so a knob, a meter and a key all centre on the same line. */
+.crt-control {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.crt-control--grow {
   flex: 1;
   min-width: 0;
-  margin: 0 var(--space-3);
+  align-items: stretch;
 }
 
-.crt-meter-button {
+.crt-control-body {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  width: 100%;
-  padding: 0.15rem 0.3rem;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: border-color var(--transition);
+  justify-content: center;
+  height: 1.9rem;
 }
 
-.crt-meter-button .achievement-bar {
+/* Screen-printed on the casing: small, wide-set, and faint enough to
+   read as part of the plastic rather than more interface. */
+.crt-control-label {
+  min-height: 0.6rem;
+  font-family: var(--font-display);
+  font-size: 0.5rem;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  /* Tracking adds space after the last letter too; take it back so the
+     word centres under its control. */
+  margin-right: -0.18em;
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+  color: rgba(241, 230, 208, 0.32);
+}
+
+/* The lamp has no control row of its own; it sits on the controls' line. */
+.crt-chin > .crt-led {
+  margin-top: calc(0.95rem - 3.5px);
+}
+
+/* ── Achievement display ──
+   A stereo's display window set into the chin: dark glass, a faint
+   backlight, every cell and digit drawn unlit behind the lit ones. The
+   lit colour is the platform's, brightened to read as light. */
+.crt-lcd {
+  position: relative;
+  --lcd-lit: color-mix(in oklab, var(--lcd-color, var(--accent)) 72%, #fff);
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  height: 1.55rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 3px;
+  background:
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045), transparent 45%),
+    radial-gradient(ellipse at 50% 40%, rgba(var(--lcd-glow, 140, 160, 150), 0.07), transparent 75%),
+    #0b0d0c;
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.85),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.6),
+    0 1px 0 rgba(255, 255, 255, 0.05);
+  color: inherit;
+  transition:
+    background var(--transition),
+    translate 0.06s ease-out;
+}
+
+/* 100%: a ring of segments round the edge of the glass, one lit and
+   stepping round, the way a stereo's display runs its ring. Motion
+   rather than gold, because gold is RetroAchievements' own colour and
+   would read as that platform. The unlit segments show faintly, like
+   the cells and digits, so each step lands on something you can see:
+   without a visible track a stepped chase just looks like dropped
+   frames. 25 segments of 3 lit, 1 gap; each lit dash is one segment and
+   moves a segment per step. */
+.crt-lcd-ring {
+  position: absolute;
+  inset: 1px;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.crt-lcd-ring rect {
+  fill: none;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.crt-lcd-ring-track {
+  stroke: rgba(255, 255, 255, 0.07);
+  stroke-dasharray: 3 1;
+}
+
+.crt-lcd-ring-lit {
+  stroke: var(--lcd-lit);
+  stroke-dasharray: 3 97;
+  filter: drop-shadow(0 0 1.5px var(--lcd-lit));
+  animation: crt-lcd-chase 3s steps(25) infinite;
+}
+
+/* Each step is 3s / 25 = 0.12s, so starting a step further on puts a
+   segment one place ahead: the head leads, the tail follows. Brightness
+   drops in fixed steps, not a fade, as a display's segments would. */
+.crt-lcd-ring-lit--0 {
+  animation-delay: -0.24s;
+}
+
+.crt-lcd-ring-lit--1 {
+  animation-delay: -0.12s;
+  opacity: 0.55;
+}
+
+.crt-lcd-ring-lit--2 {
+  opacity: 0.25;
+}
+
+@keyframes crt-lcd-chase {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+.crt-lcd-cells {
   flex: 1;
   min-width: 0;
+  container-type: inline-size;
 }
 
-.crt-meter-button:hover,
-.crt-meter-button:focus-visible,
-.crt-meter-button--open {
-  border-color: rgba(216, 52, 52, 0.6);
-  outline: none;
+.crt-lcd-cells-row {
+  display: flex;
+  gap: 2px;
+  height: 0.5rem;
 }
 
-/* Same crimson meteor, same mask technique, as the FFXIV page's flip
-   button (card-back.css). */
-.crt-meter-meteor {
+@container (max-width: 4rem) {
+  .crt-lcd-cells-row {
+    display: none;
+  }
+}
+
+.crt-lcd-cell {
+  flex: 1;
+  min-width: 1px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.crt-lcd-cell--on {
+  background: var(--lcd-lit);
+  box-shadow: 0 0 3px var(--lcd-lit);
+}
+
+.crt-lcd-count {
   flex: none;
-  width: 16px;
-  height: 16px;
+  display: flex;
+  align-items: center;
+  height: 0.8rem;
+}
+
+.crt-lcd .crt-segments {
+  height: 0.8rem;
+}
+
+.crt-lcd .crt-segment {
+  fill: rgba(255, 255, 255, 0.05);
+}
+
+.crt-lcd .crt-segment--on {
+  fill: var(--lcd-lit);
+  filter: drop-shadow(0 0 1.5px var(--lcd-lit));
+}
+
+.crt-lcd-slash {
+  margin: 0 0.05rem;
+}
+
+.crt-segment-stroke {
+  stroke: rgba(255, 255, 255, 0.05);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.crt-segment-stroke--on {
+  stroke: var(--lcd-lit);
+  filter: drop-shadow(0 0 1.5px var(--lcd-lit));
+}
+
+/* Pressable: the backlight wakes under the pointer, as a stereo's does
+   when you touch it, stays up while its page is open, and the glass
+   dips a touch when pressed. */
+.crt-lcd--pressable {
+  cursor: pointer;
+}
+
+.crt-lcd--pressable:hover,
+.crt-lcd--pressable:focus-visible,
+.crt-lcd--open {
+  background:
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06), transparent 45%),
+    radial-gradient(ellipse at 50% 40%, color-mix(in oklab, var(--lcd-lit) 22%, transparent), transparent 80%),
+    #0f1211;
+}
+
+.crt-lcd--pressable:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.crt-lcd--pressable:active {
+  translate: 0 1px;
+}
+
+/* FFXIV's mark, lit on the glass in its own crimson. */
+.crt-lcd-meteor {
+  flex: none;
+  width: 14px;
+  height: 14px;
   background-color: #d83434;
   mask-size: contain;
   mask-repeat: no-repeat;
@@ -541,7 +722,7 @@
   -webkit-mask-size: contain;
   -webkit-mask-repeat: no-repeat;
   -webkit-mask-position: center;
-  filter: drop-shadow(0 0 4px rgba(216, 52, 52, 0.55));
+  filter: drop-shadow(0 0 3px rgba(216, 52, 52, 0.6));
 }
 
 .crt-led {
@@ -568,7 +749,6 @@
   place-items: center;
   width: 1.6rem;
   height: 1.6rem;
-  margin-left: var(--space-2);
 }
 
 /* Detent marks round the dial, each a short line pointing out from the
@@ -652,6 +832,13 @@
   animation: crt-readout 1.6s steps(1, end) forwards;
 }
 
+/* Over a page it sits on text, not art, so it needs a solid box to
+   read as a separate layer rather than letters tangled in the list. */
+.crt--page .crt-brightness {
+  background: rgba(5, 4, 3, 0.94);
+  box-shadow: 0 0 0 1px rgba(var(--accent-glow), 0.35);
+}
+
 @keyframes crt-readout {
   0%   { opacity: 1; }
   88%  { opacity: 1; }
@@ -688,17 +875,20 @@
   50% { opacity: 0.3; }
 }
 
-.crt-eject {
-  /* A key on the set, in the knob's plastic: domed by a top light and a
-     darker foot, standing proud of the chin on a hard shadow. Pressing
-     drops it onto that shadow, which is the click you'd feel. */
-  flex: none;
+.crt-key {
   display: grid;
   place-items: center;
-  margin-left: auto;
+  /* One height for every key, whatever's on its face. */
+  height: 1.55rem;
   padding: 0.3rem 0.7rem;
   border: 0;
   border-radius: 5px;
+}
+
+/* A key on the set, in the knob's plastic: domed by a top light and a
+   darker foot, standing proud of the chin on a hard shadow. Pressing
+   drops it onto that shadow, which is the click you'd feel. */
+.crt-key {
   background: linear-gradient(to bottom, #2c2622, #1c1815);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.09),
@@ -713,17 +903,18 @@
     box-shadow 0.06s ease-out;
 }
 
-.crt-eject:hover {
+.crt-key:hover:not(:disabled) {
   color: var(--text);
 }
 
-.crt-eject:focus-visible {
+.crt-key:focus-visible {
   color: var(--accent-light);
   outline: 1px solid var(--accent);
   outline-offset: 3px;
 }
 
-.crt-eject:active {
+.crt-key:active:not(:disabled),
+.crt-key--down {
   translate: 0 2px;
   box-shadow:
     inset 0 1px 2px rgba(0, 0, 0, 0.6),
@@ -731,48 +922,50 @@
     0 1px 1px rgba(0, 0, 0, 0.5);
 }
 
-/* ── Under the set ── */
+/* ── Extras key ──
+   Its face is the count, in the screen's type; the list itself opens on
+   the screen (CrtExtrasMenu). With none it goes dark and dead. */
 
-.crt-details {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-3);
-  margin-top: var(--space-3);
-  animation: crt-osd-in 0.2s steps(3, end) 0.38s both;
+.crt-extras-key {
+  /* Fixed, so it's the same key with or without a number lit. */
+  width: 2.4rem;
+  padding: 0.3rem 0.45rem;
 }
 
-/* ── Extras ──
-   Under the set they're only a count; the list itself opens on the
-   screen (CrtExtrasMenu), the one surface with room for a long one. */
-
-.crt-extras-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-top: var(--space-3);
-  padding: 0.3rem 0.75rem;
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  color: var(--text-muted);
-  font-family: var(--font-figure);
-  font-size: var(--type-label);
-  letter-spacing: var(--track-chrome);
-  cursor: pointer;
-  transition: border-color var(--transition), color var(--transition);
+/* A seven-segment readout in the key's face, lit in the power lamp's
+   amber; the dark segments sit just visible behind. */
+.crt-segments {
+  /* Sized from the key's height, which is fixed; the width follows. */
+  display: block;
+  height: 0.95rem;
+  width: auto;
+  overflow: visible;
 }
 
-.crt-extras-chip:hover,
-.crt-extras-chip:focus-visible,
-.crt-extras-chip--open {
-  border-color: var(--accent-dim);
-  color: var(--accent-light);
+.crt-segment {
+  fill: rgba(var(--accent-glow), 0.09);
 }
 
-.crt-extras-chip-cue {
-  color: var(--accent);
+.crt-segment--on {
+  fill: var(--accent);
+  filter: drop-shadow(0 0 1.5px rgba(var(--accent-glow), 0.9));
+}
+
+.crt-extras-key:hover:not(:disabled) .crt-segment--on,
+.crt-extras-key:focus-visible .crt-segment--on,
+.crt-extras-key.crt-key--down .crt-segment--on {
+  fill: var(--accent-light);
+}
+
+/* A dead key: darker plastic, lower, and its face unlit. */
+.crt-key:disabled {
+  color: rgba(241, 230, 208, 0.2);
+  background: linear-gradient(to bottom, #1f1b18, #161311);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 2px 0 #0b0908,
+    0 3px 4px rgba(0, 0, 0, 0.5);
+  cursor: default;
 }
 
 /* The picture stays on behind the menu, turned down, the way a set's
@@ -906,13 +1099,173 @@
   color: var(--accent-dim);
 }
 
+/* ── Achievements page ── */
+
+.crt-achievements-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid rgba(var(--accent-glow), 0.2);
+}
+
+.crt-achievements-tabs {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.crt-achievements-tab {
+  padding: 0.05rem 0.5rem;
+  background: transparent;
+  border: 1px solid rgba(var(--accent-glow), 0.3);
+  border-radius: 3px;
+  color: var(--text-muted);
+  font-family: 'VT323', monospace;
+  font-size: 1.1rem;
+  line-height: 1.1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.crt-achievements-tab:hover,
+.crt-achievements-tab:focus-visible {
+  color: var(--accent-light);
+  outline: none;
+}
+
+.crt-achievements-tab--on {
+  background: rgba(var(--accent-glow), 0.18);
+  border-color: var(--accent);
+  color: var(--accent-light);
+  text-shadow: 0 0 6px rgba(var(--accent-glow), 0.7);
+}
+
+.crt-achievements-tab--only {
+  cursor: default;
+}
+
+.crt-achievements-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 0 auto;
+  white-space: nowrap;
+  font-family: 'VT323', monospace;
+  font-size: 1.15rem;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  color: #f1e6d0;
+}
+
+.crt-achievements-pct {
+  color: var(--accent);
+  text-shadow: 0 0 6px rgba(var(--accent-glow), 0.7);
+}
+
+.crt-achievements-status {
+  margin: var(--space-6) 0;
+  font-family: 'VT323', monospace;
+  font-size: 1.5rem;
+  letter-spacing: 0.22em;
+  text-align: center;
+  color: var(--accent);
+  text-shadow: 0 0 8px rgba(var(--accent-glow), 0.8);
+}
+
+.crt-achievements-status--loading {
+  animation: crt-blink 1.2s steps(2, jump-none) infinite;
+}
+
+.crt-achievements-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.crt-achievements-list .crt-achievement {
+  display: grid;
+  grid-template-columns: 1.1rem minmax(0, 1fr);
+  gap: var(--space-2);
+  padding: 0.35rem 0;
+}
+
+.crt-achievement + .crt-achievement {
+  border-top: 1px dashed rgba(var(--accent-glow), 0.12);
+}
+
+/* The extras list's bullet; here the check column does that job. */
+.crt-achievements-list .crt-achievement::before {
+  content: none;
+}
+
+.crt-achievement-check {
+  font-family: 'VT323', monospace;
+  font-size: 1.2rem;
+  line-height: 1;
+  color: var(--accent-dim);
+}
+
+.crt-achievement--earned .crt-achievement-check {
+  color: var(--accent);
+  text-shadow: 0 0 6px rgba(var(--accent-glow), 0.8);
+}
+
+.crt-achievement-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.crt-achievement-name {
+  font-family: var(--font-display);
+  font-size: var(--type-meta);
+  line-height: 1.25;
+  color: #f1e6d0;
+  text-shadow: 0 0 4px rgba(var(--accent-glow), 0.35);
+}
+
+.crt-achievement-desc {
+  font-family: var(--font-figure);
+  font-size: var(--type-label);
+  line-height: 1.3;
+  color: var(--text-muted);
+}
+
+.crt-achievement-meta {
+  font-family: var(--font-figure);
+  font-size: var(--type-micro);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent-dim);
+}
+
+/* Locked ones sit back so what you've earned reads first. */
+.crt-achievement:not(.crt-achievement--earned) .crt-achievement-name {
+  color: var(--text-muted);
+  text-shadow: none;
+}
+
+.crt-achievement:not(.crt-achievement--earned) {
+  opacity: 0.75;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .crt-cover,
   .crt-osd {
     animation: cover-fade-in 0.2s ease-out both;
   }
-  .crt-page {
+  .crt-page,
+  .crt-achievements-status--loading {
     animation: none;
+  }
+  /* Held still: every segment lit. */
+  .crt-lcd-ring-lit {
+    animation: none;
+    stroke-dasharray: 3 1;
   }
   .crt-knob {
     transition: none;

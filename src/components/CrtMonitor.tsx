@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import type { GameWithCover } from '../types/game';
 import type { MonitorMode } from '../hooks/useMonitor';
-import AchievementBar from './AchievementBar';
+import CrtAchievementsMenu from './CrtAchievementsMenu';
 import CrtExtrasMenu from './CrtExtrasMenu';
 import CrtPage from './CrtPage';
 import CrtInputLabel from './CrtInputLabel';
@@ -14,18 +14,13 @@ import CrtKnob from './CrtKnob';
 const BRIGHTNESS_LABELS = ['Dim', 'Medium', 'Bright'];
 const BRIGHTNESS_VEIL = [0.55, 0.3, 0];
 const BRIGHTNESS_BLOCKS = 6;
-import CardBackFace from './CardBackFace';
-import meteorIcon from '../icons/svg/outline/meteor.svg';
-import { extrasSummary } from '../utils/extrasSummary';
 
-// "2026-03-04" -> "MAR 4 2026". Parsed by parts rather than new Date(iso),
-// which reads a bare date as UTC midnight and shows the day before for
-// anyone west of Greenwich.
-function formatDay(iso: string): string {
-  const [y, m, d] = iso.split('-').map(Number);
-  const month = new Date(y, m - 1, d).toLocaleString('en-US', { month: 'short' });
-  return `${month.toUpperCase()} ${d} ${y}`;
-}
+type CrtPageKind = 'extras' | 'ffxiv' | 'achievements';
+import CardBackFace from './CardBackFace';
+import CrtControl from './CrtControl';
+import CrtMeter from './CrtMeter';
+import CrtSegments from './CrtSegments';
+import { extrasSummary } from '../utils/extrasSummary';
 
 /**
  * The library's one big screen. A game inserted from the grid plays here
@@ -64,12 +59,17 @@ export default function CrtMonitor({
   // Which page is open and for which game, not a plain open flag: a new
   // game on the monitor then closes it by no longer matching, with no
   // effect needed to reset it.
-  const [pageFor, setPageFor] = useState<{ title: string; page: 'extras' | 'ffxiv' } | null>(null);
+  const [pageFor, setPageFor] = useState<{ title: string; page: CrtPageKind } | null>(null);
   const page = !attract && game && pageFor?.title === game.title ? pageFor.page : null;
   const closePage = useCallback(() => setPageFor(null), []);
-  const togglePage = (which: 'extras' | 'ffxiv') =>
+  const togglePage = (which: CrtPageKind) =>
     game && setPageFor(page === which ? null : { title: game.title, page: which });
   const ffxiv = game?.achievements?.ffxiv;
+  const shards = game?.achievements?.shards ?? [];
+  const extrasCount = game ? game.extras.reduce((n, g) => n + g.items.length, 0) : 0;
+  // Null in the demo or with nothing to show: the key's lit only for a
+  // game that's in and has extras.
+  const extrasLabel = !attract && game && extrasCount ? extrasSummary(game.extras) : null;
 
   // The demo reel dissolves from one game to the next rather than taking
   // the full channel change: nobody asked for it, so it drifts instead of
@@ -186,9 +186,21 @@ export default function CrtMonitor({
               sits on is part of the set, not the channel, so it holds
               still while pictures change behind it. */}
           <div className="crt-scrim" aria-hidden />
+          {page === 'extras' && game && <CrtExtrasMenu extras={game.extras} onClose={closePage} />}
+          {page === 'achievements' && shards.length > 0 && (
+            <CrtAchievementsMenu shards={shards} onClose={closePage} />
+          )}
+          {/* The card back from the old FFXIV flip, now a page of the
+              monitor; its meteor button is the way back out. */}
+          {page === 'ffxiv' && ffxiv && (
+            <CrtPage label="FFXIV achievements" className="crt-page--ffxiv" onClose={closePage}>
+              <CardBackFace detail={ffxiv} onFlip={closePage} />
+            </CrtPage>
+          )}
           {/* The readout a set flashes when you touch its brightness:
               where your eye already is, and it says what the knob does
-              the first time you turn it. */}
+              the first time you turn it. After the pages, so it draws over
+              an open one: the knob still works with a menu up. */}
           {readout > 0 && (
             <div className="crt-brightness" key={readout} aria-hidden>
               <span className="crt-brightness-label">BRIGHTNESS</span>
@@ -205,14 +217,6 @@ export default function CrtMonitor({
                 ))}
               </span>
             </div>
-          )}
-          {page === 'extras' && game && <CrtExtrasMenu extras={game.extras} onClose={closePage} />}
-          {/* The card back from the old FFXIV flip, now a page of the
-              monitor; its meteor button is the way back out. */}
-          {page === 'ffxiv' && ffxiv && (
-            <CrtPage label="FFXIV achievements" className="crt-page--ffxiv" onClose={closePage}>
-              <CardBackFace detail={ffxiv} onFlip={closePage} />
-            </CrtPage>
           )}
           {game && (
             <div
@@ -244,41 +248,44 @@ export default function CrtMonitor({
 
         <div className="crt-chin">
           <span className={`crt-led${attract ? '' : ' crt-led--on'}`} aria-hidden />
-          <CrtKnob value={brightness} labels={BRIGHTNESS_LABELS} onChange={turnBrightness} />
-          {/* Achievements read as the set's own meter, between the power
-              lamp and the eject: hardware reporting on the cartridge in
-              it, rather than one more line of text over the art. */}
-          {!attract && game && (
-            <div className="crt-meter">
-              {/* FFXIV carries a per-category breakdown, so its meter
-                  opens it, marked with the meteor the card flip used. */}
-              {ffxiv ? (
-                <button
-                  type="button"
-                  className={`crt-meter-button${page === 'ffxiv' ? ' crt-meter-button--open' : ''}`}
-                  onClick={() => togglePage('ffxiv')}
-                  aria-expanded={page === 'ffxiv'}
-                  aria-label="Show FFXIV achievements"
-                >
-                  <AchievementBar achievements={game.achievements} />
-                  <span
-                    className="crt-meter-meteor"
-                    aria-hidden
-                    style={{ maskImage: `url(${meteorIcon})`, WebkitMaskImage: `url(${meteorIcon})` }}
-                  />
-                </button>
-              ) : (
-                <AchievementBar achievements={game.achievements} />
-              )}
-            </div>
-          )}
-          {!attract && (
+          <CrtControl label="Brightness">
+            <CrtKnob value={brightness} labels={BRIGHTNESS_LABELS} onChange={turnBrightness} />
+          </CrtControl>
+          {/* Achievements read as the set's own meter: hardware reporting
+              on the cartridge in it, rather than one more line of text
+              over the art. */}
+          {/* Always on the chin, lit or not, so nothing on it moves. */}
+          <CrtControl label="Achievements" grow>
+            <CrtMeter
+              achievements={!attract && game ? game.achievements : null}
+              open={page === 'achievements' || page === 'ffxiv' ? page : null}
+              onOpen={togglePage}
+            />
+          </CrtControl>
+          {/* The keys are part of the set, so they're there in the demo
+              too, just dead: nothing's in to show extras for or eject.
+              The extras key also stays on games with none, dark, so
+              nothing on the chin shifts from one game to the next. */}
+          <CrtControl label="Extras">
             <button
               type="button"
-              className="crt-eject"
+              className={`crt-key crt-extras-key${page === 'extras' ? ' crt-key--down' : ''}`}
+              onClick={() => togglePage('extras')}
+              disabled={!extrasLabel}
+              aria-expanded={page === 'extras'}
+              aria-label={extrasLabel ? `Extras: ${extrasLabel}` : 'No extras'}
+              title={extrasLabel ?? undefined}
+            >
+              <CrtSegments value={extrasLabel ? extrasCount : null} />
+            </button>
+          </CrtControl>
+          <CrtControl label="Eject">
+            <button
+              type="button"
+              className="crt-key crt-eject"
               onClick={onEject}
+              disabled={attract}
               aria-label="Eject"
-              title="Eject"
             >
               {/* Drawn rather than the ⏏ character, which macOS renders
                   as a colour emoji in place of the font's glyph. */}
@@ -287,34 +294,9 @@ export default function CrtMonitor({
                 <rect x="2" y="11.5" width="12" height="2" rx="0.5" fill="currentColor" />
               </svg>
             </button>
-          )}
+          </CrtControl>
         </div>
       </div>
-
-      {/* The rest of the detail sits under the set on solid ground, so
-          the screen only has to carry the name. Keyed so it changes with
-          the game rather than lingering through the channel change. */}
-      {!attract && game && (
-        <div className="crt-details" key={game.title}>
-          {game.beatenAt && (
-            <span className="crt-cleared">CLEARED {formatDay(game.beatenAt)}</span>
-          )}
-        </div>
-      )}
-
-      {!attract && game && game.extras.length > 0 && (
-        <button
-          type="button"
-          className={`crt-extras-chip${page === 'extras' ? ' crt-extras-chip--open' : ''}`}
-          aria-expanded={page === 'extras'}
-          onClick={() => togglePage('extras')}
-        >
-          {extrasSummary(game.extras)}
-          <span className="crt-extras-chip-cue" aria-hidden>
-            {page === 'extras' ? '◂' : '▸'}
-          </span>
-        </button>
-      )}
     </section>
   );
 }

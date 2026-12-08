@@ -68,7 +68,7 @@ export interface PlatformAchievementData {
 }
 
 // FFXIV-only detail (per-category breakdown + point totals) that
-// powers the card's flip face. Normal achievement-bar rendering only
+// powers the card's flip face. The monitor's achievement display only
 // needs the earned/total aggregate, which lives in the platforms
 // array above — this is extra data layered on top.
 export interface FfxivCategoryData {
@@ -88,9 +88,20 @@ export interface FfxivCharacterData {
   categories: FfxivCategoryData[];
 }
 
+// Where a game's full achievement list lives: the shard at
+// data/achievements/<platform>/<id>.json (hooks/useAchievementList.ts).
+export interface AchievementShard {
+  platform: 'steam' | 'psn' | 'xbox';
+  id: string;
+  earned: number;
+  total: number;
+}
+
 export interface GameAchievements {
   platforms: PlatformAchievementData[];
   best: PlatformAchievementData;
+  /** Lists to open on the monitor, best completion first. FFXIV has none. */
+  shards?: AchievementShard[];
   ffxiv?: FfxivCharacterData;
   updatedAt: string;
 }

@@ -218,3 +218,19 @@ describe('resolveGameAchievements', () => {
     expect(got?.updatedAt).toBe('2026-08-26T00:00:00.000Z');
   });
 });
+
+describe('resolveGameAchievements shards', () => {
+  it('names the list behind each platform, override or title match, best first', () => {
+    const got = resolve(
+      game({ title: 'Hollow Knight', platforms: ['PC', 'PS4'], psnNpCommId: 'NPWR1' }),
+      data({
+        steam: { '42': entry('Hollow Knight', 10, 63) },
+        psn: { NPWR1: entry('Hollow Knight', 63, 63) },
+      }),
+    );
+    expect(got?.shards).toEqual([
+      { platform: 'psn', id: 'NPWR1', earned: 63, total: 63 },
+      { platform: 'steam', id: '42', earned: 10, total: 63 },
+    ]);
+  });
+});

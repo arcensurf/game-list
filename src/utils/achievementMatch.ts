@@ -12,6 +12,7 @@
 
 import type {
   AchievementData,
+  AchievementShard,
   FfxivCharacterData,
   Game,
   GameAchievements,
@@ -72,22 +73,25 @@ const playtimeRank = (e: PlatformLibraryEntry) => e.playtimeMinutes ?? 0;
 // O(1) to query, so callers that do many lookups (e.g. useGames
 // iterating every game on every render) should memoize via
 // buildTitleIndex and pass the result to resolveGameAchievements.
+// Entries carry the key they were filed under, which is the id of the
+// game's achievement list (its shard).
+type IndexedEntry = PlatformLibraryEntry & { id: string };
 export type TitleIndex = {
-  steam: Map<string, PlatformLibraryEntry>;
-  psn: Map<string, PlatformLibraryEntry>;
-  xbox: Map<string, PlatformLibraryEntry>;
+  steam: Map<string, IndexedEntry>;
+  psn: Map<string, IndexedEntry>;
+  xbox: Map<string, IndexedEntry>;
 };
 
 function buildIndexFor(
   map: Record<string, PlatformLibraryEntry> | undefined,
   rank: (e: PlatformLibraryEntry) => number,
-): Map<string, PlatformLibraryEntry> {
-  const out = new Map<string, PlatformLibraryEntry>();
+): Map<string, IndexedEntry> {
+  const out = new Map<string, IndexedEntry>();
   if (!map) return out;
-  for (const entry of Object.values(map)) {
+  for (const [id, entry] of Object.entries(map)) {
     const k = normalizeTitle(entry.title);
     const prev = out.get(k);
-    if (!prev || rank(entry) > rank(prev)) out.set(k, entry);
+    if (!prev || rank(entry) > rank(prev)) out.set(k, { ...entry, id });
   }
   return out;
 }
@@ -99,6 +103,10 @@ export function buildTitleIndex(data: AchievementData | null): TitleIndex {
     xbox: buildIndexFor(data?.xbox, pctRank),
   };
 }
+
+// Best completion first: the list the monitor opens on.
+const rankShards = (shards: AchievementShard[]) =>
+  shards.slice().sort((a, b) => b.earned / b.total - a.earned / a.total);
 
 // Resolve a game's bar data. Override IDs are consulted first: if
 // game.psnNpCommId is set and present in raw.psn, that's the PSN entry
@@ -113,36 +121,44 @@ export function resolveGameAchievements(
 
   const titleNorm = normalizeTitle(game.title);
   const platforms: PlatformAchievementData[] = [];
+  const shards: AchievementShard[] = [];
 
   // Steam
   if (gameHasPlatform(game, 'steam')) {
-    let entry: PlatformLibraryEntry | undefined;
+    let entry: IndexedEntry | undefined;
     if (game.steamAppId != null) {
-      entry = raw.steam?.[String(game.steamAppId)];
+      const id = String(game.steamAppId);
+      const hit = raw.steam?.[id];
+      if (hit) entry = { ...hit, id };
     }
     if (!entry) entry = index.steam.get(titleNorm) ?? undefined;
     if (entry && entry.total > 0) {
       platforms.push({ earned: entry.earned, total: entry.total, platform: 'steam' });
+      shards.push({ platform: 'steam', id: entry.id, earned: entry.earned, total: entry.total });
     }
   }
 
   // PSN
   if (gameHasPlatform(game, 'psn')) {
-    let entry: PlatformLibraryEntry | undefined;
-    if (game.psnNpCommId) entry = raw.psn?.[game.psnNpCommId];
+    let entry: IndexedEntry | undefined;
+    const hit = game.psnNpCommId ? raw.psn?.[game.psnNpCommId] : undefined;
+    if (hit && game.psnNpCommId) entry = { ...hit, id: game.psnNpCommId };
     if (!entry) entry = index.psn.get(titleNorm) ?? undefined;
     if (entry && entry.total > 0) {
       platforms.push({ earned: entry.earned, total: entry.total, platform: 'psn' });
+      shards.push({ platform: 'psn', id: entry.id, earned: entry.earned, total: entry.total });
     }
   }
 
   // Xbox
   if (gameHasPlatform(game, 'xbox')) {
-    let entry: PlatformLibraryEntry | undefined;
-    if (game.xboxTitleId) entry = raw.xbox?.[game.xboxTitleId];
+    let entry: IndexedEntry | undefined;
+    const hit = game.xboxTitleId ? raw.xbox?.[game.xboxTitleId] : undefined;
+    if (hit && game.xboxTitleId) entry = { ...hit, id: game.xboxTitleId };
     if (!entry) entry = index.xbox.get(titleNorm) ?? undefined;
     if (entry && entry.total > 0) {
       platforms.push({ earned: entry.earned, total: entry.total, platform: 'xbox' });
+      shards.push({ platform: 'xbox', id: entry.id, earned: entry.earned, total: entry.total });
     }
   }
 
@@ -178,6 +194,7 @@ export function resolveGameAchievements(
   return {
     platforms,
     best,
+    shards: rankShards(shards),
     ffxiv: ffxivDetail,
     updatedAt: raw.updatedAt ?? new Date().toISOString(),
   };
