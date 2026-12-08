@@ -2,8 +2,10 @@ import type React from 'react';
 import type { GameWithCover } from '../types/game';
 import PlatformBadge from './PlatformBadge';
 import BacklogAge from './BacklogAge';
+import BacklogBill from './BacklogBill';
 import SystemHeading from './SystemHeading';
 import { getLightColor } from '../utils/platformColors';
+import { splitBacklog } from '../utils/backlogQueue';
 
 type SystemGroup = { platform: string; games: GameWithCover[] };
 
@@ -39,13 +41,17 @@ export default function BacklogList({ games }: { games: GameWithCover[] }) {
     );
   }
 
-  const systems = groupBySystem(games);
+  // The queued games are on the bill, so the shelves hold the rest.
+  const { queue, rest } = splitBacklog(games);
+  const systems = groupBySystem(rest);
   // The entrance cascade runs down the whole page rather than restarting
   // per section, so section breaks don't stutter it.
   let bandIndex = 0;
 
   return (
     <div className="backlog-manifest">
+      <BacklogBill queue={queue} />
+      {queue.length > 0 && rest.length > 0 && <p className="backlog-someday">Someday</p>}
       {/* --system-color scopes to the whole section, not just the heading,
           so the spine down the list runs in the platform's colour too
           (backlog.css maps it onto --trace-color). */}

@@ -31,6 +31,14 @@ export interface Game {
    * by-year grouping rather than guessing.
    */
   beatenAt?: string | null;
+  /**
+   * Place in the backlog's queue, 1 being next up. Optional on purpose:
+   * only the games actually lined up get one, and the rest of the
+   * backlog stays unranked on its platform shelves. The dev API keeps
+   * ranks contiguous from 1 and clears them when a game leaves the
+   * backlog.
+   */
+  backlogRank?: number | null;
   steamAppId?: number | null;
   psnNpCommId?: string | null;
   xboxTitleId?: string | null;

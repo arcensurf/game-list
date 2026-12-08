@@ -305,3 +305,492 @@
     );
   }
 }
+
+/* ── The bill ──
+   The ranked queue as posters pasted on a wall: the headliner's sheet,
+   a support flyer pasted half over it, and a strip of small print along
+   the bottom. Each is a sheet of paper, not a panel: its own stock, no
+   drawn border (the paper's edge is the edge), tape, grain, a crease, a
+   slight tilt and a shadow lifting it off the page.
+
+   Type on each fills its sheet's width (utils/fitToWidth.ts), so the
+   headliner is as big as its name allows and size alone says who's
+   first. One ink plus black per sheet, as a cheap two-colour run would
+   be: --ink is the platform's colour, set per poster. */
+.backlog-wall {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  grid-template-areas:
+    'headliner support'
+    'undercard undercard';
+  align-items: start;
+  margin: 0.5rem 0 3.5rem;
+  padding: 0 0.5rem;
+}
+
+/* A queue of one is just the headliner's sheet, centred. */
+.backlog-wall:has(> :only-child) {
+  grid-template-columns: minmax(0, 32rem);
+  justify-content: center;
+}
+
+.poster {
+  --paper: #e9dfc6;
+  --black: #1c1814;
+  position: relative;
+  isolation: isolate;
+  color: var(--black);
+  /* The shadow follows the torn edge (drop-shadow traces what's drawn,
+     where box-shadow would draw the clean box the edge was cut from).
+     Toned down from white so it sits on a dark page without glaring. */
+  filter: brightness(0.92) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3))
+    drop-shadow(0 12px 16px rgba(0, 0, 0, 0.5));
+  animation: poster-paste 0.45s cubic-bezier(0.2, 0.85, 0.3, 1) both;
+}
+
+/* The sheet itself, on its own layer so its edge can be torn
+   (clip-path) without clipping the tape that overhangs it. Each poster
+   gets its own outline: the edge wanders a pixel or so, the corners
+   pull in unevenly. */
+.poster-paper {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    /* Light falling off toward the edges, so it isn't a flat swatch. */
+    radial-gradient(ellipse 120% 100% at 40% 30%, transparent 55%, rgba(60, 40, 10, 0.16)),
+    var(--paper);
+  clip-path: var(--torn);
+}
+
+/* Paper grain. */
+.poster-paper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--grain-tile);
+  opacity: 0.12;
+  mix-blend-mode: multiply;
+}
+
+.poster--headliner {
+  --torn: polygon(
+    2.1px 2.1px, 10.0% 0.7px, 20.0% 1.2px, 30.0% 0.6px,
+    40.0% 0.7px, 50.0% 0.8px, 60.0% 0.2px, 70.0% 0.7px,
+    80.0% 0.8px, 90.0% 1.0px, calc(100% - 2.0px) 2.0px, calc(100% - 0.4px) 10.0%,
+    calc(100% - 0.1px) 20.0%, calc(100% - 1.1px) 30.0%, calc(100% - 0.9px) 40.0%, calc(100% - 0.1px) 50.0%,
+    calc(100% - 1.3px) 60.0%, calc(100% - 1.3px) 70.0%, calc(100% - 0.9px) 80.0%, calc(100% - 0.8px) 90.0%,
+    calc(100% - 2.1px) calc(100% - 2.1px), 90.0% calc(100% - 0.0px), 80.0% calc(100% - 0.7px), 70.0% calc(100% - 0.1px),
+    60.0% calc(100% - 0.2px), 50.0% calc(100% - 0.3px), 40.0% calc(100% - 0.0px), 30.0% calc(100% - 0.6px),
+    20.0% calc(100% - 0.6px), 10.0% calc(100% - 1.1px), 1.6px calc(100% - 1.6px), 0.8px 90.0%,
+    0.6px 80.0%, 0.9px 70.0%, 0.6px 60.0%, 0.4px 50.0%,
+    1.3px 40.0%, 1.3px 30.0%, 1.1px 20.0%, 0.9px 10.0%
+  );
+}
+
+.poster--support {
+  --torn: polygon(
+    2.4px 2.4px, 12.5% 1.2px, 25.0% 1.2px, 37.5% 0.1px,
+    50.0% 0.8px, 62.5% 0.6px, 75.0% 0.7px, 87.5% 0.2px,
+    calc(100% - 2.9px) 2.9px, calc(100% - 0.6px) 12.5%, calc(100% - 0.3px) 25.0%, calc(100% - 0.6px) 37.5%,
+    calc(100% - 0.0px) 50.0%, calc(100% - 0.1px) 62.5%, calc(100% - 0.9px) 75.0%, calc(100% - 0.5px) 87.5%,
+    calc(100% - 2.7px) calc(100% - 2.7px), 87.5% calc(100% - 1.0px), 75.0% calc(100% - 0.5px), 62.5% calc(100% - 0.1px),
+    50.0% calc(100% - 1.0px), 37.5% calc(100% - 0.8px), 25.0% calc(100% - 0.9px), 12.5% calc(100% - 0.8px),
+    2.4px calc(100% - 2.4px), 0.5px 87.5%, 1.0px 75.0%, 0.5px 62.5%,
+    0.7px 50.0%, 0.9px 37.5%, 0.4px 25.0%, 0.1px 12.5%
+  );
+}
+
+.poster--undercard {
+  --torn: polygon(
+    2.6px 2.6px, 7.1% 0.1px, 14.3% 0.8px, 21.4% 1.1px,
+    28.6% 1.1px, 35.7% 0.7px, 42.9% 0.8px, 50.0% 0.5px,
+    57.1% 0.7px, 64.3% 0.1px, 71.4% 0.9px, 78.6% 0.8px,
+    85.7% 0.4px, 92.9% 0.5px, calc(100% - 1.5px) 1.5px, calc(100% - 0.6px) 7.1%,
+    calc(100% - 1.2px) 14.3%, calc(100% - 1.3px) 21.4%, calc(100% - 1.1px) 28.6%, calc(100% - 0.1px) 35.7%,
+    calc(100% - 0.1px) 42.9%, calc(100% - 0.4px) 50.0%, calc(100% - 0.5px) 57.1%, calc(100% - 0.9px) 64.3%,
+    calc(100% - 1.1px) 71.4%, calc(100% - 0.7px) 78.6%, calc(100% - 0.8px) 85.7%, calc(100% - 0.7px) 92.9%,
+    calc(100% - 2.8px) calc(100% - 2.8px), 92.9% calc(100% - 0.7px), 85.7% calc(100% - 0.3px), 78.6% calc(100% - 0.5px),
+    71.4% calc(100% - 0.0px), 64.3% calc(100% - 0.9px), 57.1% calc(100% - 1.2px), 50.0% calc(100% - 0.1px),
+    42.9% calc(100% - 0.8px), 35.7% calc(100% - 0.0px), 28.6% calc(100% - 0.5px), 21.4% calc(100% - 0.2px),
+    14.3% calc(100% - 1.1px), 7.1% calc(100% - 0.9px), 1.7px calc(100% - 1.7px), 0.3px 92.9%,
+    0.9px 85.7%, 0.9px 78.6%, 0.7px 71.4%, 1.2px 64.3%,
+    0.8px 57.1%, 0.4px 50.0%, 0.9px 42.9%, 0.6px 35.7%,
+    0.3px 28.6%, 0.8px 21.4%, 0.1px 14.3%, 0.6px 7.1%
+  );
+}
+
+/* Masking tape: crepe paper, so nearly opaque and matte, faintly
+   streaked along its length, with ends torn off the roll in a zig-zag
+   rather than cut square. */
+.poster::before {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  top: -0.6rem;
+  width: 4.5rem;
+  height: 1.4rem;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.03) 0 1px,
+      transparent 1px 3px,
+      rgba(90, 70, 30, 0.025) 3px 4px,
+      transparent 4px 6px
+    ),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.08), rgba(120, 95, 50, 0.08)),
+    rgba(221, 204, 160, 0.9);
+  clip-path: polygon(
+    3% 0, 97% 0, 100% 12%, 97% 25%, 100% 38%, 97% 50%, 100% 63%, 97% 75%, 100% 88%, 97% 100%,
+    3% 100%, 0 88%, 3% 75%, 0 63%, 3% 50%, 0 38%, 3% 25%, 0 12%
+  );
+}
+
+@keyframes poster-paste {
+  from {
+    opacity: 0;
+    translate: 0 -0.6rem;
+    scale: 1.03;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+.poster--headliner {
+  grid-area: headliner;
+  z-index: 1;
+  /* Type at the top of the sheet: the lower corner is where the support
+     flyer gets pasted, and it mustn't land on the name. */
+  min-height: 21rem;
+  display: flex;
+  flex-direction: column;
+  padding: 2.75rem 1.75rem 1.75rem;
+  text-align: center;
+  rotate: -1.6deg;
+}
+
+.poster--headliner::before {
+  left: 1.25rem;
+  rotate: -8deg;
+}
+
+.poster--support {
+  grid-area: support;
+  z-index: 2;
+  --paper: #e6c98f;
+  /* Pasted over the headliner's lower right corner, below its name:
+     the name runs edge to edge, so any overlap higher up lands on it. */
+  margin: 16rem 0 0 -2.25rem;
+  padding: 1.75rem 1.4rem 1.6rem;
+  text-align: center;
+  rotate: 2.4deg;
+  animation-delay: 120ms;
+}
+
+.poster--support::before {
+  right: 1.5rem;
+  rotate: 6deg;
+}
+
+.poster--undercard {
+  grid-area: undercard;
+  z-index: 3;
+  --paper: #d8d3c6;
+  /* Over the bottom of both, a little narrower than the pair. */
+  margin: -0.75rem 2.5rem 0 4rem;
+  padding: 1.4rem 1.75rem 1.2rem;
+  text-align: center;
+  rotate: -0.7deg;
+  animation-delay: 220ms;
+}
+
+.poster--undercard::before {
+  left: 50%;
+  translate: -50% 0;
+  rotate: -2deg;
+}
+
+/* ── Folds ──
+   Each sheet was folded to be carried, and the crease is drawn the way
+   paper actually takes one rather than as a line: the panel on one side
+   of the fold turned slightly from the light (a soft shadow running into
+   it), a bright ridge where the fold peaks, and the ink cracked along it
+   (grain lightened in, broken up so it wears unevenly). Over the type,
+   so the ink cracks too.
+
+   The headliner is folded in quarters, the flyer once across, and the
+   strip in thirds the short way: across its small print a horizontal
+   fold just sat between the lines and read as a ruled divider. */
+.poster-crease {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  --shade: rgba(50, 32, 8, 0.04);
+  --ridge: rgba(255, 250, 236, 0.28);
+}
+
+.poster-crease--h {
+  left: 4px;
+  right: 4px;
+  top: var(--at, 50%);
+  height: 3.5rem;
+  translate: 0 -50%;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    var(--shade) 47%,
+    rgba(50, 32, 8, 0.07) 49.4%,
+    var(--ridge) 50%,
+    rgba(255, 250, 236, 0.12) 53%,
+    transparent 75%
+  );
+}
+
+.poster-crease--v {
+  top: 4px;
+  bottom: 4px;
+  left: var(--at, 50%);
+  width: 3.5rem;
+  translate: -50% 0;
+  background: linear-gradient(
+    to right,
+    transparent 25%,
+    rgba(255, 250, 236, 0.1) 47%,
+    var(--ridge) 50%,
+    rgba(50, 32, 8, 0.065) 50.6%,
+    var(--shade) 54%,
+    transparent 100%
+  );
+}
+
+/* The cracked ink: a hairline of grain screened in along the ridge,
+   masked into broken runs so it wears in patches, not a ruled line. */
+.poster-crease::after {
+  content: '';
+  position: absolute;
+  background-image: var(--grain-tile);
+  mix-blend-mode: screen;
+  opacity: 0.38;
+}
+
+.poster-crease--h::after {
+  left: 0;
+  right: 0;
+  top: calc(50% - 1px);
+  height: 2px;
+  mask-image: linear-gradient(90deg, #000 0 14%, transparent 18% 23%, #000 27% 52%, rgba(0,0,0,0.3) 56% 61%, #000 66% 88%, transparent 92%);
+  -webkit-mask-image: linear-gradient(90deg, #000 0 14%, transparent 18% 23%, #000 27% 52%, rgba(0,0,0,0.3) 56% 61%, #000 66% 88%, transparent 92%);
+}
+
+.poster-crease--v::after {
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 1px);
+  width: 2px;
+  mask-image: linear-gradient(180deg, transparent 0 6%, #000 10% 38%, rgba(0,0,0,0.3) 42% 47%, #000 52% 79%, transparent 83% 87%, #000 91%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0 6%, #000 10% 38%, rgba(0,0,0,0.3) 42% 47%, #000 52% 79%, transparent 83% 87%, #000 91%);
+}
+
+.fit-line-text {
+  display: inline-block;
+}
+
+.poster-presents,
+.poster-venues {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--type-label);
+  font-weight: 700;
+  letter-spacing: 0.38em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.poster-presents::before,
+.poster-presents::after,
+.poster-venues::before,
+.poster-venues::after {
+  content: '';
+  flex: 1;
+  height: 3px;
+  background: currentColor;
+}
+
+.poster-presents {
+  margin-bottom: 1.25rem;
+}
+
+.poster-headliner {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 0.88;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: var(--black);
+  /* The second ink a couple of pixels out of register under the black,
+     the way a two-pass screenprint lands. */
+  text-shadow: 0.035em 0.03em 0 var(--ink);
+}
+
+.poster-subtitle {
+  margin: 0.7rem 0 0;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.poster-meta {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.1rem;
+  margin: 1.1rem 0 0;
+  font-family: var(--font-display);
+  font-size: var(--type-meta);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.poster-headliner-line {
+  display: block;
+}
+
+/* The date block: a big figure in the ink, bottom left, pushed down by
+   whatever room the title left. */
+.poster-wait {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: auto 0 0;
+  padding-top: 1.25rem;
+  text-align: left;
+  color: var(--ink);
+}
+
+.poster-wait-days {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 8vw, 4.5rem);
+  line-height: 0.85;
+  letter-spacing: -0.01em;
+}
+
+.poster-wait-label {
+  margin-top: 0.35rem;
+  font-family: var(--font-display);
+  font-size: var(--type-label);
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--black);
+}
+
+.poster-joiner {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  letter-spacing: 0.3em;
+  color: var(--black);
+  opacity: 0.7;
+}
+
+.poster-act + .poster-act {
+  margin-top: 1rem;
+}
+
+.poster-support {
+  margin: 0;
+  font-family: var(--font-display);
+  line-height: 0.95;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: var(--ink);
+}
+
+.poster-act-platform {
+  margin: 0.25rem 0 0;
+  font-family: var(--font-display);
+  font-size: var(--type-label);
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+/* Each name holds together; the dots between them are where lines
+   break. Centred rather than justified: with two or three names to a
+   line, justifying opened gaps that read as missing acts. */
+.poster-undercard {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 2vw, 1.15rem);
+  line-height: 1.55;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.poster-undercard > span {
+  white-space: nowrap;
+}
+
+.poster-dot {
+  white-space: normal;
+  color: var(--ink);
+}
+
+.poster-venues {
+  margin-top: 1rem;
+}
+
+/* A phone has no room to paste side by side: the sheets stack, still
+   overlapping, alternating their lean. */
+@media (max-width: 640px) {
+  .backlog-wall {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'headliner'
+      'support'
+      'undercard';
+  }
+
+  .poster--headliner {
+    min-height: 0;
+    padding: 2.25rem 1.25rem 2rem;
+  }
+
+  .poster--support {
+    margin: -1rem 0 0 2.5rem;
+  }
+
+  .poster--undercard {
+    margin: -0.75rem 1.5rem 0 0.5rem;
+  }
+}
+
+/* Where the bill ends and the shelves of everything unqueued begin. */
+.backlog-someday {
+  margin: 0 0 1.75rem;
+  font-family: var(--font-display);
+  font-size: var(--type-label);
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poster {
+    animation: none;
+  }
+}

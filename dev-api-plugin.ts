@@ -180,6 +180,17 @@ function renumberOrders(games: GameEntry[]) {
     .forEach((g, i) => { g.order = i; });
 }
 
+// The backlog queue stays 1..n with no gaps, and only backlog games are
+// in it: run after anything that can take a game out of the backlog or
+// out of the file, so the next one up moves into the slot it left.
+function renumberBacklogRanks(games: GameEntry[]) {
+  const ranked = games
+    .filter((g) => g.status === 'backlog' && typeof g.backlogRank === 'number')
+    .sort((a, b) => (a.backlogRank as number) - (b.backlogRank as number));
+  for (const g of games) if (g.status !== 'backlog') delete g.backlogRank;
+  ranked.forEach((g, i) => { g.backlogRank = i + 1; });
+}
+
 function parseBody(req: import('http').IncomingMessage): Promise<string> {
   return new Promise((resolve, reject) => {
     let body = '';
@@ -706,6 +717,7 @@ export default function devApiPlugin(): Plugin {
             else if (status === 'backlog') game.status = 'backlog';
             if ('addedAt' in body) game.addedAt = addedAt;
             if ('beatenAt' in body) game.beatenAt = beatenAt;
+            renumberBacklogRanks(games);
 
             writeJson(gamesPath, games);
 
@@ -730,6 +742,7 @@ export default function devApiPlugin(): Plugin {
             // Stamped here rather than left for the caller to backfill —
             // same reasoning as addedAt on the way into the backlog.
             game.beatenAt = new Date().toISOString().slice(0, 10);
+            renumberBacklogRanks(games);
             writeJson(gamesPath, games);
 
             res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -751,6 +764,7 @@ export default function devApiPlugin(): Plugin {
 
             games.splice(index, 1);
             renumberOrders(games);
+            renumberBacklogRanks(games);
             writeJson(gamesPath, games);
 
             // Remove cover entry if present
@@ -782,6 +796,49 @@ export default function devApiPlugin(): Plugin {
               if (game && i < orders.length) game.order = orders[i];
             });
 
+            writeJson(gamesPath, games);
+
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: true }));
+            return;
+          }
+
+          // The whole queue in one go, next up first: every title listed
+          // is ranked in that order, and any backlog game left out of it
+          // goes back to unranked. Sending the whole list rather than a
+          // single move keeps the client the one place the order is
+          // decided, so there's no merge to get wrong here.
+          if (req.url === '/api/backlog-rank') {
+            const body = JSON.parse(await parseBody(req));
+            const { titles } = body as { titles: unknown };
+            if (!Array.isArray(titles) || titles.some((t) => typeof t !== 'string')) {
+              res.writeHead(400, { 'Content-Type': 'application/json' });
+              res.end(JSON.stringify({ error: 'titles must be an array of strings' }));
+              return;
+            }
+
+            // Matches MAX_QUEUE in src/utils/backlogQueue.ts.
+            if (titles.length > 20) {
+              res.writeHead(400, { 'Content-Type': 'application/json' });
+              res.end(JSON.stringify({ error: 'The queue holds at most 20 games' }));
+              return;
+            }
+
+            const games = readJson(gamesPath) as GameEntry[];
+            const notBacklog = (titles as string[]).filter(
+              (t) => games.find((g) => g.title === t)?.status !== 'backlog',
+            );
+            if (notBacklog.length) {
+              res.writeHead(400, { 'Content-Type': 'application/json' });
+              res.end(JSON.stringify({ error: `Not in the backlog: ${notBacklog.join(', ')}` }));
+              return;
+            }
+
+            for (const g of games) if (g.status === 'backlog') g.backlogRank = null;
+            (titles as string[]).forEach((t, i) => {
+              games.find((g) => g.title === t)!.backlogRank = i + 1;
+            });
+            renumberBacklogRanks(games);
             writeJson(gamesPath, games);
 
             res.writeHead(200, { 'Content-Type': 'application/json' });

@@ -416,3 +416,129 @@
     order: -1;
   }
 }
+
+/* ── Backlog queue (Rank backlog) ── */
+
+/* Set apart from the filters it sits with: it changes what the pane is,
+   not which games it shows. */
+.manage-filter--mode {
+  margin-left: auto;
+}
+
+.backlog-ranker-heading {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--type-label);
+  font-weight: 400;
+  letter-spacing: var(--track-chrome);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.backlog-ranker-count {
+  font-family: var(--font-figure);
+  opacity: 0.7;
+}
+
+.backlog-ranker-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.backlog-ranker-row {
+  display: grid;
+  grid-template-columns: 1rem 1.6rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: 6px;
+}
+
+.backlog-ranker-row:hover {
+  background: var(--bg-surface);
+}
+
+.backlog-ranker-row--selected,
+.backlog-ranker-row--selected:hover {
+  background: rgba(var(--accent-glow), 0.1);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.backlog-ranker-row[draggable='true'] {
+  cursor: grab;
+}
+
+.backlog-ranker-row--dragging {
+  opacity: 0.4;
+}
+
+.backlog-ranker-row--drop-before {
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+
+.backlog-ranker-row--drop-after {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.backlog-ranker-grip {
+  color: var(--text-muted);
+  opacity: 0.6;
+}
+
+.backlog-ranker-rank {
+  font-family: var(--font-figure);
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-light);
+  text-align: right;
+}
+
+.backlog-ranker-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--type-body);
+  text-align: left;
+  cursor: pointer;
+}
+
+.backlog-ranker-platform {
+  font-size: var(--type-meta);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.backlog-ranker-actions {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.backlog-ranker-actions button {
+  padding: 0.15rem 0.5rem;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: var(--type-meta);
+  cursor: pointer;
+}
+
+.backlog-ranker-actions button:hover:not(:disabled) {
+  border-color: var(--accent-dim);
+  color: var(--text);
+}
+
+.backlog-ranker-actions button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}

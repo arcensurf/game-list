@@ -3,6 +3,7 @@ import type { GameWithCover } from '../types/game';
 import { useManageList } from '../hooks/useManageList';
 import { MANAGE_FILTERS } from '../utils/manageFilters';
 import AddGameForm from './AddGameForm';
+import BacklogRanker from './BacklogRanker';
 import CoverPicker from './CoverPicker';
 import ManageEditor from './ManageEditor';
 import ManageRow from './ManageRow';
@@ -12,6 +13,8 @@ import ManageRow from './ManageRow';
 export default function ManageView({ games }: { games: GameWithCover[] }) {
   const dirtyRef = useRef(false);
   const [coverPickerOpen, setCoverPickerOpen] = useState(false);
+  // The list pane swaps to the backlog queue; the editor stays beside it.
+  const [ranking, setRanking] = useState(false);
 
   const canLeave = useCallback(
     () => !dirtyRef.current || confirm('Discard unsaved changes?'),
@@ -73,9 +76,19 @@ export default function ManageView({ games }: { games: GameWithCover[] }) {
                 <span className="manage-filter-count">{list.counts[id]}</span>
               </button>
             ))}
+            <button
+              type="button"
+              aria-pressed={ranking}
+              className={`manage-filter manage-filter--mode${ranking ? ' manage-filter--active' : ''}`}
+              onClick={() => setRanking((r) => !r)}
+            >
+              Rank backlog
+            </button>
           </div>
         </div>
-        {list.visible.length === 0 ? (
+        {ranking ? (
+          <BacklogRanker games={games} selectedTitle={selectedTitle} onSelect={list.select} />
+        ) : list.visible.length === 0 ? (
           <p className="manage-empty">Nothing matches.</p>
         ) : (
           <ul className="manage-list" role="listbox" aria-label="Games">
