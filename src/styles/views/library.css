@@ -15,6 +15,21 @@
   margin-top: var(--space-5);
 }
 
+/* The monitor can only stick within the library's row, and .app's
+   bottom padding sits outside it, so if the row ever runs out before
+   the page does it takes the set up off the top of the screen. Moving
+   that room into the shelf puts it inside the row; the page is the same
+   height. */
+@media (min-width: 1001px) {
+  .library {
+    margin-bottom: calc(-1 * var(--page-end));
+  }
+
+  .library-shelf {
+    padding-bottom: var(--page-end);
+  }
+}
+
 /* The grid sits in a narrower column than it was designed for and is
    now a shelf to pick from rather than the display, so its tiles step
    down in size. */
