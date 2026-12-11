@@ -96,9 +96,11 @@
   /* Stacked, the monitor above the library only runs the demo, so it can
      give up height on a short phone: enough that the first row of the
      library always shows under it, which is what says the page goes on.
-     Taller phones already show it and keep the full width. */
+     Taller phones already show it and keep the full width. Sized off svh,
+     the height with the browser's toolbars showing: dvh grows as they
+     slide away on scroll, which grew the set under the reader's thumb. */
   .library-monitor .crt {
-    width: min(100%, calc((100dvh - 360px) * 0.75 + 1.75rem));
+    width: min(100%, calc((100svh - 360px) * 0.75 + 1.75rem));
   }
 }
 
