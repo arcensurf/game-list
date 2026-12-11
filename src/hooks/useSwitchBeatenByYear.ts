@@ -7,7 +7,7 @@ import { DATA_BASE } from '../utils/dataBase';
 // the library is tracked through RetroAchievements, so it already shows
 // up in the achievement timeline above. These two are the blind spot:
 // no achievements at all, so a year of Switch clears would otherwise be
-// invisible on this page. Worth widening later if that blind spot
+// invisible on the By Year tab. Worth widening later if that blind spot
 // grows (a future platform with no achievement coverage), not before.
 const PLATFORMS = ['Switch', 'Switch 2'];
 

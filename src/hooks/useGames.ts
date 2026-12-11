@@ -21,8 +21,8 @@ export function useGames(
   // 'all' is for the dev Manage view, which edits both shelves at once.
   status: GameStatus | 'all' = 'beaten',
   // The game grid (List/Backlog) needs covers + achievement data merged
-  // into every game; the masthead count and Stats' platformStats only
-  // ever need the raw games.json list. Defaulting to true keeps existing
+  // into every game; the masthead count and platformStats (the monitor's
+  // high-score screen) only ever need the raw games.json list. Defaulting to true keeps existing
   // callers unchanged — pass false to skip covers.json/achievements.json
   // entirely (~230KB combined) and the per-game merge work, for a view
   // that only reads totalCount/platformStats.

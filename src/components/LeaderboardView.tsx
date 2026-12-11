@@ -11,6 +11,8 @@ import LampToggle from './LampToggle';
 import type { LeaderboardModalTarget } from './LeaderboardGameModal';
 import DuplicateGroupsOverlay from './DuplicateGroupsOverlay';
 import ScoringInfoModal from './ScoringInfoModal';
+import TimelineInfoModal from './TimelineInfoModal';
+import LeaderboardYears from './LeaderboardYears';
 import PlatformPill from './PlatformPill';
 import Thumb from './Thumb';
 import { PLATFORM_LABELS, formatDate } from '../utils/leaderboardFormat';
@@ -61,7 +63,7 @@ function readStoredPlatforms(): ShardPlatform[] {
   }
 }
 
-type Tab = 'games' | 'rarest';
+type Tab = 'games' | 'rarest' | 'years';
 
 // Matches the per-platform caps in scripts/build-leaderboard.mjs — the
 // data already ships each platform's own top N, so filtering down to
@@ -311,8 +313,7 @@ export default function LeaderboardView({
               </ul>
             )}
           </div>
-          {/* Dev tools sit top-right of the view, out of the filter row —
-              same placement as the Stats view's preview control. */}
+          {/* Dev tools sit top-right of the view, out of the filter row. */}
           {import.meta.env.DEV && devOpen && (
             <div className="leaderboard-dev-tools">
               {tab === 'games' && (
@@ -364,6 +365,14 @@ export default function LeaderboardView({
             >
               Rarest Unlocks
             </button>
+            <button
+              role="tab"
+              aria-selected={tab === 'years'}
+              className={`leaderboard-tab${tab === 'years' ? ' leaderboard-tab--active' : ''}`}
+              onClick={() => setTab('years')}
+            >
+              By Year
+            </button>
           </div>
 
           <div className="leaderboard-platform-toggles" role="group" aria-label="Platforms to show">
@@ -389,7 +398,9 @@ export default function LeaderboardView({
 
       </div>
 
-      {tab === 'games' && games.length === 0 ? (
+      {tab === 'years' ? (
+        <LeaderboardYears platforms={enabledPlatforms} games={data.games} onOpen={setModalTarget} />
+      ) : tab === 'games' && games.length === 0 ? (
         <p className="leaderboard-empty">
           {completionsOnly ? 'No completions on the selected platforms yet.' : 'No games match this platform filter.'}
         </p>
@@ -492,7 +503,10 @@ export default function LeaderboardView({
         group={modalTarget?.dupeKey ? dupeGroups.get(modalTarget.dupeKey) : undefined}
         onClose={() => setModalTarget(null)}
       />
-      <ScoringInfoModal open={infoOpen} onClose={() => setInfoOpen(false)} />
+      {/* By Year's totals count differently from the rankings (every copy,
+          bulk imports left out), so its ? explains that instead. */}
+      <ScoringInfoModal open={infoOpen && tab !== 'years'} onClose={() => setInfoOpen(false)} />
+      <TimelineInfoModal open={infoOpen && tab === 'years'} onClose={() => setInfoOpen(false)} />
       {import.meta.env.DEV && (
         <DuplicateGroupsOverlay
           open={groupsOpen}

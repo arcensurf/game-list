@@ -16,7 +16,19 @@ const BRIGHTNESS_VEIL = [0.55, 0.3, 0];
 const BRIGHTNESS_BLOCKS = 6;
 
 type CrtPageKind = 'extras' | 'ffxiv' | 'achievements';
+type Scores = { stats: PlatformStat[]; turn: number };
+// What's on the tube: a game, or the demo's score table.
+type Screen = GameWithCover | Scores;
+
+// The score table object is rebuilt every render, so it's compared by
+// its turn; games keep their identity.
+function sameScreen(a: Screen | null, b: Screen | null): boolean {
+  if (a && b && 'stats' in a && 'stats' in b) return a.turn === b.turn;
+  return a === b;
+}
 import CardBackFace from './CardBackFace';
+import CrtScores from './CrtScores';
+import type { PlatformStat } from '../hooks/useGames';
 import CrtControl from './CrtControl';
 import CrtMeter from './CrtMeter';
 import CrtSegments from './CrtSegments';
@@ -37,14 +49,18 @@ export default function CrtMonitor({
   onInsert,
   onEject,
   onHoldChange,
+  scores = null,
 }: {
   game: GameWithCover | null;
   mode: MonitorMode;
+  /** The demo's high-score screen, when it's up in place of a game. */
+  scores?: Scores | null;
   onInsert: (title: string) => void;
   onEject: () => void;
   onHoldChange: (held: boolean) => void;
 }) {
   const attract = mode === 'attract';
+  const scoresUp = attract && scores ? scores : null;
   // The set's brightness knob: art busy or bright enough to fight the
   // text gets turned down, and it stays down across visits.
   const [brightness, setBrightness] = useStoredStep('game-list:crt-brightness', 3, 2);
@@ -78,19 +94,42 @@ export default function CrtMonitor({
   // How the picture came in is kept apart from that and lasts until the
   // next change: taking the dissolve's classes off when the fade ended
   // would hand the picture back its lock-on, and replay it.
-  const [shown, setShown] = useState({ game, mode });
-  const [outgoing, setOutgoing] = useState<GameWithCover | null>(null);
+  // The score screen is part of the demo too, so it drifts in and out
+  // the same way, and is held on screen as it goes like a cover is: the
+  // new picture has to stay out of sight until the static covers the swap.
+  const showing = scoresUp ?? game;
+  const [shown, setShown] = useState({ showing, mode });
+  const [outgoing, setOutgoing] = useState<Screen | null>(null);
   const [dissolving, setDissolving] = useState(false);
-  if (shown.game !== game || shown.mode !== mode) {
-    const demoToDemo = Boolean(shown.mode === 'attract' && attract && shown.game && game);
-    setOutgoing(demoToDemo ? shown.game : null);
+  if (!sameScreen(shown.showing, showing) || shown.mode !== mode) {
+    const demoToDemo = Boolean(shown.mode === 'attract' && attract && shown.showing && showing);
+    setOutgoing(demoToDemo ? shown.showing : null);
     setDissolving(demoToDemo);
-    setShown({ game, mode });
+    setShown({ showing, mode });
   }
+  // Only the layer's own fade ends it, not a row of the score table
+  // finishing its entrance inside it.
+  const dropOutgoing = (e: React.AnimationEvent) => {
+    if (e.target === e.currentTarget) setOutgoing(null);
+  };
+  // Over the new picture and under the OSD, so DEMO and INSERT GAME hold
+  // steady through the change.
+  const outgoingLayer =
+    outgoing == null ? null : 'stats' in outgoing ? (
+      <div className="crt-cover crt-cover--outgoing crt-cover--scores" onAnimationEnd={dropOutgoing}>
+        <CrtScores stats={outgoing.stats} turn={outgoing.turn} held />
+      </div>
+    ) : outgoing.coverUrl ? (
+      <img className="crt-cover crt-cover--outgoing" src={outgoing.coverUrl} alt="" onAnimationEnd={dropOutgoing} />
+    ) : (
+      <div className="crt-cover crt-cover--none crt-cover--outgoing" onAnimationEnd={dropOutgoing} />
+    );
+  // What the static is keyed on: a new one for every change of screen.
+  const channel = scoresUp ? `scores:${scoresUp.turn}` : game?.title;
 
   return (
     <section
-      className={`crt crt--${mode}${game?.gameOfGames ? ' crt--gog' : ''}${page ? ' crt--page' : ''}`}
+      className={`crt crt--${mode}${game?.gameOfGames ? ' crt--gog' : ''}${page ? ' crt--page' : ''}${scoresUp ? ' crt--scores' : ''}`}
       style={{ ['--crt-veil' as string]: BRIGHTNESS_VEIL[brightness] } as React.CSSProperties}
       aria-label={attract ? 'Attract mode' : `Now playing: ${game?.title ?? ''}`}
       onMouseEnter={() => onHoldChange(true)}
@@ -127,7 +166,15 @@ export default function CrtMonitor({
               : undefined
           }
         >
-          {game ? (
+          {scoresUp ? (
+            <div
+              className={`crt-picture crt-picture--scores${dissolving ? ' crt-picture--dissolve' : ''}`}
+              key={channel}
+            >
+              <CrtScores stats={scoresUp.stats} turn={scoresUp.turn} />
+              {outgoingLayer}
+            </div>
+          ) : game ? (
             <div
               className={`crt-picture${dissolving ? ' crt-picture--dissolve' : ''}`}
               key={game.title}
@@ -137,22 +184,7 @@ export default function CrtMonitor({
               ) : (
                 <div className="crt-cover crt-cover--none" />
               )}
-              {/* Over the new cover and under the OSD, so DEMO and INSERT
-                  GAME hold steady through the change. */}
-              {outgoing &&
-                (outgoing.coverUrl ? (
-                  <img
-                    className="crt-cover crt-cover--outgoing"
-                    src={outgoing.coverUrl}
-                    alt=""
-                    onAnimationEnd={() => setOutgoing(null)}
-                  />
-                ) : (
-                  <div
-                    className="crt-cover crt-cover--none crt-cover--outgoing"
-                    onAnimationEnd={() => setOutgoing(null)}
-                  />
-                ))}
+              {outgoingLayer}
 
               {/* The demo's labels aren't here: they belong to the set,
                   not the channel (see below the static). */}
@@ -218,10 +250,10 @@ export default function CrtMonitor({
               </span>
             </div>
           )}
-          {game && (
+          {channel && (
             <div
               className={`crt-static${dissolving ? ' crt-static--dissolve' : ''}`}
-              key={`static:${game.title}`}
+              key={`static:${channel}`}
               aria-hidden
             />
           )}
@@ -231,7 +263,7 @@ export default function CrtMonitor({
               static, as a set's own text is over whatever signal it has.
               The demo is pictures only; the details are what you get
               for putting a game in. */}
-          {attract && game && (
+          {attract && (game || scoresUp) && (
             <div className="crt-demo-osd" aria-hidden>
               <div className="crt-osd crt-osd--top">
                 <span />

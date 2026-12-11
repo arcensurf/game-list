@@ -13,7 +13,6 @@ import BacklogList from './BacklogList';
 import DataSyncKeys from './DataSyncKeys';
 import TrophyPickerView from './TrophyPickerView';
 import LeaderboardView from './LeaderboardView';
-import StatsView from './StatsView';
 import ManageView from './ManageView';
 import DataLoadFailure from './DataLoadFailure';
 import BottomNav from './BottomNav';
@@ -24,7 +23,6 @@ export default function App() {
   const { gogOnly, toggleGog } = useGogFilter(view);
   const leaderboardFilters = useLeaderboardFilters(view);
   const backlogView = view === 'backlog';
-  const statsView = view === 'stats';
   // Gated on DEV at the point of use, not just kept out of VIEW_ORDER:
   // without this the view stays reachable code and Rollup ships the
   // whole picker (and its dev-API calls) to the public bundle.
@@ -33,9 +31,8 @@ export default function App() {
   const leaderboardView = view === 'leaderboard';
 
   // Only the views that render individual games (list/backlog/manage)
-  // need covers.json + achievements.json merged in — Stats
-  // reads just platformStats, which comes straight off games.json. See
-  // the `detailed` param on useGames.
+  // need covers.json + achievements.json merged in. See the `detailed`
+  // param on useGames.
   const { groups, totalCount, platformStats, loading, failed, retry } = useGames(
     undefined,
     gogOnly,
@@ -96,8 +93,6 @@ export default function App() {
             hideDupes={leaderboardFilters.hideDupes}
             completionsOnly={leaderboardFilters.completionsOnly}
           />
-        ) : statsView ? (
-          <StatsView stats={platformStats} />
         ) : loading ? (
           <p style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '4rem 0' }}>
             Loading...
@@ -109,7 +104,7 @@ export default function App() {
         ) : backlogView ? (
           <BacklogList games={groups.flatMap((g) => g.games)} />
         ) : (
-          <LibraryView groups={groups} flat={gogOnly} />
+          <LibraryView groups={groups} flat={gogOnly} platformStats={platformStats} />
         )}
       </main>
 

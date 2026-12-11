@@ -54,8 +54,8 @@ describe('viewFromLocation', () => {
 
 describe('getInitialView', () => {
   it('opens on the view the URL asks for', () => {
-    at('?view=stats');
-    expect(getInitialView()).toBe('stats');
+    at('?view=backlog');
+    expect(getInitialView()).toBe('backlog');
   });
 
   it('lets an explicit ?view=list beat a stored view', () => {
@@ -97,21 +97,21 @@ describe('rememberView', () => {
 
   it('pushes an entry so Back returns to the previous view', () => {
     const before = window.history.length;
-    rememberView('stats');
+    rememberView('backlog');
     expect(window.history.length).toBe(before + 1);
   });
 
   it('replaces rather than pushes when asked, so Back skips the mount sync', () => {
     const before = window.history.length;
-    rememberView('stats', { replace: true });
+    rememberView('backlog', { replace: true });
     expect(window.history.length).toBe(before);
-    expect(window.location.search).toBe('?view=stats');
+    expect(window.location.search).toBe('?view=backlog');
   });
 
   it('writes no entry when the URL already says that view', () => {
-    at('?view=stats');
+    at('?view=backlog');
     const before = window.history.length;
-    rememberView('stats');
+    rememberView('backlog');
     expect(window.history.length).toBe(before);
   });
 });

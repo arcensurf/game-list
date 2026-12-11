@@ -31,7 +31,7 @@
 @import './components/crt-monitor.css';
 
 @import './views/layout.css';
-@import './views/stats.css';
 @import './views/leaderboard.css';
+@import './views/leaderboard-years.css';
 @import './views/backlog.css';
 @import './views/library.css';

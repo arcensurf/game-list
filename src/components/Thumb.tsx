@@ -7,7 +7,7 @@ import { useInView } from '../hooks/useInView';
 // Same fallback chain as the picker's Cover component, minus the SGDB
 // live lookup — that goes through a dev-only API route with nothing
 // backing it on the deployed site, and this view is public. Shared by
-// LeaderboardView and the Stats tab's year completions list — both are
+// LeaderboardView and its By Year tab — both are
 // rows of achievement-tracked games needing the same cover.
 export default function Thumb({
   platform,

@@ -5,7 +5,6 @@ import type { View } from '../types/view';
 const LABELS: Record<View, string> = {
   list: 'All Games',
   backlog: 'Lineup',
-  stats: 'Stats',
   picker: 'Trophy Picker',
   leaderboard: 'Leaderboard',
   manage: 'Manage',

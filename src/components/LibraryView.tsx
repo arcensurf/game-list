@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import type { LetterGroup } from '../types/game';
+import type { PlatformStat } from '../hooks/useGames';
 import { useMonitor } from '../hooks/useMonitor';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import CrtMonitor from './CrtMonitor';
@@ -12,9 +13,19 @@ import MonitorSheet from './MonitorSheet';
 const STACKED = '(max-width: 1000px)';
 
 /** All Games: the monitor, and the library you insert games into it from. */
-export default function LibraryView({ groups, flat }: { groups: LetterGroup[]; flat: boolean }) {
+export default function LibraryView({
+  groups,
+  flat,
+  platformStats,
+}: {
+  groups: LetterGroup[];
+  flat: boolean;
+  platformStats: PlatformStat[];
+}) {
   const games = useMemo(() => groups.flatMap((g) => g.games), [groups]);
-  const monitor = useMonitor(games);
+  const monitor = useMonitor(games, { scores: platformStats.length > 0 });
+  const scores =
+    monitor.scoresTurn == null ? null : { stats: platformStats, turn: monitor.scoresTurn };
   const stacked = useMediaQuery(STACKED);
   const { insert: insertGame } = monitor;
 
@@ -34,6 +45,7 @@ export default function LibraryView({ groups, flat }: { groups: LetterGroup[]; f
         <CrtMonitor
           game={stacked ? monitor.attractGame : monitor.game}
           mode={stacked ? 'attract' : monitor.mode}
+          scores={scores}
           onInsert={insert}
           onEject={monitor.eject}
           onHoldChange={monitor.setPaused}

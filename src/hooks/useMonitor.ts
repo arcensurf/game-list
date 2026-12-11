@@ -6,6 +6,10 @@ const GAME_PARAM = 'game';
 // How long attract mode holds each game. Long enough to read the title
 // and glance at the platforms; short enough that the page visibly lives.
 const ATTRACT_MS = 7000;
+// The demo breaks for the high-score screen after this many games, the
+// way an idle cabinet slots its score table between rounds of the demo
+// instead of saving it for the end of the reel.
+const GAMES_BETWEEN_SCORES = 4;
 
 export type MonitorMode = 'attract' | 'inserted';
 
@@ -45,7 +49,7 @@ function mulberry32(seed: number) {
  * cycling through the library on its own the way an idle arcade cabinet
  * does.
  */
-export function useMonitor(games: GameWithCover[]) {
+export function useMonitor(games: GameWithCover[], { scores = false } = {}) {
   const [insertedSlug, setInsertedSlug] = useState<string | null>(readSlug);
   const [seed] = useState(() => Math.floor(Math.random() * 2 ** 32));
   const [attractStep, setAttractStep] = useState(0);
@@ -74,7 +78,18 @@ export function useMonitor(games: GameWithCover[]) {
   const inserted = insertedSlug
     ? (games.find((g) => gameSlug(g.title) === insertedSlug) ?? null)
     : null;
-  const attractGame = order.length ? reel[order[attractStep % order.length]] : null;
+  // With scores in the loop, every fifth step is the score screen and the
+  // four around it are games; `scoresTurn` counts the score screens, so
+  // each one can show the next page of the table.
+  const cycle = GAMES_BETWEEN_SCORES + 1;
+  const round = Math.floor(attractStep / cycle);
+  const scoresTurn =
+    scores && attractStep % cycle === GAMES_BETWEEN_SCORES ? round : null;
+  const gameStep = scores
+    ? round * GAMES_BETWEEN_SCORES + (attractStep % cycle)
+    : attractStep;
+  const attractGame =
+    order.length && scoresTurn == null ? reel[order[gameStep % order.length]] : null;
   const game = inserted ?? attractGame;
   const mode: MonitorMode = inserted ? 'inserted' : 'attract';
 
@@ -88,10 +103,10 @@ export function useMonitor(games: GameWithCover[]) {
   // every few seconds is exactly the kind of unrequested motion that
   // setting asks us not to make.
   useEffect(() => {
-    if (inserted || paused || reducedMotion || reel.length < 2) return;
+    if (inserted || paused || reducedMotion || (reel.length < 2 && !scores)) return;
     const id = window.setInterval(() => setAttractStep((s) => s + 1), ATTRACT_MS);
     return () => window.clearInterval(id);
-  }, [inserted, paused, reducedMotion, reel.length]);
+  }, [inserted, paused, reducedMotion, reel.length, scores]);
 
   // Leaving the view drops the parameter, so ?game= doesn't ride along
   // onto the leaderboard and come back as a surprise later.
@@ -132,5 +147,5 @@ export function useMonitor(games: GameWithCover[]) {
     }
   }, []);
 
-  return { game, mode, attractGame, inserted, insert, eject, setPaused };
+  return { game, mode, attractGame, scoresTurn, inserted, insert, eject, setPaused };
 }

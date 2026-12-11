@@ -47,7 +47,7 @@ describe('useLeaderboardFilters', () => {
     expect(result.current.completionsOnly).toBe(true);
   });
 
-  it.each<View>(['list', 'backlog', 'stats', 'picker'])(
+  it.each<View>(['list', 'backlog', 'picker'])(
     'reads as inactive from the %s view even when stored on',
     (view) => {
       localStorage.setItem(HIDE_DUPES_KEY, '1');

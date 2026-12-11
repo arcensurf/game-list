@@ -73,7 +73,7 @@
 }
 
 /* Either/or — one of these is true, so the lit bar marks which. Same
-   treatment as the Stats metric tabs and the bottom nav; the boxed
+   treatment as the bottom nav; the boxed
    version was two bordered rectangles saying nothing the ink could not.
    A step larger than the platform keys below, since this switches what
    the whole table is showing rather than filtering it. */

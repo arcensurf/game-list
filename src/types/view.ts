@@ -1,4 +1,4 @@
-export type View = 'list' | 'backlog' | 'stats' | 'picker' | 'leaderboard' | 'manage';
+export type View = 'list' | 'backlog' | 'picker' | 'leaderboard' | 'manage';
 
 // The trophy picker and Manage both write through the dev API, so they
 // have no meaning on the deployed site — they only join the nav and the
@@ -6,8 +6,8 @@ export type View = 'list' | 'backlog' | 'stats' | 'picker' | 'leaderboard' | 'ma
 // The leaderboard is read-only and derived from already-public data, so
 // unlike the picker it ships everywhere.
 export const VIEW_ORDER: View[] = import.meta.env.DEV
-  ? ['list', 'backlog', 'leaderboard', 'stats', 'picker', 'manage']
-  : ['list', 'backlog', 'leaderboard', 'stats'];
+  ? ['list', 'backlog', 'leaderboard', 'picker', 'manage']
+  : ['list', 'backlog', 'leaderboard'];
 
 const VIEW_KEY = 'game-list:view';
 const VIEW_PARAM = 'view';
