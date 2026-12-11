@@ -15,8 +15,31 @@ export const TBA = 'TBA';
 /** A stored release value: a date this understands, or TBA. */
 export const isReleaseValue = (value: string) => value === TBA || RELEASE_DATE_RE.test(value);
 
-/** A form's typed date can be saved: empty, TBA, or a date this understands. */
-export const releaseDateOk = (value: string) => !value.trim() || isReleaseValue(value.trim());
+/**
+ * What's typed in the form's Release field, as it's stored: `2027`,
+ * `3/2027` and `3/12/2027` become `2027`, `2027-03` and `2027-03-12`;
+ * `tba` in any case is `TBA`; empty stays empty. Null when it can't be
+ * read. Only the form takes the US order; the file keeps year first,
+ * since that's what sorts and what tells a year from a month from a day.
+ */
+export function parseReleaseInput(text: string): string | null {
+  const t = text.trim();
+  if (!t) return '';
+  if (t.toUpperCase() === TBA) return TBA;
+  const parts = t.split('/');
+  if (parts.length > 3 || !/^\d{4}$/.test(parts[parts.length - 1])) return null;
+  if (parts.slice(0, -1).some((p) => !/^\d{1,2}$/.test(p))) return null;
+  const [year, ...monthDay] = [...parts].reverse();
+  const iso = [year, ...monthDay.reverse().map((p) => p.padStart(2, '0'))].join('-');
+  return RELEASE_DATE_RE.test(iso) ? iso : null;
+}
+
+/** A stored release value as the form shows it: `2027-03-12` is `03/12/2027`. */
+export function releaseInputOf(stored: string | null | undefined): string {
+  if (!stored || stored === TBA) return stored ?? '';
+  const [y, m, d] = stored.split('-');
+  return [m, d, y].filter(Boolean).join('/');
+}
 
 const MS_PER_DAY = 86_400_000;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

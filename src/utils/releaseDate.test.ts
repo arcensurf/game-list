@@ -4,6 +4,8 @@ import {
   daysUntil,
   formatRelease,
   isUpcoming,
+  parseReleaseInput,
+  releaseInputOf,
   waitingSince,
 } from './releaseDate';
 
@@ -92,5 +94,31 @@ describe('replay titles', () => {
     expect(billedTitle({ title: 'Persona 3 (Replay 2)', replayOf: 'Persona 3' })).toBe('Persona 3');
     expect(billedTitle({ title: 'Persona 3 Reload', replayOf: 'Persona 3' })).toBe('Persona 3 Reload');
     expect(billedTitle({ title: 'Hades (Replay)' })).toBe('Hades (Replay)');
+  });
+});
+
+describe('parseReleaseInput', () => {
+  it('reads month first and stores year first', () => {
+    expect(parseReleaseInput('2027')).toBe('2027');
+    expect(parseReleaseInput('03/2027')).toBe('2027-03');
+    expect(parseReleaseInput('3/12/2027')).toBe('2027-03-12');
+    expect(parseReleaseInput(' tba ')).toBe('TBA');
+    expect(parseReleaseInput('')).toBe('');
+  });
+
+  it('refuses what it cannot read', () => {
+    for (const bad of ['27', '13/2027', '03/32/2027', '2027-03', '3/12', '1/2/3/2027', 'soon']) {
+      expect(parseReleaseInput(bad)).toBeNull();
+    }
+  });
+});
+
+describe('releaseInputOf', () => {
+  it('shows a stored value the way it is typed', () => {
+    expect(releaseInputOf('2027-03-12')).toBe('03/12/2027');
+    expect(releaseInputOf('2027-03')).toBe('03/2027');
+    expect(releaseInputOf('2027')).toBe('2027');
+    expect(releaseInputOf('TBA')).toBe('TBA');
+    expect(releaseInputOf(null)).toBe('');
   });
 });

@@ -10,7 +10,7 @@ import TrackingFields, { type TrackingIds } from './TrackingFields';
 import EditorSection, { EditorRow } from './EditorSection';
 import { useLibraryMatches } from '../hooks/useLibraryMatches';
 import { extraGroupFor, linkBody, type LinkKind, type LinkTarget } from '../utils/lineupLink';
-import { releaseDateOk } from '../utils/releaseDate';
+import { parseReleaseInput, releaseInputOf } from '../utils/releaseDate';
 import { PLATFORM_FAMILIES } from '../utils/achievementMatch';
 import { today } from '../utils/localDate';
 
@@ -131,7 +131,7 @@ export default function EditGameForm({
   const setLinkKind = touching(setLinkKindRaw, touch);
   const setLinkTarget = touching(setLinkTargetRaw, touch);
   const setExtraGroup = touching(setExtraGroupRaw, touch);
-  const [releaseDate, setReleaseDateRaw] = useState(game.releaseDate ?? '');
+  const [releaseDate, setReleaseDateRaw] = useState(releaseInputOf(game.releaseDate));
   const setReleaseDate = touching(setReleaseDateRaw, touch);
   const [addedAt, setAddedAt] = useState(game.addedAt ?? '');
   const [beatenAt, setBeatenAt] = useState(game.beatenAt ?? '');
@@ -218,7 +218,7 @@ export default function EditGameForm({
     linkTarget,
     extraGroupFor(linkTargets, linkTarget, extraGroup),
   );
-  const release = isBacklog && releaseDateOk(releaseDate) ? releaseDate.trim() || null : null;
+  const release = (isBacklog && parseReleaseInput(releaseDate)) || null;
 
   const editBody = (originalTitle: string, savedTitle: string) => ({
     originalTitle,
@@ -279,8 +279,8 @@ export default function EditGameForm({
     }
     // Only checked where it shows; a bad one left behind on a game moved
     // to Beaten is dropped rather than blocking the save.
-    if (isBacklog && !releaseDateOk(releaseDate)) {
-      setError('Release date must be 2027, 2027-03 or 2027-03-12');
+    if (isBacklog && parseReleaseInput(releaseDate) === null) {
+      setError('Release date must be 2027, 03/2027, 03/12/2027 or TBA');
       return;
     }
     setSaving(true);
