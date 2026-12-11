@@ -10,7 +10,7 @@ import GogFilterToggle from './GogFilterToggle';
 import LeaderboardFilterToggles from './LeaderboardFilterToggles';
 import LibraryView from './LibraryView';
 import BacklogList from './BacklogList';
-import PublishButton from './PublishButton';
+import DataSyncKeys from './DataSyncKeys';
 import TrophyPickerView from './TrophyPickerView';
 import LeaderboardView from './LeaderboardView';
 import StatsView from './StatsView';
@@ -119,7 +119,7 @@ export default function App() {
       <BottomNav
         view={view}
         onChange={changeView}
-        trailing={import.meta.env.DEV ? <PublishButton /> : null}
+        trailing={import.meta.env.DEV ? <DataSyncKeys /> : null}
       />
     </div>
   );

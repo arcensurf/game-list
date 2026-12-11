@@ -7,6 +7,7 @@ import { resolve, extname, basename } from 'path';
 import { readdirSync } from 'fs';
 import { pathToFileURL } from 'url';
 import { config } from 'dotenv';
+import { createDataSync } from './dev-data-sync';
 
 function slugify(title: string): string {
   return title
@@ -247,6 +248,11 @@ export default function devApiPlugin(): Plugin {
   // one flat file, same shape/lifecycle as bannedPath above.
   const gameLinksPath = resolve(overridesDir, 'game-links.json');
 
+  // Whether this computer's data matches live (dev-data-sync.ts). Built
+  // per request off the R2 client, which loads lazily.
+  const dataSync = (r2: R2Client) =>
+    createDataSync({ root, gamesPath, coversPath, overridesDir, etagOf: r2.etagOf });
+
   // Whatever the control window last rolled. OBS runs its own browser
   // process, so a browser source shares nothing with the window you're
   // driving from — no localStorage, no BroadcastChannel. The dev server
@@ -464,7 +470,35 @@ export default function devApiPlugin(): Plugin {
             return;
           }
 
+          // Checked when the app opens and when its tab comes back into
+          // focus: another computer may have published in between. A
+          // failed check (offline, no R2 keys) says so rather than
+          // guessing, and the app just shows nothing.
+          if (req.method === 'GET' && req.url?.split('?')[0] === '/api/sync-state') {
+            let body: object;
+            try {
+              const r2 = await loadR2();
+              body = { state: dataSync(r2).stateOf(await r2.listObjects('data/')).state };
+            } catch (err) {
+              body = { state: 'unknown', error: err instanceof Error ? err.message : String(err) };
+            }
+            res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+            res.end(JSON.stringify(body));
+            return;
+          }
+
           if (req.method !== 'POST') return next();
+
+          // Bring this computer up to live: data and covers, as
+          // `npm run pull-data`. Overwrites local edits that weren't
+          // published; the app confirms before it asks.
+          if (req.url === '/api/pull-data') {
+            const r2 = await loadR2();
+            const output = await dataSync(r2).pull(r2.listObjects);
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: true, output }));
+            return;
+          }
 
           if (req.url === '/api/upload-cover') {
             const body = JSON.parse(await parseBody(req));
@@ -1280,6 +1314,17 @@ export default function devApiPlugin(): Plugin {
             // comparing against a local digest needs no extra request.
             const remote = await r2.listObjects('');
 
+            // Live moved since this computer last matched it: sending
+            // what's here would undo another computer's publish. Asked
+            // once, and sent again with force if that's what's wanted.
+            const sync = dataSync(r2);
+            const { force } = JSON.parse((await parseBody(req)) || '{}') as { force?: boolean };
+            if (!force && sync.publishWouldOverwrite(remote)) {
+              res.writeHead(409, { 'Content-Type': 'application/json' });
+              res.end(JSON.stringify({ error: 'live-changed' }));
+              return;
+            }
+
             const uploaded: string[] = [];
             const failures: string[] = [];
             for (const { key, localPath } of toPublish) {
@@ -1329,6 +1374,7 @@ export default function devApiPlugin(): Plugin {
               return;
             }
 
+            sync.markPublished();
             res.writeHead(200, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({
               ok: true,

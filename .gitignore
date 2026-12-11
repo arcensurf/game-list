@@ -29,6 +29,10 @@ public/data/*
 !public/data/overrides/
 public/covers/
 
+# What live held when this computer last matched it (dev-data-sync.ts).
+# Per computer, by definition.
+.data-sync.json
+
 # Pre-WebP cover originals, parked by scripts/covers-to-webp.mjs
 .covers-original/
 

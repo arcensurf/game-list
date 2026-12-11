@@ -223,6 +223,38 @@
   border-color: var(--gold);
 }
 
+/* Publish, and the sync key before it */
+.dev-sync-keys {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Only shows when live has moved on without this computer. Amber, the
+   colour of a warning lamp: worth seeing, nothing broken. Red-edged when
+   this computer has edits of its own too, since pulling loses them. */
+.dev-btn.sync-btn {
+  color: #fbbf24;
+  border-color: #a16d1a;
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.15);
+  white-space: nowrap;
+}
+
+.dev-btn.sync-btn:not(:disabled):hover {
+  color: #fcd34d;
+  border-color: #fbbf24;
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.3);
+}
+
+.dev-btn.sync-btn--diverged {
+  border-color: #b4544a;
+}
+
+.dev-btn.sync-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
 /* Publish button */
 .publish-wrapper {
   display: flex;
