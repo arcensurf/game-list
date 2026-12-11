@@ -45,15 +45,15 @@
   animation: bill-in 0.5s cubic-bezier(0.2, 0.85, 0.3, 1) both;
 }
 
-/* Duotone: the art in greyscale multiplied over the ink (white turns
-   ink, black stays black), then a deep shade of the ink lightened in,
-   so the darkest parts hold colour rather than going flat black. A
-   scrim from the bottom keeps the type off the busiest of the picture. */
+/* The art is printed in two inks on dark stock (BacklogBill.tsx's Art):
+   the stock is a deep shade of the act's ink, so even where neither
+   plate prints, the block holds its colour. A scrim from the bottom
+   keeps the type off the busiest of the picture. */
 .bill-art {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--ink);
+  background: color-mix(in oklab, var(--ink) 16%, var(--shade));
 }
 
 .bill-art img {
@@ -62,21 +62,18 @@
   object-fit: cover;
   object-position: center 30%;
   display: block;
-  /* Blurred: box art is full of its own lettering, and sharp, it fights
-     the bill's. Scaled up so the soft edge falls outside the block. */
-  filter: grayscale(1) contrast(1.25) brightness(1.05) blur(var(--art-blur, 6px));
-  scale: 1.08;
-  mix-blend-mode: multiply;
+  /* Hidden until its cover's been read and the print filter is ready,
+     so it never flashes up in full colour first. */
+  opacity: 0;
+  transition: opacity 0.4s ease;
 }
 
-.bill-art::after {
-  content: '';
+.bill-art img.is-printed {
+  opacity: 1;
+}
+
+.bill-print {
   position: absolute;
-  inset: 0;
-  /* The shadows' tone: a deep shade of the ink rather than black, so a
-     mostly dark cover still prints in its colour instead of going flat. */
-  background: color-mix(in oklab, var(--ink) 38%, var(--shade));
-  mix-blend-mode: lighten;
 }
 
 .bill-art::before {
@@ -122,13 +119,10 @@
 /* The headliner: a band the full width of the bill, the name filling
    its top and the billing details along its foot. */
 .bill-act--headliner {
-  /* The band is much wider than the cover, so the art is scaled up and
-     its lettering with it: it needs more blur to stay out of the way. */
-  --art-blur: 12px;
   display: flex;
   flex-direction: column;
-  min-height: 24rem;
-  padding: 2.25rem 2.5rem 2rem;
+  min-height: 14rem;
+  padding: 1.75rem 2.25rem 1.5rem;
 }
 
 .bill-act--headliner .bill-presents {
@@ -155,6 +149,43 @@
 
 .fit-line-text {
   display: inline-block;
+}
+
+/* A printed act's name is set on a slab of its second ink (--ink-2, the
+   drum opposite its art's), printed solid like a second pass through
+   the press: the cover underneath, lettering and all, stops at its edge.
+   The name prints in whichever of the stock or the cream stands off that
+   ink better (--on-ink-2), well out of register with the slab: far
+   enough that it reads as the print's character, not a slip, and
+   the slab's ink is laid a little unevenly (a noise mask), as a drum
+   lays it. */
+.bill-act .fit-line-text {
+  position: relative;
+  color: var(--on-ink-2, var(--cream));
+  text-shadow: none;
+}
+
+.bill-act .fit-line-text::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0.07em -0.16em 0.06em;
+  background: var(--ink-2);
+  translate: 0.13em 0.13em;
+  -webkit-mask-image: var(--ink-mottle);
+  mask-image: var(--ink-mottle);
+  mask-size: 180px;
+}
+
+/* The headliner's lines are set tight, so its slabs stop shorter
+   underneath: off register, they'd otherwise run into the next line's. */
+.bill-headliner .fit-line-text::before {
+  bottom: 0.16em;
+}
+
+.bill {
+  /* Uneven ink: an alpha mask from fine noise, mostly solid. */
+  --ink-mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.7 1.32'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 .bill-foot {
@@ -213,8 +244,30 @@
 
 .bill-support {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: repeat(2, 1fr);
   gap: var(--space-3);
+}
+
+/* The openers: a row of three, half the support's height, their names
+   held smaller still. */
+.bill-openers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+}
+
+.bill-act--opener {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  min-height: 6.5rem;
+  padding: 0.9rem 1.1rem 1rem;
+  animation-delay: 260ms;
+}
+
+.bill-act--opener .bill-meta {
+  justify-content: center;
 }
 
 .bill-act--support {
@@ -311,8 +364,22 @@
 }
 
 @media (max-width: 640px) {
+  .bill-support {
+    grid-template-columns: 1fr;
+  }
+
+  /* Three across is too narrow for a name on a phone: stacked, and
+     shorter than the support acts above. */
+  .bill-openers {
+    grid-template-columns: 1fr;
+  }
+
+  .bill-act--opener {
+    min-height: 5rem;
+  }
+
   .bill-act--headliner {
-    min-height: 20rem;
+    min-height: 15rem;
     padding: 1.75rem 1.25rem 1.5rem;
   }
 
