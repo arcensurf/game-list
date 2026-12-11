@@ -1,7 +1,7 @@
 import type { Plugin } from 'vite';
 import { foldLinked } from './src/utils/replayFold';
 import { replayTitle } from './src/utils/lineupLink';
-import { RELEASE_DATE_RE, isUpcoming } from './src/utils/releaseDate';
+import { isReleaseValue, isUpcoming } from './src/utils/releaseDate';
 import { readFileSync, writeFileSync, existsSync, mkdirSync, unlinkSync, statSync, renameSync } from 'fs';
 import { resolve, extname, basename } from 'path';
 import { readdirSync } from 'fs';
@@ -509,14 +509,14 @@ export default function devApiPlugin(): Plugin {
 
             // A release date only means something on the lineup: it's
             // what holds a game back from the queue until it's out.
-            if (releaseDate != null && (status !== 'backlog' || !RELEASE_DATE_RE.test(releaseDate))) {
+            if (releaseDate != null && (status !== 'backlog' || !isReleaseValue(releaseDate))) {
               res.writeHead(400, { 'Content-Type': 'application/json' });
               res.end(
                 JSON.stringify({
                   error:
                     status !== 'backlog'
                       ? 'only a lineup game takes a release date'
-                      : 'release date must be YYYY, YYYY-MM or YYYY-MM-DD',
+                      : 'release date must be YYYY, YYYY-MM, YYYY-MM-DD or TBA',
                 }),
               );
               return;
@@ -773,8 +773,8 @@ export default function devApiPlugin(): Plugin {
                               ? 'an entry is a replay or an extra, not both'
                               : 'releaseDate' in body &&
                               releaseDate !== null &&
-                              !(typeof releaseDate === 'string' && RELEASE_DATE_RE.test(releaseDate))
-                            ? 'release date must be YYYY, YYYY-MM or YYYY-MM-DD, or null'
+                              !(typeof releaseDate === 'string' && isReleaseValue(releaseDate))
+                            ? 'release date must be YYYY, YYYY-MM, YYYY-MM-DD, TBA or null'
                             : null;
             if (invalid) {
               res.writeHead(400, { 'Content-Type': 'application/json' });

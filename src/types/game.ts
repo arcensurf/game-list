@@ -49,7 +49,8 @@ export interface Game {
   replayOf?: string | null;
   /**
    * On a lineup entry, when it comes out: `2027`, `2027-03` or
-   * `2027-03-12`, as precise as it's been announced (utils/releaseDate.ts).
+   * `2027-03-12`, as precise as it's been announced, or `TBA` when it's
+   * announced with no date (utils/releaseDate.ts).
    * Until then it's billed as coming soon and can't be queued; whether
    * it's out is worked out from the date, so release day needs no edit.
    */

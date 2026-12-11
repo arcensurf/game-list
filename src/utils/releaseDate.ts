@@ -6,8 +6,17 @@
  */
 export const RELEASE_DATE_RE = /^\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?$/;
 
-/** A form's typed date can be saved: empty, or a date this understands. */
-export const releaseDateOk = (value: string) => !value.trim() || RELEASE_DATE_RE.test(value.trim());
+/**
+ * Announced, but with no date yet. Counts as coming until a date
+ * replaces it: there's no day for it to come out on by itself.
+ */
+export const TBA = 'TBA';
+
+/** A stored release value: a date this understands, or TBA. */
+export const isReleaseValue = (value: string) => value === TBA || RELEASE_DATE_RE.test(value);
+
+/** A form's typed date can be saved: empty, TBA, or a date this understands. */
+export const releaseDateOk = (value: string) => !value.trim() || isReleaseValue(value.trim());
 
 const MS_PER_DAY = 86_400_000;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -29,9 +38,10 @@ export function availableFrom(releaseDate: string): number | null {
   return Date.UTC(y + 1, 0, 1);
 }
 
-/** Not out yet. A missing or unreadable date counts as out. */
+/** Not out yet. TBA is never out; a missing or unreadable date counts as out. */
 export function isUpcoming(releaseDate: string | null | undefined, now: Date = new Date()): boolean {
   if (!releaseDate) return false;
+  if (releaseDate === TBA) return true;
   const from = availableFrom(releaseDate);
   return from !== null && todayUtc(now) < from;
 }
@@ -42,8 +52,9 @@ export function daysUntil(releaseDate: string | null | undefined, now: Date = ne
   return Math.round(((availableFrom(releaseDate) as number) - todayUtc(now)) / MS_PER_DAY);
 }
 
-/** "Mar 12 2027", "Mar 2027" or "2027", as precise as it was given. */
+/** "Mar 12 2027", "Mar 2027", "2027" or "TBA", as precise as it was given. */
 export function formatRelease(releaseDate: string): string {
+  if (releaseDate === TBA) return TBA;
   const [y, m, d] = releaseDate.split('-');
   if (!m) return y;
   const month = MONTHS[Number(m) - 1];

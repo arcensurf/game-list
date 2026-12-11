@@ -31,6 +31,13 @@ describe('isUpcoming', () => {
     expect(isUpcoming('2027', at('2028-01-01'))).toBe(false);
   });
 
+  it('holds TBA however long it waits', () => {
+    expect(isUpcoming('TBA', at('2099-01-01'))).toBe(true);
+    expect(daysUntil('TBA')).toBeNull();
+    expect(formatRelease('TBA')).toBe('TBA');
+    expect(waitingSince('2026-01-05', 'TBA')).toBe('2026-01-05');
+  });
+
   it('counts no date, or a bad one, as out', () => {
     expect(isUpcoming(null)).toBe(false);
     expect(isUpcoming('someday')).toBe(false);

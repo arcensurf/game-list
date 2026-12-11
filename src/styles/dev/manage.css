@@ -446,6 +446,16 @@
   font-family: var(--font-figure);
 }
 
+.edit-date-control input:disabled {
+  opacity: 0.5;
+}
+
+/* Release's TBA key, beside the date it stands in for. */
+.edit-date-control .lamp-toggle {
+  flex: none;
+  margin-left: var(--space-1);
+}
+
 .edit-date-clear {
   flex: none;
   width: 1.4rem;
