@@ -42,6 +42,7 @@ type R2Client = {
   putObject(key: string, body: Buffer, contentType: string): Promise<void>;
   deleteObject(key: string): Promise<void>;
   listObjects(prefix?: string): Promise<Map<string, { size: number; etag: string }>>;
+  getObject(key: string): Promise<Buffer | null>;
   etagOf(body: Buffer): string;
 };
 
@@ -474,11 +475,26 @@ export default function devApiPlugin(): Plugin {
           // focus: another computer may have published in between. A
           // failed check (offline, no R2 keys) says so rather than
           // guessing, and the app just shows nothing.
+          //
+          // The same listing (one request: the bucket's data/ is well
+          // under a page) also says whether a nightly has landed since
+          // this computer took one, and if so its files come down here
+          // and now. `refreshed` is how many, so the app knows to reload.
           if (req.method === 'GET' && req.url?.split('?')[0] === '/api/sync-state') {
             let body: object;
             try {
               const r2 = await loadR2();
-              body = { state: dataSync(r2).stateOf(await r2.listObjects('data/')).state };
+              const listing = await r2.listObjects('data/');
+              const sync = dataSync(r2);
+              const { state } = sync.stateOf(listing);
+              let refreshed = 0;
+              let nightlyError: string | undefined;
+              try {
+                refreshed = await sync.refreshNightly(listing, r2.getObject);
+              } catch (err) {
+                nightlyError = err instanceof Error ? err.message : String(err);
+              }
+              body = { state, refreshed, nightlyError };
             } catch (err) {
               body = { state: 'unknown', error: err instanceof Error ? err.message : String(err) };
             }

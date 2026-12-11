@@ -15,7 +15,7 @@ npm install
 npm run pull-data     # covers + derived data from R2 (needs the R2 keys below)
 ```
 
-`npm run pull-data` mirrors the R2 bucket into `public/data/` and `public/covers/`. Re-run it whenever the nightly workflow has moved ahead of your checkout — nothing warns you that local data is stale, the app just quietly shows older counts.
+`npm run pull-data` mirrors the R2 bucket into `public/data/` and `public/covers/`. After that the dev server keeps the nightly's output current by itself: each time the app opens it checks whether a new nightly has landed, takes its files if so, and reloads. Your own data (`games.json`, `covers.json`, `overrides/`) is never pulled that way; when another computer has published, a Behind live key asks first.
 
 ### Environment Variables
 

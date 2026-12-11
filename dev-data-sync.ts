@@ -12,11 +12,15 @@
  * yet", and those want opposite fixes. So a marker file remembers what
  * R2 held the last time the two matched (after a pull, a publish, or a
  * check that found them equal), and each side is compared to that.
+ *
+ * The nightly's files are the other half, and simpler: nothing here
+ * authors them, so live is always right and they're refreshed without
+ * asking (refreshNightly).
  */
 import { execFile } from 'child_process';
 import { createHash } from 'crypto';
-import { existsSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'fs';
-import { join, resolve } from 'path';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'fs';
+import { dirname, join, resolve } from 'path';
 
 export type SyncState = 'synced' | 'behind' | 'ahead' | 'diverged';
 
@@ -28,6 +32,33 @@ const FLAT_OVERRIDES = ['banned.json', 'game-links.json'];
 
 const owned = (key: string) =>
   key === 'data/games.json' || key === 'data/covers.json' || key.startsWith(OVERRIDES_PREFIX);
+
+// Every nightly ends by rewriting these two (the fetch, then the build
+// off it), so their ETags stand in for the whole run: unchanged means
+// there's nothing new to look for among the other 800-odd files.
+const NIGHTLY_PROBE = ['data/achievements.json', 'data/leaderboard.json'];
+
+/** Which nightly live is on, from a listing: the probe files' ETags. */
+export function nightlyStamp(listing: Listing): string {
+  return NIGHTLY_PROBE.map((k) => `${k} ${listing.get(k)?.etag ?? '-'}`).join('\n');
+}
+
+/**
+ * The nightly's files in `listing` that differ from what's here.
+ * `localEtag` gives null for a file this computer doesn't have.
+ */
+export function nightlyChanges(listing: Listing, localEtag: (key: string) => string | null): string[] {
+  const changed: string[] = [];
+  for (const [key, { etag }] of listing) {
+    if (!key.startsWith('data/') || owned(key)) continue;
+    if (localEtag(key) !== etag) changed.push(key);
+  }
+  return changed;
+}
+
+// One refresh at a time across every request: two tabs opening together
+// would otherwise both download into the same temp files.
+let nightlyInFlight: Promise<number> | null = null;
 
 /** One fingerprint for a set of files: every key with its ETag, sorted. */
 function digest(etags: Etags): string {
@@ -98,16 +129,23 @@ export function createDataSync({
     return etags;
   }
 
-  function readMarker(): string | null {
+  type Marker = { remote?: string; nightly?: string; at?: string };
+
+  function readMarkerFile(): Marker {
     try {
-      return (JSON.parse(readFileSync(markerPath, 'utf-8')) as { remote?: string }).remote ?? null;
+      return JSON.parse(readFileSync(markerPath, 'utf-8')) as Marker;
     } catch {
-      return null;
+      return {};
     }
   }
 
-  function writeMarker(remote: string) {
-    writeFileSync(markerPath, JSON.stringify({ remote, at: new Date().toISOString() }, null, 2) + '\n');
+  function readMarker(): string | null {
+    return readMarkerFile().remote ?? null;
+  }
+
+  function writeMarker(patch: Marker) {
+    const next = { ...readMarkerFile(), ...patch, at: new Date().toISOString() };
+    writeFileSync(markerPath, JSON.stringify(next, null, 2) + '\n');
   }
 
   /**
@@ -119,7 +157,7 @@ export function createDataSync({
     const local = digest(localEtags());
     const remote = digest(remoteEtags(listing));
     const state = classify(local, remote, readMarker());
-    if (state === 'synced') writeMarker(remote);
+    if (state === 'synced') writeMarker({ remote });
     return { state, local, remote };
   }
 
@@ -135,7 +173,7 @@ export function createDataSync({
 
   /** After a clean publish R2 holds exactly what's here. */
   function markPublished() {
-    writeMarker(digest(localEtags()));
+    writeMarker({ remote: digest(localEtags()) });
   }
 
   /**
@@ -157,9 +195,49 @@ export function createDataSync({
     for (const [key, path] of localOverrides()) {
       if (!listing.has(key)) unlinkSync(path);
     }
-    writeMarker(digest(remoteEtags(listing)));
+    writeMarker({ remote: digest(remoteEtags(listing)), nightly: nightlyStamp(listing) });
     return output;
   }
 
-  return { stateOf, publishWouldOverwrite, markPublished, pull };
+  /**
+   * Bring the nightly's files here up to live, if a nightly has landed
+   * since the last time this computer took one. Returns how many files
+   * came down.
+   *
+   * Measured against the stamp of the last nightly taken, not against
+   * the local files: a leaderboard.json built here to try a change to
+   * build-leaderboard.mjs differs from live too, and shouldn't be
+   * replaced on the next refresh, only when there's a newer nightly.
+   */
+  function refreshNightly(listing: Listing, getObject: (key: string) => Promise<Buffer | null>): Promise<number> {
+    const stamp = nightlyStamp(listing);
+    if (readMarkerFile().nightly === stamp) return Promise.resolve(0);
+    nightlyInFlight ??= (async () => {
+      const pathOf = (key: string) => resolve(root, 'public', key);
+      const changed = nightlyChanges(listing, (key) => {
+        const path = pathOf(key);
+        return existsSync(path) ? etagOf(readFileSync(path)) : null;
+      });
+      for (const key of changed) {
+        const body = await getObject(key);
+        if (body === null) throw new Error(`${key} listed but missing`);
+        const dest = pathOf(key);
+        mkdirSync(dirname(dest), { recursive: true });
+        // Temp-and-rename, as r2-pull.mjs: a half-written file would
+        // pass for current next time only if the stamp moved, but a
+        // half-written leaderboard.json breaks the page now.
+        writeFileSync(`${dest}.tmp`, body);
+        renameSync(`${dest}.tmp`, dest);
+      }
+      // Only once every file is down: a failure partway leaves the
+      // stamp behind, so the next check tries again.
+      writeMarker({ nightly: stamp });
+      return changed.length;
+    })().finally(() => {
+      nightlyInFlight = null;
+    });
+    return nightlyInFlight;
+  }
+
+  return { stateOf, publishWouldOverwrite, markPublished, pull, refreshNightly };
 }

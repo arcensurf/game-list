@@ -7,14 +7,22 @@ export type SyncState = 'synced' | 'behind' | 'ahead' | 'diverged' | 'unknown';
 // check lists the bucket, and flicking between windows shouldn't.
 const RECHECK_MS = 30_000;
 
-async function fetchSyncState(): Promise<SyncState> {
+type SyncCheck = { state: SyncState; refreshed: number };
+
+async function fetchSyncState(): Promise<SyncCheck> {
   try {
     const res = await fetch('/api/sync-state', { cache: 'no-store' });
-    const data = (await res.json()) as { state: SyncState; error?: string };
+    const data = (await res.json()) as {
+      state: SyncState;
+      refreshed?: number;
+      error?: string;
+      nightlyError?: string;
+    };
     if (data.error) console.warn('Sync check failed:', data.error);
-    return data.state;
+    if (data.nightlyError) console.warn('Nightly refresh failed:', data.nightlyError);
+    return { state: data.state, refreshed: data.refreshed ?? 0 };
   } catch {
-    return 'unknown';
+    return { state: 'unknown', refreshed: 0 };
   }
 }
 
@@ -23,6 +31,11 @@ async function fetchSyncState(): Promise<SyncState> {
  * app opens and again when its tab comes back into view, since that's
  * when another computer is likely to have published. `pull` brings it
  * up to live and reloads the page, which is what reads the new data.
+ *
+ * The same check takes the nightly's files when a new one has landed.
+ * On opening, that reloads the page straight away, before anything's
+ * been typed. On coming back to the tab it doesn't, because a form may
+ * be half filled in; the next refresh shows it.
  */
 export function useDataSync() {
   const [state, setState] = useState<SyncState>('unknown');
@@ -31,18 +44,22 @@ export function useDataSync() {
 
   const check = useCallback(() => {
     lastCheck.current = Date.now();
-    return fetchSyncState().then(setState);
+    return fetchSyncState().then((c) => setState(c.state));
   }, []);
 
   useEffect(() => {
     let cancelled = false;
-    const recheck = () => {
+    const recheck = (reloadOnNightly: boolean) => {
       lastCheck.current = Date.now();
-      void fetchSyncState().then((s) => !cancelled && setState(s));
+      void fetchSyncState().then((c) => {
+        if (cancelled) return;
+        if (reloadOnNightly && c.refreshed > 0) window.location.reload();
+        else setState(c.state);
+      });
     };
-    recheck();
+    recheck(true);
     const onVisible = () => {
-      if (document.visibilityState === 'visible' && Date.now() - lastCheck.current > RECHECK_MS) recheck();
+      if (document.visibilityState === 'visible' && Date.now() - lastCheck.current > RECHECK_MS) recheck(false);
     };
     document.addEventListener('visibilitychange', onVisible);
     return () => {
