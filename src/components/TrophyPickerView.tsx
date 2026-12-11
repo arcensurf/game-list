@@ -4,15 +4,12 @@ import type { ShardPlatform } from '../hooks/useAchievementList';
 import { useStageMode } from '../hooks/useStageMode';
 import { usePickerBroadcast, usePickerFollower } from '../hooks/usePickerSync';
 import { DEFAULT_SKIP_DAYS } from '../types/overrides';
-import {
-  ACHIEVEMENT_PLATFORM_COLORS,
-  ACHIEVEMENT_PLATFORM_COLORS_LIGHT,
-} from '../utils/platformColors';
-import LampToggle from './LampToggle';
+import { ACHIEVEMENT_PLATFORM_COLORS } from '../utils/platformColors';
 import { loadArtFallback, steamCoverFallback } from '../utils/pickerCover';
-import BanListOverlay from './BanListOverlay';
+import ExcludedOverlay from './ExcludedOverlay';
 import ManualPickerOverlay from './ManualPickerOverlay';
-import MarksOverlay from './MarksOverlay';
+import PickerPool from './PickerPool';
+import { poolSummary } from '../utils/pickerPool';
 
 const PLATFORM_LABELS: Record<string, string> = {
   steam: 'Steam',
@@ -165,9 +162,9 @@ export default function TrophyPickerView() {
   const [minRarity, setMinRarity] = useState(() => readStoredNumber(MIN_RARITY_KEY, 0));
   const [enabledPlatforms, setEnabledPlatforms] = useState<ShardPlatform[]>(readStoredPlatforms);
   const { stageOnly, toggleStage } = useStageMode();
-  const [banListOpen, setBanListOpen] = useState(false);
+  const [excludedOpen, setExcludedOpen] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
-  const [marksOpen, setMarksOpen] = useState(false);
+  const [poolOpen, setPoolOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -360,14 +357,17 @@ export default function TrophyPickerView() {
         )}
       </div>
 
+      {/* Ordered by how often each part is reached for: the roll keys
+          every few seconds, a verdict on the trophy now and then, the
+          pool settings once in a while, the tools in the footer rarely. */}
       <div className="picker-controls">
-        <div className="picker-buttons">
+        <div className="picker-row">
           <button
             className="dev-btn dev-btn--primary"
             onClick={() => void rollTrophy()}
             disabled={rolling || loading}
           >
-            {rolling ? 'Rolling...' : 'Roll again (R)'}
+            {rolling ? 'Rolling...' : 'Roll (R)'}
           </button>
           <button
             className="dev-btn"
@@ -381,13 +381,41 @@ export default function TrophyPickerView() {
             className="dev-btn"
             onClick={() => void undo()}
             disabled={!canUndo || rolling}
-            title="Back to the previous roll, undoing any mark that moved it"
+            title="Back to the previous roll, undoing any mark that moved it (⌘Z)"
           >
             Undo
           </button>
 
-          <span className="picker-divider" aria-hidden="true" />
+          <button
+            className={`picker-pool-toggle${poolOpen ? ' picker-pool-toggle--open' : ''}`}
+            onClick={() => setPoolOpen((o) => !o)}
+            aria-expanded={poolOpen}
+            aria-controls="picker-pool-panel"
+            title="What the next roll draws from"
+          >
+            {poolSummary(eligibleCount, minRarity, enabledPlatforms)}
+            <span className="picker-pool-caret" aria-hidden="true">▾</span>
+          </button>
+        </div>
 
+        {poolOpen && (
+          <PickerPool
+            minRarity={minRarity}
+            onMinRarity={setMinRarity}
+            enabled={enabledPlatforms}
+            onTogglePlatform={togglePlatform}
+            skipDays={skipDays}
+            onSkipDays={setSkipDays}
+            eligible={eligibleCount}
+            poolSize={poolSize}
+          />
+        )}
+
+        {/* Verdicts on the trophy on screen. Quieter than the roll keys,
+            and the two that can't be taken back sit apart at the far end
+            so they're never one slip away from Skip. */}
+        <div className="picker-row picker-row--verdict">
+          <span className="picker-row-label">This one</span>
           <button
             className={`dev-btn${currentMarkStatus === 'earned' ? ' dev-btn--marked' : ''}`}
             onClick={() => void markCurrent('earned')}
@@ -396,28 +424,16 @@ export default function TrophyPickerView() {
           >
             {currentMarkStatus === 'earned' ? '✓ Earned' : 'Earned it'}
           </button>
-          <span className="picker-skip-group">
-            <button
-              className={`dev-btn${currentMarkStatus === 'skipped' ? ' dev-btn--marked' : ''}`}
-              onClick={() => void markCurrent('skipped', skipDays)}
-              disabled={!roll || rolling}
-              title={`Hide this one for ${skipDays} days`}
-            >
-              {currentMarkStatus === 'skipped' ? '✓ Skipped' : 'Skip'}
-            </button>
-            <label className="picker-days">
-              <input
-                type="number"
-                min={1}
-                max={3650}
-                value={skipDays}
-                onChange={(e) => setSkipDays(Number(e.target.value) || DEFAULT_SKIP_DAYS)}
-              />
-              days
-            </label>
-          </span>
+          <button
+            className={`dev-btn${currentMarkStatus === 'skipped' ? ' dev-btn--marked' : ''}`}
+            onClick={() => void markCurrent('skipped', skipDays)}
+            disabled={!roll || rolling}
+            title={`Hide this one for ${skipDays} days — change the length under the pool settings`}
+          >
+            {currentMarkStatus === 'skipped' ? '✓ Skipped' : `Skip ${skipDays}d`}
+          </button>
 
-          <span className="picker-divider" aria-hidden="true" />
+          <span className="picker-row-gap" aria-hidden="true" />
 
           <button
             className={`dev-btn dev-btn--danger${currentMarkStatus === 'unachievable' ? ' dev-btn--marked' : ''}`}
@@ -435,56 +451,6 @@ export default function TrophyPickerView() {
           >
             Ban game
           </button>
-        </div>
-
-        <div className="picker-filters">
-          <label className="picker-floor" title="Applies to the next roll">
-            <span>min rarity</span>
-            <input
-              type="range"
-              min={0}
-              max={50}
-              step={1}
-              value={minRarity}
-              onChange={(e) => setMinRarity(Number(e.target.value))}
-            />
-            <span className="picker-floor-value">
-              {minRarity === 0 ? 'off' : `${minRarity}%`}
-            </span>
-          </label>
-
-          <span className="picker-divider" aria-hidden="true" />
-
-          <div className="picker-platform-toggles" role="group" aria-label="Platforms to roll from">
-            {PLATFORMS.map((p) => {
-              const on = enabledPlatforms.includes(p);
-              const label = PLATFORM_LABELS[p] ?? p;
-              return (
-                <LampToggle
-                  key={p}
-                  className="picker-platform-toggle"
-                  on={on}
-                  // Lit with the light-map colour, not the brand one — base
-                  // PSN is 1.46:1 against an unlit key, i.e. a lamp you
-                  // can't tell is on. Same reasoning as the Leaderboard's.
-                  color={ACHIEVEMENT_PLATFORM_COLORS_LIGHT[p]}
-                  label={label}
-                  title={
-                    on
-                      ? `Stop rolling ${label} achievements`
-                      : `Include ${label} achievements again`
-                  }
-                  onClick={() => togglePlatform(p)}
-                />
-              );
-            })}
-          </div>
-
-          <span className="picker-divider" aria-hidden="true" />
-
-          <span className="picker-eligible" title="Unearned achievements this rarity floor and platform selection leave in the pool">
-            {eligibleCount == null ? 'counting…' : `${eligibleCount.toLocaleString()} eligible`}
-          </span>
         </div>
 
         {roll && !roll.achievement.description && (
@@ -513,15 +479,6 @@ export default function TrophyPickerView() {
         )}
 
         <div className="picker-footer">
-          <button className="dev-btn dev-btn--ghost" onClick={toggleStage}>
-            {stageOnly ? 'Show controls' : 'Stage only'}
-          </button>
-          <button
-            className="dev-btn dev-btn--ghost"
-            onClick={() => setBanListOpen(true)}
-          >
-            Manage bans ({Object.keys(banned).length})
-          </button>
           <button
             className="dev-btn dev-btn--ghost"
             onClick={() => setManualOpen(true)}
@@ -532,21 +489,24 @@ export default function TrophyPickerView() {
           </button>
           <button
             className="dev-btn dev-btn--ghost"
-            onClick={() => setMarksOpen(true)}
-            title="Review and clear individual earned/skipped/unachievable marks"
+            onClick={() => setExcludedOpen(true)}
+            title="Marked achievements and banned games — review or undo either"
           >
-            Review marks
+            Excluded
           </button>
-          <span className="picker-pool">{poolSize.toLocaleString()} unearned in the pool</span>
+          <button className="dev-btn dev-btn--ghost picker-footer-end" onClick={toggleStage}>
+            {stageOnly ? 'Show controls' : 'Stage only'}
+          </button>
         </div>
       </div>
 
-      <BanListOverlay
-        open={banListOpen}
-        onClose={() => setBanListOpen(false)}
+      <ExcludedOverlay
+        open={excludedOpen}
+        onClose={() => setExcludedOpen(false)}
         games={allGames}
         banned={banned}
-        onToggle={(platform, id, title, next) => void toggleBan(platform, id, title, next)}
+        onToggleBan={(platform, id, title, next) => void toggleBan(platform, id, title, next)}
+        onMarkCleared={refreshGameEligibility}
       />
 
       <ManualPickerOverlay
@@ -560,11 +520,6 @@ export default function TrophyPickerView() {
         }}
       />
 
-      <MarksOverlay
-        open={marksOpen}
-        onClose={() => setMarksOpen(false)}
-        onMarkCleared={refreshGameEligibility}
-      />
     </div>
   );
 }

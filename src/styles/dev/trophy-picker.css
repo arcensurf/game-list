@@ -301,7 +301,8 @@
   gap: 0.9rem;
 }
 
-.picker-buttons {
+/* One row per tier of the controls. */
+.picker-row {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
@@ -312,66 +313,110 @@
    control, with --primary / --danger / --marked / --ghost on top of it.
    Nothing button-shaped lives in this file any more. */
 
-/* Separates the row into clusters (roll / mark / danger). Was a 1px
-   hairline; it is a gap now, which is the answer the rest of the app
-   arrived at — a cluster boundary is an absence of things, and drawing
-   a line to represent one adds ink to say "nothing here". */
-.picker-divider {
-  flex-shrink: 0;
-  width: var(--space-4);
+/* Verdicts on the trophy on screen. Same keys, but a step down in size
+   from the roll row above, so the row you hit every few seconds is the
+   one that reads first. */
+.picker-row--verdict .dev-btn {
+  font-size: calc(var(--type-label) * 0.92);
 }
 
-/* Skip and its day count read as one control, not a button followed by
-   an unrelated setting — tighter gap than the row's default holds them
-   together at a glance. */
-.picker-skip-group {
-  display: flex;
+.picker-row-label {
+  font-family: var(--font-display);
+  font-size: var(--type-label);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  opacity: 0.7;
+  margin-right: 0.25rem;
+}
+
+/* Pushes the two permanent verdicts to the far end. A cluster boundary
+   is an absence of things, not a drawn line — the answer the rest of the
+   app arrived at. */
+.picker-row-gap {
+  flex: 1;
+  min-width: var(--space-4);
+}
+
+/* The pool count doubles as the way into the pool settings. Printed
+   like the label it is, with only a caret to say it opens — a bordered
+   key here would read as a fourth roll action. */
+.picker-pool-toggle {
+  margin-left: auto;
+  display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.4rem;
+  background: none;
+  border: none;
+  padding: var(--space-1) 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: color var(--transition);
 }
 
-/* Both filters shape the pool the next roll draws from, so they share a
-   row separate from the action buttons above. */
-.picker-filters {
+.picker-pool-toggle:hover,
+.picker-pool-toggle--open {
+  color: var(--text);
+}
+
+.picker-pool-caret {
+  font-size: 0.7rem;
+  opacity: 0.7;
+  transition: transform var(--transition);
+}
+
+.picker-pool-toggle--open .picker-pool-caret {
+  transform: rotate(180deg);
+}
+
+/* Opens in place under the roll row rather than floating over the
+   stage — it's a settings strip, and it shouldn't hide what it's
+   changing the odds of. */
+.picker-pool-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.8rem 1rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.picker-pool-setting {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.5rem;
+}
+
+.picker-pool-label {
+  font-family: var(--font-display);
+  font-size: var(--type-label);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  min-width: 6.5rem;
+}
+
+.picker-pool-value {
+  font-size: 0.8rem;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Rarity floor. Applies on the next roll rather than immediately —
    re-rolling while the slider is being dragged would fire a burst of
    requests and flicker the stage. */
 .picker-floor {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
-
-.picker-floor input[type='range'] {
-  width: 7rem;
+  width: 9rem;
   accent-color: var(--accent);
 }
 
-.picker-floor-value {
-  min-width: 2.2rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--text);
-}
-
 .picker-days {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
-
-.picker-days input {
   width: 3.6rem;
-  background: var(--bg-surface);
+  background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   color: var(--text);
@@ -385,7 +430,7 @@
 .picker-platform-toggles {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 0.4rem 0.8rem;
 }
 
 /* Same filter set as the Leaderboard's, over the same platforms, so it
@@ -396,12 +441,10 @@
   --lamp-size: 0.7rem;
 }
 
-/* Rarity floor and platform toggles both narrow the pool; this is
-   their combined result, so it sits after both rather than next to
-   either one alone. */
-.picker-eligible {
-  font-size: 0.8rem;
+.picker-pool-total {
+  font-size: 0.75rem;
   color: var(--text-muted);
+  opacity: 0.8;
   font-variant-numeric: tabular-nums;
 }
 
@@ -443,16 +486,15 @@
 .picker-footer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 1rem;
   border-top: 1px solid var(--border);
   padding-top: 0.8rem;
 }
 
-.picker-pool {
-  font-size: 0.72rem;
-  color: var(--text-muted);
-  opacity: 0.75;
+/* Stage only changes the whole window rather than opening something,
+   so it stands off from the two tools. */
+.picker-footer-end {
+  margin-left: auto;
 }
 
 /* ── Stage-only mode ──
@@ -613,6 +655,39 @@ body.stage-only .picker-description {
   align-items: baseline;
   gap: 0.75rem;
   margin-bottom: 0.9rem;
+}
+
+/* Marks and bans share one panel; the tabs are its heading. */
+.excluded-tabs {
+  display: flex;
+  align-items: baseline;
+  gap: 1.25rem;
+  margin-bottom: 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.excluded-tab {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  padding: 0 0 0.5rem;
+  font-family: var(--font-display);
+  font-size: var(--type-label);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color var(--transition), border-color var(--transition);
+}
+
+.excluded-tab:hover {
+  color: var(--text);
+}
+
+.excluded-tab--active {
+  color: var(--accent-light);
+  border-bottom-color: var(--accent);
 }
 
 .ban-head h2 { font-size: 1.1rem; }
