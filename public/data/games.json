@@ -469,6 +469,27 @@
     "order": 32
   },
   {
+    "title": "Clutch",
+    "subtitle": null,
+    "platforms": [
+      "PC"
+    ],
+    "extras": [],
+    "sgdbId": null,
+    "coverOverride": null,
+    "gameOfGames": null,
+    "order": 33,
+    "status": "backlog",
+    "addedAt": "2026-12-11",
+    "releaseDate": "2027-03-08",
+    "steamAppId": null,
+    "psnNpCommId": "NPWR10282_00",
+    "xboxTitleId": null,
+    "ffxivLodestoneId": null,
+    "beatenAt": "2026-12-11",
+    "backlogRank": null
+  },
+  {
     "title": "Cocoon",
     "subtitle": null,
     "platforms": [
@@ -478,7 +499,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 33,
+    "order": 34,
     "beatenAt": "2025-01-01"
   },
   {
@@ -491,7 +512,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 34
+    "order": 35
   },
   {
     "title": "Crash Bandicoot",
@@ -503,14 +524,15 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 35,
+    "order": 36,
     "status": "backlog",
     "addedAt": "2026-12-08",
     "steamAppId": null,
     "psnNpCommId": "NPWR10282_00",
     "xboxTitleId": null,
     "ffxivLodestoneId": null,
-    "beatenAt": "2026-12-08"
+    "beatenAt": "2026-12-08",
+    "backlogRank": null
   },
   {
     "title": "Crisis Core -Final Fantasy VII-",
@@ -523,7 +545,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 36,
+    "order": 37,
     "steamAppId": null,
     "psnNpCommId": "NPWR29622_00",
     "xboxTitleId": null
@@ -538,7 +560,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 37,
+    "order": 38,
     "status": "backlog",
     "steamAppId": 368340,
     "psnNpCommId": null,
@@ -557,7 +579,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 38,
+    "order": 39,
     "status": "backlog",
     "steamAppId": 18500,
     "psnNpCommId": null,
@@ -576,7 +598,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 39,
+    "order": 40,
     "status": "backlog",
     "steamAppId": null,
     "psnNpCommId": null,
@@ -595,7 +617,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 40
+    "order": 41
   },
   {
     "title": "Dirt",
@@ -607,7 +629,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 41
+    "order": 42
   },
   {
     "title": "Dirt 2",
@@ -620,7 +642,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": "The \"Hey, Watch It!\" game",
-    "order": 42
+    "order": 43
   },
   {
     "title": "Dirt 3",
@@ -640,7 +662,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": "The chill Swedish music game",
-    "order": 43
+    "order": 44
   },
   {
     "title": "Dirt 4",
@@ -652,7 +674,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 44,
+    "order": 45,
     "steamAppId": 421020,
     "psnNpCommId": "NPWR12336_00",
     "xboxTitleId": null,
@@ -678,7 +700,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 45
+    "order": 46
   },
   {
     "title": "Dirt Showdown",
@@ -690,7 +712,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 46
+    "order": 47
   },
   {
     "title": "Dispatch",
@@ -702,7 +724,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": "The \"I'm a bitch, my name's Robert, such a bitch whose name is Robert\" game",
-    "order": 47
+    "order": 48
   },
   {
     "title": "Dragon Age Inquisition",
@@ -722,7 +744,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 48,
+    "order": 49,
     "steamAppId": 1222690,
     "psnNpCommId": "NPWR05671_00",
     "xboxTitleId": null
@@ -738,7 +760,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 49
+    "order": 50
   },
   {
     "title": "Dragon Warrior II",
@@ -750,7 +772,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 50
+    "order": 51
   },
   {
     "title": "Dust: An Elysian Tail",
@@ -762,7 +784,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 51
+    "order": 52
   },
   {
     "title": "Dynasty Warriors: Origins",
@@ -774,7 +796,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 52,
+    "order": 53,
     "status": "backlog",
     "steamAppId": 2384580,
     "psnNpCommId": null,
@@ -793,7 +815,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 53
+    "order": 54
   },
   {
     "title": "Evercold",
@@ -805,7 +827,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 54,
+    "order": 55,
     "status": "backlog",
     "addedAt": "2026-12-08",
     "extraOf": "Final Fantasy XIV: A Realm Reborn",
@@ -829,7 +851,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 55,
+    "order": 56,
     "steamAppId": null,
     "psnNpCommId": "NPWR21820_00",
     "xboxTitleId": null
@@ -845,7 +867,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 56
+    "order": 57
   },
   {
     "title": "Final Fantasy III Pixel Remaster",
@@ -857,7 +879,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 57,
+    "order": 58,
     "steamAppId": 1173790,
     "psnNpCommId": null,
     "xboxTitleId": null
@@ -872,7 +894,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 58
+    "order": 59
   },
   {
     "title": "Final Fantasy Tactics: The Ivalice Chronicles",
@@ -884,11 +906,11 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 59,
+    "order": 60,
     "status": "backlog",
     "addedAt": "2026-12-08",
     "replayOf": "Final Fantasy Tactics",
-    "backlogRank": 3,
+    "backlogRank": 5,
     "steamAppId": 1004640,
     "psnNpCommId": null,
     "xboxTitleId": null,
@@ -905,7 +927,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 60,
+    "order": 61,
     "status": "backlog",
     "steamAppId": null,
     "psnNpCommId": null,
@@ -924,7 +946,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 61,
+    "order": 62,
     "steamAppId": 1173810,
     "psnNpCommId": null,
     "xboxTitleId": null
@@ -939,7 +961,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": "The \"Son of a Submariner\" game",
-    "order": 62
+    "order": 63
   },
   {
     "title": "Final Fantasy VII",
@@ -951,7 +973,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 63
+    "order": 64
   },
   {
     "title": "Final Fantasy VII Remake",
@@ -971,7 +993,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": "The \"I'm not some princess who needs to be coddled...shit\" game",
-    "order": 64
+    "order": 65
   },
   {
     "title": "Final Fantasy VII Rebirth",
@@ -984,7 +1006,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": "The \"About the jackass on the bike? He's....A jackass.\" game",
-    "order": 65,
+    "order": 66,
     "steamAppId": 2909400,
     "psnNpCommId": "NPWR35316_00",
     "xboxTitleId": null,
@@ -1000,11 +1022,11 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 66,
+    "order": 67,
     "status": "backlog",
     "addedAt": "2026-12-08",
     "releaseDate": "2027-04-05",
-    "steamAppId": null,
+    "steamAppId": 4354570,
     "psnNpCommId": null,
     "xboxTitleId": null,
     "ffxivLodestoneId": null,
@@ -1021,7 +1043,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 67,
+    "order": 68,
     "beatenAt": "2019-01-01"
   },
   {
@@ -1034,7 +1056,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 68,
+    "order": 69,
     "beatenAt": "2020-01-01"
   },
   {
@@ -1047,7 +1069,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 69,
+    "order": 70,
     "beatenAt": "2020-01-01"
   },
   {
@@ -1061,7 +1083,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 70,
+    "order": 71,
     "steamAppId": null,
     "psnNpCommId": "NPWR11367_00",
     "xboxTitleId": null
@@ -1077,7 +1099,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": "The \"This dampness is damp\" game",
-    "order": 71
+    "order": 72
   },
   {
     "title": "Final Fantasy XIII-2",
@@ -1089,7 +1111,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 72
+    "order": 73
   },
   {
     "title": "Final Fantasy XIV: A Realm Reborn",
@@ -1114,7 +1136,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": "The \"La Hee\" game",
-    "order": 73,
+    "order": 74,
     "steamAppId": null,
     "psnNpCommId": "NPWR01649_00",
     "xboxTitleId": null,
@@ -1138,7 +1160,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 74
+    "order": 75
   },
   {
     "title": "Final Fantasy XVI",
@@ -1150,7 +1172,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 75
+    "order": 76
   },
   {
     "title": "Final Fantasy Adventure",
@@ -1162,7 +1184,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 76
+    "order": 77
   },
   {
     "title": "Final Fantasy Mystic Quest",
@@ -1174,7 +1196,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 77
+    "order": 78
   },
   {
     "title": "Final Fantasy Tactics",
@@ -1187,7 +1209,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": "The \"I don't know what's going on, but it's in the contract\" game",
-    "order": 78
+    "order": 79
   },
   {
     "title": "Fire Emblem Awakening",
@@ -1199,7 +1221,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 79
+    "order": 80
   },
   {
     "title": "Fire Emblem Engage",
@@ -1218,7 +1240,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 80,
+    "order": 81,
     "beatenAt": "2023-01-01"
   },
   {
@@ -1231,7 +1253,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 81,
+    "order": 82,
     "beatenAt": "2023-01-01"
   },
   {
@@ -1244,7 +1266,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 82,
+    "order": 83,
     "beatenAt": "2022-01-01"
   },
   {
@@ -1257,7 +1279,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 83,
+    "order": 84,
     "status": "backlog",
     "addedAt": "2026-09-17",
     "steamAppId": null,
@@ -1265,7 +1287,7 @@
     "xboxTitleId": null,
     "ffxivLodestoneId": null,
     "beatenAt": null,
-    "backlogRank": 9
+    "backlogRank": 8
   },
   {
     "title": "Fire Emblem: Shadow Dragon and the Blade of Light",
@@ -1277,7 +1299,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 84
+    "order": 85
   },
   {
     "title": "Fire Emblem: Three Houses",
@@ -1296,7 +1318,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": "The \"So what, we're all supposed to take turns saying we'll do our best till the very end?\" game",
-    "order": 85,
+    "order": 86,
     "beatenAt": "2022-01-01"
   },
   {
@@ -1309,7 +1331,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 86
+    "order": 87
   },
   {
     "title": "Forza Horizon 6",
@@ -1321,7 +1343,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 87,
+    "order": 88,
     "status": "backlog",
     "steamAppId": 2483190,
     "psnNpCommId": null,
@@ -1348,7 +1370,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 88,
+    "order": 89,
     "steamAppId": null,
     "psnNpCommId": null,
     "xboxTitleId": "1297287125"
@@ -1363,7 +1385,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 89
+    "order": 90
   },
   {
     "title": "Golden Sun: The Lost Age",
@@ -1375,7 +1397,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 90
+    "order": 91
   },
   {
     "title": "Grandia II",
@@ -1387,7 +1409,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 91
+    "order": 92
   },
   {
     "title": "Grandia III",
@@ -1399,7 +1421,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 92
+    "order": 93
   },
   {
     "title": "The Great Ace Attorney: Adventures",
@@ -1411,7 +1433,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": "The \"You think I won't be able to get you off\" game",
-    "order": 93,
+    "order": 94,
     "beatenAt": "2021-01-01"
   },
   {
@@ -1424,7 +1446,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": "The \"Why can't we have a normal, straightforward killing once in a while\" game",
-    "order": 94,
+    "order": 95,
     "beatenAt": "2021-01-01"
   },
   {
@@ -1437,7 +1459,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 95
+    "order": 96
   },
   {
     "title": "Grid 2",
@@ -1449,7 +1471,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": "The \"You've been getting getting a reputation for your aggressive starts\" game",
-    "order": 96
+    "order": 97
   },
   {
     "title": "Grid Legends",
@@ -1461,7 +1483,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 97,
+    "order": 98,
     "status": "backlog",
     "steamAppId": 1307710,
     "psnNpCommId": "NPWR25484_00",
@@ -1487,7 +1509,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 98
+    "order": 99
   },
   {
     "title": "Hades",
@@ -1499,14 +1521,14 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 99,
+    "order": 100,
     "status": "backlog",
     "steamAppId": 1145360,
     "psnNpCommId": null,
     "xboxTitleId": null,
     "ffxivLodestoneId": null,
     "addedAt": "2026-08-20",
-    "backlogRank": null
+    "backlogRank": 12
   },
   {
     "title": "Halo 2",
@@ -1518,7 +1540,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 100,
+    "order": 101,
     "status": "backlog",
     "steamAppId": null,
     "psnNpCommId": null,
@@ -1537,7 +1559,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 101,
+    "order": 102,
     "status": "backlog",
     "steamAppId": null,
     "psnNpCommId": null,
@@ -1556,7 +1578,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 102,
+    "order": 103,
     "status": "backlog",
     "steamAppId": null,
     "psnNpCommId": null,
@@ -1575,7 +1597,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 103
+    "order": 104
   },
   {
     "title": "Halo 3: ODST",
@@ -1587,7 +1609,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 104,
+    "order": 105,
     "steamAppId": null,
     "psnNpCommId": null,
     "xboxTitleId": "1297287287"
@@ -1602,7 +1624,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 105,
+    "order": 106,
     "steamAppId": null,
     "psnNpCommId": null,
     "xboxTitleId": "1480657520"
@@ -1617,7 +1639,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 106,
+    "order": 107,
     "beatenAt": "2020-01-01"
   },
   {
@@ -1630,7 +1652,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 107,
+    "order": 108,
     "status": "backlog",
     "addedAt": "2026-12-08",
     "steamAppId": null,
@@ -1650,7 +1672,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 108,
+    "order": 109,
     "status": "backlog",
     "addedAt": "2025-09-04",
     "steamAppId": null,
@@ -1670,7 +1692,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 109,
+    "order": 110,
     "beatenAt": "2021-01-01"
   },
   {
@@ -1683,7 +1705,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 110,
+    "order": 111,
     "status": "backlog",
     "steamAppId": 844590,
     "psnNpCommId": null,
@@ -1702,7 +1724,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 111
+    "order": 112
   },
   {
     "title": "Hyrule Warriors: Age of Calamity",
@@ -1721,7 +1743,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 112,
+    "order": 113,
     "beatenAt": "2020-01-01"
   },
   {
@@ -1734,7 +1756,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 113,
+    "order": 114,
     "beatenAt": "2026-01-01"
   },
   {
@@ -1747,7 +1769,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 114
+    "order": 115
   },
   {
     "title": "Jak and Daxter: The Precursor Legacy",
@@ -1759,7 +1781,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 115
+    "order": 116
   },
   {
     "title": "Jak II",
@@ -1771,7 +1793,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 116,
+    "order": 117,
     "status": "backlog",
     "steamAppId": null,
     "psnNpCommId": null,
@@ -1790,7 +1812,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 117,
+    "order": 118,
     "status": "backlog",
     "steamAppId": null,
     "psnNpCommId": null,
@@ -1809,7 +1831,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 118,
+    "order": 119,
     "status": "backlog",
     "steamAppId": null,
     "psnNpCommId": null,
@@ -1828,7 +1850,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 119,
+    "order": 120,
     "status": "backlog",
     "steamAppId": 1153410,
     "psnNpCommId": null,
@@ -1847,14 +1869,15 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 120,
+    "order": 121,
     "status": "backlog",
     "addedAt": "2026-12-08",
     "steamAppId": null,
     "psnNpCommId": "NPWR10282_00",
     "xboxTitleId": null,
     "ffxivLodestoneId": null,
-    "beatenAt": "2026-12-08"
+    "beatenAt": "2026-12-08",
+    "backlogRank": null
   },
   {
     "title": "Journey to the Savage Planet",
@@ -1866,7 +1889,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 121,
+    "order": 122,
     "beatenAt": "2020-01-01"
   },
   {
@@ -1879,7 +1902,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 122,
+    "order": 123,
     "beatenAt": "2022-01-01"
   },
   {
@@ -1892,7 +1915,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 123,
+    "order": 124,
     "beatenAt": "2026-01-01"
   },
   {
@@ -1905,7 +1928,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 124
+    "order": 125
   },
   {
     "title": "Kirby's Dream Land",
@@ -1917,7 +1940,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 125
+    "order": 126
   },
   {
     "title": "Koudelka",
@@ -1929,7 +1952,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 126
+    "order": 127
   },
   {
     "title": "The Last Story",
@@ -1941,7 +1964,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 127,
+    "order": 128,
     "beatenAt": "2026-12-08",
     "steamAppId": null,
     "psnNpCommId": "NPWR10282_00",
@@ -1949,7 +1972,7 @@
     "ffxivLodestoneId": null,
     "addedAt": "2026-12-08",
     "status": "backlog",
-    "backlogRank": 6
+    "backlogRank": 9
   },
   {
     "title": "The Legend of Doom",
@@ -1961,7 +1984,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 128
+    "order": 129
   },
   {
     "title": "The Legend of Zelda",
@@ -1973,7 +1996,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 129
+    "order": 130
   },
   {
     "title": "The Legend of Zelda: A Link Between Worlds",
@@ -1985,7 +2008,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 130
+    "order": 131
   },
   {
     "title": "The Legend of Zelda: A Link to the Past",
@@ -1997,7 +2020,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 131
+    "order": 132
   },
   {
     "title": "The Legend of Zelda: Breath of the Wild",
@@ -2009,7 +2032,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 132,
+    "order": 133,
     "beatenAt": "2017-01-01"
   },
   {
@@ -2022,7 +2045,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 133,
+    "order": 134,
     "status": "backlog",
     "addedAt": "2025-06-05",
     "steamAppId": null,
@@ -2043,7 +2066,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 134,
+    "order": 135,
     "beatenAt": "2024-01-01"
   },
   {
@@ -2056,7 +2079,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 135
+    "order": 136
   },
   {
     "title": "The Legend of Zelda: Four Swords Anniversary Edition",
@@ -2068,7 +2091,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 136
+    "order": 137
   },
   {
     "title": "The Legend of Zelda: Link's Awakening",
@@ -2082,7 +2105,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 137,
+    "order": 138,
     "beatenAt": "2019-01-01"
   },
   {
@@ -2095,7 +2118,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": "The \"Your true face... what kind of face is it?\" game",
-    "order": 138
+    "order": 139
   },
   {
     "title": "The Legend of Zelda: Ocarina of Time",
@@ -2108,7 +2131,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 139,
+    "order": 140,
     "steamAppId": null,
     "psnNpCommId": null,
     "xboxTitleId": null,
@@ -2124,7 +2147,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 140
+    "order": 141
   },
   {
     "title": "The Legend of Zelda: Oracle of Seasons",
@@ -2136,7 +2159,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 141
+    "order": 142
   },
   {
     "title": "The Legend of Zelda: Phantom Hourglass",
@@ -2148,7 +2171,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 142
+    "order": 143
   },
   {
     "title": "The Legend of Zelda: Skyward Sword",
@@ -2160,7 +2183,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 143
+    "order": 144
   },
   {
     "title": "The Legend of Zelda: Spirit Tracks",
@@ -2172,7 +2195,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 144
+    "order": 145
   },
   {
     "title": "The Legend of Zelda: Tears of the Kingdom",
@@ -2184,7 +2207,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 145,
+    "order": 146,
     "beatenAt": "2023-01-01"
   },
   {
@@ -2197,7 +2220,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 146,
+    "order": 147,
     "status": "backlog",
     "addedAt": "2025-06-05",
     "replayOf": "The Legend of Zelda: Tears of the Kingdom",
@@ -2218,7 +2241,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 147
+    "order": 148
   },
   {
     "title": "The Legend of Zelda: Tri Force Heroes",
@@ -2230,7 +2253,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 148
+    "order": 149
   },
   {
     "title": "The Legend of Zelda: Twilight Princess HD",
@@ -2242,7 +2265,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 149
+    "order": 150
   },
   {
     "title": "The Legend of Zelda: Wind Waker HD",
@@ -2254,7 +2277,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 150
+    "order": 151
   },
   {
     "title": "Link: Faces of Evil",
@@ -2266,7 +2289,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 151
+    "order": 152
   },
   {
     "title": "Link's Crossbow Training",
@@ -2278,7 +2301,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 152
+    "order": 153
   },
   {
     "title": "The Little Mermaid",
@@ -2290,7 +2313,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 153
+    "order": 154
   },
   {
     "title": "Lufia 2: Rise of the Sinstrials",
@@ -2302,7 +2325,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": "The \"My love is my sword\" game",
-    "order": 154
+    "order": 155
   },
   {
     "title": "Mario Kart 64",
@@ -2314,7 +2337,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 155,
+    "order": 156,
     "steamAppId": null,
     "psnNpCommId": null,
     "xboxTitleId": null,
@@ -2331,7 +2354,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 156,
+    "order": 157,
     "steamAppId": null,
     "psnNpCommId": null,
     "xboxTitleId": null,
@@ -2347,7 +2370,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 157,
+    "order": 158,
     "beatenAt": "2025-06-10",
     "steamAppId": null,
     "psnNpCommId": null,
@@ -2364,7 +2387,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": "The \"You sure are an aggressive player\" game",
-    "order": 158
+    "order": 159
   },
   {
     "title": "Mario Tennis: Power Tour",
@@ -2376,7 +2399,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 159
+    "order": 160
   },
   {
     "title": "Mass Effect",
@@ -2397,7 +2420,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 160,
+    "order": 161,
     "steamAppId": null,
     "psnNpCommId": null,
     "xboxTitleId": "1297287144",
@@ -2426,7 +2449,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 161
+    "order": 162
   },
   {
     "title": "Mass Effect 3",
@@ -2438,7 +2461,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 162,
+    "order": 163,
     "status": "backlog",
     "steamAppId": null,
     "psnNpCommId": null,
@@ -2457,7 +2480,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 163,
+    "order": 164,
     "status": "backlog",
     "steamAppId": null,
     "psnNpCommId": null,
@@ -2476,7 +2499,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": "The \"Please don't touch the cabinet\" game",
-    "order": 164
+    "order": 165
   },
   {
     "title": "Metaphor: ReFantazio",
@@ -2488,7 +2511,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 165,
+    "order": 166,
     "status": "backlog",
     "addedAt": "2026-12-08",
     "steamAppId": null,
@@ -2496,7 +2519,7 @@
     "xboxTitleId": null,
     "ffxivLodestoneId": null,
     "beatenAt": null,
-    "backlogRank": 4
+    "backlogRank": 6
   },
   {
     "title": "Metroid Dread",
@@ -2508,7 +2531,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": "The \"Accept your helplessness\" game",
-    "order": 166,
+    "order": 167,
     "beatenAt": "2021-01-01"
   },
   {
@@ -2521,7 +2544,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 167
+    "order": 168
   },
   {
     "title": "Metroid II: Return of Samus",
@@ -2534,7 +2557,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 168
+    "order": 169
   },
   {
     "title": "Metroid Other M",
@@ -2546,7 +2569,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 169
+    "order": 170
   },
   {
     "title": "Metroid Prime",
@@ -2559,7 +2582,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": "The \"Science Team wisely decided to move on afterward\" game",
-    "order": 170,
+    "order": 171,
     "beatenAt": "2023-01-01"
   },
   {
@@ -2572,7 +2595,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 171
+    "order": 172
   },
   {
     "title": "Metroid Prime 3: Corruption",
@@ -2584,7 +2607,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 172
+    "order": 173
   },
   {
     "title": "Metroid Prime 4: Beyond",
@@ -2596,7 +2619,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 173,
+    "order": 174,
     "beatenAt": "2026-01-01"
   },
   {
@@ -2609,7 +2632,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 174,
+    "order": 175,
     "status": "backlog",
     "addedAt": "2026-12-08",
     "steamAppId": null,
@@ -2630,7 +2653,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 175
+    "order": 176
   },
   {
     "title": "Monument Valley",
@@ -2642,7 +2665,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 176
+    "order": 177
   },
   {
     "title": "New Super Mario Bros.",
@@ -2654,7 +2677,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 177
+    "order": 178
   },
   {
     "title": "New Super Mario Bros. U",
@@ -2666,7 +2689,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 178
+    "order": 179
   },
   {
     "title": "New Super Mario Bros. Wii",
@@ -2678,7 +2701,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 179
+    "order": 180
   },
   {
     "title": "Pac-Man Championship Edition DX",
@@ -2690,7 +2713,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 180
+    "order": 181
   },
   {
     "title": "Parking Garage Rally Circuit",
@@ -2702,7 +2725,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": "The drift game",
-    "order": 181
+    "order": 182
   },
   {
     "title": "Peggle",
@@ -2714,7 +2737,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 182
+    "order": 183
   },
   {
     "title": "Persona 3 FES",
@@ -2733,23 +2756,23 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 183
+    "order": 184
   },
   {
     "title": "Persona 3 Reload",
     "subtitle": null,
     "platforms": [
-      "Switch 2"
+      "PC"
     ],
     "extras": [],
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 184,
+    "order": 185,
     "status": "backlog",
     "addedAt": "2026-12-08",
     "replayOf": "Persona 3 FES",
-    "backlogRank": 2,
+    "backlogRank": 10,
     "steamAppId": 2161700,
     "psnNpCommId": "NPWR39406_00",
     "xboxTitleId": null,
@@ -2766,7 +2789,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 185
+    "order": 186
   },
   {
     "title": "Persona 4 Arena",
@@ -2778,7 +2801,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 186,
+    "order": 187,
     "steamAppId": null,
     "psnNpCommId": "NPWR02915_00",
     "xboxTitleId": null
@@ -2793,7 +2816,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 187,
+    "order": 188,
     "steamAppId": 1602010,
     "psnNpCommId": "NPWR06200_00",
     "xboxTitleId": null
@@ -2808,23 +2831,23 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": "The \"You seem to be pretty good with your hands... Never mind\" game",
-    "order": 188
+    "order": 189
   },
   {
     "title": "Persona 4 Revival",
     "subtitle": null,
     "platforms": [
-      "Switch 2"
+      "PC"
     ],
     "extras": [],
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 189,
+    "order": 190,
     "status": "backlog",
     "addedAt": "2026-12-08",
     "replayOf": "Persona 4 Golden",
-    "releaseDate": "2027-05-17",
+    "releaseDate": "2027-02-18",
     "steamAppId": null,
     "psnNpCommId": null,
     "xboxTitleId": null,
@@ -2843,7 +2866,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 190
+    "order": 191
   },
   {
     "title": "Persona 5 Royal",
@@ -2855,7 +2878,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 191
+    "order": 192
   },
   {
     "title": "Persona 5 Strikers",
@@ -2867,7 +2890,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": "The \"Beep Boop\" game",
-    "order": 192
+    "order": 193
   },
   {
     "title": "Persona 5 Tactica",
@@ -2879,7 +2902,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 193,
+    "order": 194,
     "status": "backlog",
     "addedAt": "2026-12-08",
     "steamAppId": null,
@@ -2887,7 +2910,7 @@
     "xboxTitleId": null,
     "ffxivLodestoneId": null,
     "beatenAt": "2026-12-08",
-    "backlogRank": 10
+    "backlogRank": 4
   },
   {
     "title": "Persona 5: Dancing in Starlight",
@@ -2899,7 +2922,28 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 194
+    "order": 195
+  },
+  {
+    "title": "Persona 6",
+    "subtitle": null,
+    "platforms": [
+      "PC"
+    ],
+    "extras": [],
+    "sgdbId": null,
+    "coverOverride": null,
+    "gameOfGames": null,
+    "order": 196,
+    "status": "backlog",
+    "addedAt": "2026-12-11",
+    "releaseDate": "TBA",
+    "steamAppId": null,
+    "psnNpCommId": "NPWR10282_00",
+    "xboxTitleId": null,
+    "ffxivLodestoneId": null,
+    "beatenAt": "2026-12-11",
+    "backlogRank": null
   },
   {
     "title": "Phoenix Wright: Ace Attorney",
@@ -2911,14 +2955,14 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 195,
+    "order": 197,
     "status": "backlog",
     "steamAppId": null,
     "psnNpCommId": null,
     "xboxTitleId": null,
     "ffxivLodestoneId": null,
     "addedAt": "2026-04-23",
-    "backlogRank": 8
+    "backlogRank": 3
   },
   {
     "title": "Phoenix Wright: Ace Attorney – Justice for All",
@@ -2930,7 +2974,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 196,
+    "order": 198,
     "status": "backlog",
     "addedAt": "2026-12-08",
     "steamAppId": null,
@@ -2950,7 +2994,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 197,
+    "order": 199,
     "status": "backlog",
     "addedAt": "2026-12-08",
     "steamAppId": null,
@@ -2970,7 +3014,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 198,
+    "order": 200,
     "steamAppId": 2600140,
     "psnNpCommId": null,
     "xboxTitleId": null
@@ -2985,7 +3029,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 199,
+    "order": 201,
     "steamAppId": null,
     "psnNpCommId": null,
     "xboxTitleId": null,
@@ -3002,7 +3046,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 200
+    "order": 202
   },
   {
     "title": "Portal",
@@ -3014,7 +3058,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 201,
+    "order": 203,
     "beatenAt": "2025-01-01"
   },
   {
@@ -3027,7 +3071,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 202
+    "order": 204
   },
   {
     "title": "Punch-Out!!",
@@ -3039,14 +3083,15 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 203,
+    "order": 205,
     "status": "backlog",
     "addedAt": "2026-12-08",
     "steamAppId": null,
     "psnNpCommId": "NPWR10282_00",
     "xboxTitleId": null,
     "ffxivLodestoneId": null,
-    "beatenAt": "2026-12-08"
+    "beatenAt": "2026-12-08",
+    "backlogRank": null
   },
   {
     "title": "Racing Lagoon",
@@ -3058,14 +3103,15 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 204,
+    "order": 206,
     "status": "backlog",
     "addedAt": "2026-12-08",
     "steamAppId": null,
     "psnNpCommId": "NPWR10282_00",
     "xboxTitleId": null,
     "ffxivLodestoneId": null,
-    "beatenAt": "2026-12-08"
+    "beatenAt": "2026-12-08",
+    "backlogRank": null
   },
   {
     "title": "Rogue Legacy",
@@ -3077,26 +3123,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 205
-  },
-  {
-    "title": "Screamer (2026)",
-    "subtitle": null,
-    "platforms": [
-      "PC"
-    ],
-    "extras": [],
-    "sgdbId": null,
-    "coverOverride": null,
-    "gameOfGames": null,
-    "order": 206,
-    "status": "backlog",
-    "steamAppId": 2814990,
-    "psnNpCommId": null,
-    "xboxTitleId": null,
-    "ffxivLodestoneId": null,
-    "addedAt": "2026-05-05",
-    "backlogRank": null
+    "order": 207
   },
   {
     "title": "Shadow Hearts",
@@ -3108,7 +3135,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 207,
+    "order": 208,
     "status": "backlog",
     "steamAppId": null,
     "psnNpCommId": null,
@@ -3127,7 +3154,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 208,
+    "order": 209,
     "status": "backlog",
     "steamAppId": null,
     "psnNpCommId": null,
@@ -3146,14 +3173,35 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 209,
+    "order": 210,
     "beatenAt": "2026-12-08",
     "steamAppId": null,
     "psnNpCommId": "NPWR10282_00",
     "xboxTitleId": null,
     "ffxivLodestoneId": null,
     "addedAt": "2026-12-08",
-    "status": "backlog"
+    "status": "backlog",
+    "backlogRank": null
+  },
+  {
+    "title": "Sonic Colors",
+    "subtitle": null,
+    "platforms": [
+      "Wii"
+    ],
+    "extras": [],
+    "sgdbId": null,
+    "coverOverride": null,
+    "gameOfGames": null,
+    "order": 211,
+    "status": "backlog",
+    "addedAt": "2026-12-11",
+    "steamAppId": null,
+    "psnNpCommId": "NPWR10282_00",
+    "xboxTitleId": null,
+    "ffxivLodestoneId": null,
+    "beatenAt": "2026-12-11",
+    "backlogRank": 14
   },
   {
     "title": "The Stanley Parable",
@@ -3165,7 +3213,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 210
+    "order": 212
   },
   {
     "title": "Star Ocean",
@@ -3179,7 +3227,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 211,
+    "order": 213,
     "steamAppId": null,
     "psnNpCommId": "NPWR19233_00",
     "xboxTitleId": null
@@ -3194,14 +3242,14 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 212,
+    "order": 214,
     "status": "backlog",
     "steamAppId": null,
     "psnNpCommId": null,
     "xboxTitleId": null,
     "ffxivLodestoneId": null,
     "addedAt": "2026-08-11",
-    "backlogRank": null
+    "backlogRank": 15
   },
   {
     "title": "Star Ocean Integrity and Faithlessness",
@@ -3213,7 +3261,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 213,
+    "order": 215,
     "steamAppId": null,
     "psnNpCommId": "NPWR09715_00",
     "xboxTitleId": null
@@ -3228,7 +3276,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": "The Special Delivery, Coming in Hot! game",
-    "order": 214
+    "order": 216
   },
   {
     "title": "Star Ocean The Last Hope",
@@ -3240,7 +3288,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 215,
+    "order": 217,
     "steamAppId": null,
     "psnNpCommId": "NPWR14334_00",
     "xboxTitleId": "1397819357"
@@ -3256,7 +3304,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 216,
+    "order": 218,
     "steamAppId": null,
     "psnNpCommId": "NPWR35698_00",
     "xboxTitleId": null
@@ -3272,7 +3320,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": "The \"The whips on this planet hurt, too\" game",
-    "order": 217,
+    "order": 219,
     "steamAppId": null,
     "psnNpCommId": null,
     "xboxTitleId": null
@@ -3287,7 +3335,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 218,
+    "order": 220,
     "beatenAt": "2026-12-08",
     "steamAppId": 4078430,
     "psnNpCommId": "NPWR10282_00",
@@ -3295,7 +3343,7 @@
     "ffxivLodestoneId": null,
     "addedAt": "2026-12-08",
     "status": "backlog",
-    "backlogRank": 5
+    "backlogRank": 1
   },
   {
     "title": "Star Wars: The Force Unleashed",
@@ -3307,7 +3355,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 219
+    "order": 221
   },
   {
     "title": "Star Wars: The Force Unleased II",
@@ -3319,7 +3367,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 220,
+    "order": 222,
     "steamAppId": null,
     "psnNpCommId": null,
     "xboxTitleId": "1279330290"
@@ -3334,7 +3382,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 221,
+    "order": 223,
     "steamAppId": null,
     "psnNpCommId": "NPWR24550_00",
     "xboxTitleId": null
@@ -3349,7 +3397,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 222,
+    "order": 224,
     "status": "backlog",
     "steamAppId": null,
     "psnNpCommId": null,
@@ -3368,7 +3416,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 223,
+    "order": 225,
     "status": "backlog",
     "steamAppId": null,
     "psnNpCommId": null,
@@ -3387,7 +3435,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 224
+    "order": 226
   },
   {
     "title": "Super Mario 3D World",
@@ -3399,7 +3447,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 225
+    "order": 227
   },
   {
     "title": "Super Mario 64",
@@ -3411,7 +3459,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 226,
+    "order": 228,
     "beatenAt": "2022-01-01"
   },
   {
@@ -3424,7 +3472,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 227
+    "order": 229
   },
   {
     "title": "Super Mario Galaxy",
@@ -3436,7 +3484,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 228,
+    "order": 230,
     "beatenAt": "2026-12-08",
     "steamAppId": null,
     "psnNpCommId": "NPWR10282_00",
@@ -3444,7 +3492,7 @@
     "ffxivLodestoneId": null,
     "addedAt": "2026-12-08",
     "status": "backlog",
-    "backlogRank": null
+    "backlogRank": 13
   },
   {
     "title": "Super Mario Kart",
@@ -3456,7 +3504,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 229,
+    "order": 231,
     "steamAppId": null,
     "psnNpCommId": null,
     "xboxTitleId": null,
@@ -3472,7 +3520,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 230
+    "order": 232
   },
   {
     "title": "Super Mario Land 2: 6 Golden Coins",
@@ -3484,7 +3532,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 231
+    "order": 233
   },
   {
     "title": "Super Mario Maker 2",
@@ -3496,7 +3544,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 232,
+    "order": 234,
     "beatenAt": "2019-01-01"
   },
   {
@@ -3509,7 +3557,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 233,
+    "order": 235,
     "beatenAt": "2017-01-01"
   },
   {
@@ -3522,7 +3570,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 234
+    "order": 236
   },
   {
     "title": "Super Mario Run",
@@ -3534,7 +3582,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 235
+    "order": 237
   },
   {
     "title": "Super Mario Wonder",
@@ -3546,7 +3594,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 236,
+    "order": 238,
     "beatenAt": "2024-01-01"
   },
   {
@@ -3559,7 +3607,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 237
+    "order": 239
   },
   {
     "title": "Super Metroid",
@@ -3571,7 +3619,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 238
+    "order": 240
   },
   {
     "title": "Super Smash Bros. Ultimate",
@@ -3583,7 +3631,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 239,
+    "order": 241,
     "beatenAt": "2022-01-01"
   },
   {
@@ -3596,7 +3644,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": "The Cinder Bunny game",
-    "order": 240
+    "order": 242
   },
   {
     "title": "Tales of Arise",
@@ -3608,7 +3656,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 241
+    "order": 243
   },
   {
     "title": "Tales of Vesperia",
@@ -3620,7 +3668,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 242
+    "order": 244
   },
   {
     "title": "Teenage Mutant Ninja Turtles: Shredder's Revenge",
@@ -3632,7 +3680,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 243,
+    "order": 245,
     "beatenAt": "2022-01-01"
   },
   {
@@ -3645,7 +3693,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 244
+    "order": 246
   },
   {
     "title": "Tetris Effect: Connected",
@@ -3657,7 +3705,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 245
+    "order": 247
   },
   {
     "title": "Theathrhythm Final Fantasy Final Bar Line",
@@ -3669,7 +3717,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 246,
+    "order": 248,
     "beatenAt": "2023-01-01"
   },
   {
@@ -3682,7 +3730,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 247
+    "order": 249
   },
   {
     "title": "Tiny Toon Adventures: Babs' Big Break",
@@ -3694,7 +3742,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 248
+    "order": 250
   },
   {
     "title": "Turnip Boy does Tax Evasion",
@@ -3706,7 +3754,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 249,
+    "order": 251,
     "beatenAt": "2022-01-01"
   },
   {
@@ -3719,7 +3767,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 250
+    "order": 252
   },
   {
     "title": "Uncharted 2: Among Thieves",
@@ -3731,7 +3779,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 251
+    "order": 253
   },
   {
     "title": "Vampire Survivors",
@@ -3743,7 +3791,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 252,
+    "order": 254,
     "steamAppId": 1794680,
     "psnNpCommId": "NPWR42963_00",
     "xboxTitleId": null,
@@ -3761,7 +3809,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 253
+    "order": 255
   },
   {
     "title": "Warriors Abyss",
@@ -3773,7 +3821,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 254
+    "order": 256
   },
   {
     "title": "Wave 3",
@@ -3785,7 +3833,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 255,
+    "order": 257,
     "status": "backlog",
     "addedAt": "2026-12-08",
     "extraOf": "Fire Emblem: Fortune's Weave",
@@ -3817,7 +3865,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 256,
+    "order": 258,
     "steamAppId": null,
     "psnNpCommId": null,
     "xboxTitleId": null,
@@ -3841,7 +3889,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": "The \"Think you can take me?\" game",
-    "order": 257,
+    "order": 259,
     "beatenAt": "2017-01-01"
   },
   {
@@ -3854,7 +3902,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 258,
+    "order": 260,
     "status": "backlog",
     "addedAt": "2026-07-30",
     "replayOf": "Xenoblade Chronicles 2",
@@ -3882,22 +3930,24 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": "The \"...and I was the MVP. You were all thinking it\" game",
-    "order": 259,
+    "order": 261,
     "beatenAt": "2022-01-01"
   },
   {
     "title": "Xenoblade Chronicles 3 - Nintendo Switch 2 Edition",
     "subtitle": null,
-    "platforms": [],
+    "platforms": [
+      "Switch 2"
+    ],
     "extras": [],
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 260,
+    "order": 262,
     "status": "backlog",
     "addedAt": "2026-12-03",
     "replayOf": "Xenoblade Chronicles 3",
-    "backlogRank": 1,
+    "backlogRank": 2,
     "steamAppId": null,
     "psnNpCommId": null,
     "xboxTitleId": null,
@@ -3922,7 +3972,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 261,
+    "order": 263,
     "beatenAt": "2025-01-01"
   },
   {
@@ -3935,7 +3985,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 262,
+    "order": 264,
     "status": "backlog",
     "addedAt": "2026-12-08",
     "releaseDate": "2027",
@@ -3956,7 +4006,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 263
+    "order": 265
   },
   {
     "title": "Xenosaga Episode I: Der Wille zur Macht",
@@ -3968,7 +4018,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 264
+    "order": 266
   },
   {
     "title": "Xenosaga Episode II: Jenseits von Gut und Bose",
@@ -3980,7 +4030,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 265
+    "order": 267
   },
   {
     "title": "Xenosaga Episode III: Also sprach Zarathustra",
@@ -3992,7 +4042,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 266
+    "order": 268
   },
   {
     "title": "Zelda",
@@ -4004,7 +4054,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 267
+    "order": 269
   },
   {
     "title": "Zelda II: The Adventure of Link",
@@ -4016,7 +4066,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": "The \"I am Error\" game",
-    "order": 268
+    "order": 270
   },
   {
     "title": "Zelda's Adventure",
@@ -4028,14 +4078,14 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 269,
+    "order": 271,
     "status": "backlog",
     "steamAppId": null,
     "psnNpCommId": null,
     "xboxTitleId": null,
     "ffxivLodestoneId": null,
     "addedAt": "2026-08-01",
-    "backlogRank": null
+    "backlogRank": 11
   },
   {
     "title": "Zelda: The Wand of Gamelon",
@@ -4047,7 +4097,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 270
+    "order": 272
   },
   {
     "title": "20 Small Mazes",
@@ -4059,7 +4109,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 271,
+    "order": 273,
     "beatenAt": "2026-10-03",
     "steamAppId": null,
     "psnNpCommId": null,
@@ -4076,7 +4126,7 @@
     "sgdbId": null,
     "coverOverride": null,
     "gameOfGames": null,
-    "order": 272,
+    "order": 274,
     "beatenAt": "2026-10-22",
     "steamAppId": null,
     "psnNpCommId": null,
