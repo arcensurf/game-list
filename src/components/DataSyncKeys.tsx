@@ -6,10 +6,11 @@ import PublishButton from './PublishButton';
  * only shows when live has moved on without this computer (another
  * computer published). Pressing it pulls live down. When this computer
  * has edits of its own too, it says so, and pulling asks first, because
- * those edits go.
+ * those edits go. Publish carries a lit mark while there are edits here
+ * that aren't live yet.
  */
 export default function DataSyncKeys() {
-  const { state, pulling, check, pull } = useDataSync();
+  const { state, edited, pulling, check, pull } = useDataSync();
   const diverged = state === 'diverged';
   const show = state === 'behind' || diverged;
 
@@ -36,7 +37,7 @@ export default function DataSyncKeys() {
           {pulling ? 'Pulling…' : diverged ? 'Out of sync' : 'Behind live'}
         </button>
       )}
-      <PublishButton onPublished={() => void check()} />
+      <PublishButton pending={edited} onPublished={() => void check()} />
     </div>
   );
 }

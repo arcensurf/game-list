@@ -40,7 +40,26 @@ async function fetchSyncState(): Promise<SyncCheck> {
 export function useDataSync() {
   const [state, setState] = useState<SyncState>('unknown');
   const [pulling, setPulling] = useState(false);
+  // Edits here that aren't live yet. Asked once on opening, then pushed
+  // by the dev server whenever a save or publish changes the answer.
+  const [edited, setEdited] = useState(false);
   const lastCheck = useRef(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetch('/api/local-edits', { cache: 'no-store' })
+      .then((res) => res.json() as Promise<{ edited?: boolean }>)
+      .then((data) => {
+        if (!cancelled) setEdited(data.edited === true);
+      })
+      .catch(() => {});
+    const onEdits = (data: { edited: boolean }) => setEdited(data.edited);
+    import.meta.hot?.on('data-sync:edits', onEdits);
+    return () => {
+      cancelled = true;
+      import.meta.hot?.off('data-sync:edits', onEdits);
+    };
+  }, []);
 
   const check = useCallback(() => {
     lastCheck.current = Date.now();
@@ -85,5 +104,5 @@ export function useDataSync() {
     }
   }, [check]);
 
-  return { state, pulling, check, pull };
+  return { state, edited, pulling, check, pull };
 }

@@ -86,13 +86,6 @@ export default function LeaderboardView({
   const [modalTarget, setModalTarget] = useState<LeaderboardModalTarget | null>(null);
   const [enabledPlatforms, setEnabledPlatforms] = useState<ShardPlatform[]>(readStoredPlatforms);
   const [infoOpen, setInfoOpen] = useState(false);
-  // Dev-only: lets the loading skeleton and its entrance animation be
-  // re-triggered on demand while iterating on them, instead of needing
-  // a full reload every time.
-  const [previewLoading, setPreviewLoading] = useState(false);
-  // Collapses every dev affordance on this view behind one switch, so the
-  // page can be previewed as a visitor sees it without a rebuild.
-  const [devOpen, setDevOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
 
@@ -167,7 +160,7 @@ export default function LeaderboardView({
     });
   };
 
-  if (loading || previewLoading) {
+  if (loading) {
     return (
       <div className="leaderboard-view">
         <div className="leaderboard-header">
@@ -249,15 +242,6 @@ export default function LeaderboardView({
           >
             ?
           </button>
-          {import.meta.env.DEV && (
-            <LampToggle
-              className="leaderboard-dev-lamp"
-              on={devOpen}
-              label="Dev"
-              title={devOpen ? 'Hide dev controls' : 'Show dev controls'}
-              onClick={() => setDevOpen((v) => !v)}
-            />
-          )}
           <div className="leaderboard-search-wrap trace-b">
             <input
               className="leaderboard-search"
@@ -313,28 +297,7 @@ export default function LeaderboardView({
               </ul>
             )}
           </div>
-          {/* Dev tools sit top-right of the view, out of the filter row. */}
-          {import.meta.env.DEV && devOpen && (
-            <div className="leaderboard-dev-tools">
-              <button
-                type="button"
-                className="dev-btn"
-                onClick={() => {
-                  setPreviewLoading(true);
-                  setTimeout(() => setPreviewLoading(false), 2000);
-                }}
-                disabled={previewLoading}
-              >
-                Preview loading
-              </button>
-            </div>
-          )}
         </div>
-        {import.meta.env.DEV && devOpen && (
-          <p className="leaderboard-dev-hint">
-            Local data is a snapshot from the last <code>npm run pull-data</code> — run it again if this looks stale.
-          </p>
-        )}
         <div className="leaderboard-controls">
           <div className="leaderboard-tabs" role="tablist">
             <button

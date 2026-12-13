@@ -284,6 +284,27 @@ export default function devApiPlugin(): Plugin {
     name: 'dev-api',
     apply: 'serve',
     configureServer(server) {
+      // Tell the page whenever the files Publish sends start or stop
+      // matching what's live, so its Publish key can say there's
+      // something to send. Watches those files, and the marker, which
+      // moves on a publish or pull without them changing. Batched, since
+      // one save can write several.
+      const markerPath = resolve(root, '.data-sync.json');
+      const publishes = (path: string) =>
+        path === gamesPath || path === coversPath || path === markerPath || path.startsWith(overridesDir);
+      let announceTimer: ReturnType<typeof setTimeout> | null = null;
+      const announceEdits = (path: string) => {
+        if (!publishes(path)) return;
+        if (announceTimer) clearTimeout(announceTimer);
+        announceTimer = setTimeout(() => {
+          void loadR2()
+            .then((r2) => server.ws.send('data-sync:edits', { edited: dataSync(r2).hasLocalEdits() }))
+            .catch((err: unknown) => console.warn('Unpublished-edits check failed:', err));
+        }, 200);
+      };
+      server.watcher.add([markerPath, overridesDir]);
+      for (const event of ['add', 'change', 'unlink'] as const) server.watcher.on(event, announceEdits);
+
       server.middlewares.use(async (req, res, next) => {
         // Every throw below has to become a 500, not an unhandled
         // rejection. This middleware is async, so a rejection that
@@ -481,6 +502,14 @@ export default function devApiPlugin(): Plugin {
           // under a page) also says whether a nightly has landed since
           // this computer took one, and if so its files come down here
           // and now. `refreshed` is how many, so the app knows to reload.
+          // The page's first look at the same thing announceEdits pushes.
+          if (req.method === 'GET' && req.url?.split('?')[0] === '/api/local-edits') {
+            const r2 = await loadR2();
+            res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+            res.end(JSON.stringify({ edited: dataSync(r2).hasLocalEdits() }));
+            return;
+          }
+
           if (req.method === 'GET' && req.url?.split('?')[0] === '/api/sync-state') {
             let body: object;
             try {

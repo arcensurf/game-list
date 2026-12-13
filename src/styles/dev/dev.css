@@ -270,12 +270,36 @@
   border-color: #2f8f55;
   box-shadow: 0 0 8px rgba(74, 222, 128, 0.15);
   white-space: nowrap;
+  /* A gutter each side for the unpublished lamp (.publish-pending). */
+  position: relative;
+  padding-inline: calc(var(--space-3) + 12px);
 }
 
 .dev-btn.publish-btn:not(:disabled):hover {
   color: #86efac;
   border-color: #4ade80;
   box-shadow: 0 0 10px rgba(74, 222, 128, 0.3);
+}
+
+/* Lit while there are changes here that aren't live yet. A lamp in the
+   key's own green, so the key is the same key, just with something to send.
+   It sits in a gutter the key pads on both sides, so the label stays
+   centred and the key the same width, lit or not. */
+.publish-pending {
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  width: 6px;
+  height: 6px;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 6px rgba(74, 222, 128, 0.8);
+  visibility: hidden;
+}
+
+.publish-pending--lit {
+  visibility: visible;
 }
 
 .dev-btn.publish-btn--publishing,
@@ -422,21 +446,6 @@
   display: block;
 }
 
-/* Moved out of views/leaderboard.css — the stale-snapshot hint it styles
-   is rendered behind import.meta.env.DEV in LeaderboardView. */
-.leaderboard-dev-hint {
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  margin-top: -0.5rem;
-}
-.leaderboard-dev-hint code {
-  font-family: monospace;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 2px;
-  padding: 0.05rem 0.3rem;
-}
-
 /* ── Dev action button ──
    The tooling's one button. Square, unfilled, a thin border and tracked
    caps in the display face; state is ink and border colour, never a fill.
@@ -520,21 +529,3 @@
   border-color: transparent;
 }
 
-/* Dev tools on the leaderboard, clustered top-right of the view the way
-   the Stats view places its own. Both used to borrow
-   .leaderboard-platform-toggle from the filter row; that class is now a
-   cable-box key, which renders a lamp span these buttons do not have, so
-   they picked up no styling at all. */
-.leaderboard-dev-tools {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-/* The dev switch itself, beside the scoring-info button. Smaller lamp than
-   the leaderboard filters so it reads as tooling rather than as one of the
-   view controls. */
-.leaderboard-dev-lamp {
-  --lamp-size: 0.6rem;
-  flex-shrink: 0;
-}

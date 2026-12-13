@@ -152,6 +152,38 @@ describe('markPublished', () => {
   });
 });
 
+describe('hasLocalEdits', () => {
+  function setup() {
+    const root = mkdtempSync(join(tmpdir(), 'edits-'));
+    const dataDir = resolve(root, 'public/data');
+    mkdirSync(dataDir, { recursive: true });
+    const gamesPath = resolve(dataDir, 'games.json');
+    writeFileSync(gamesPath, 'games v1');
+    const sync = createDataSync({
+      root,
+      gamesPath,
+      coversPath: resolve(dataDir, 'covers.json'),
+      overridesDir: resolve(dataDir, 'overrides'),
+      etagOf: md5,
+    });
+    return { sync, gamesPath };
+  }
+
+  it('says nothing before this computer has ever matched live', () => {
+    expect(setup().sync.hasLocalEdits()).toBe(false);
+  });
+
+  it('lights after a save here, and goes out once it is published', () => {
+    const { sync, gamesPath } = setup();
+    sync.stateOf(listingOf({ 'data/games.json': 'games v1' }));
+    expect(sync.hasLocalEdits()).toBe(false);
+    writeFileSync(gamesPath, 'games v2');
+    expect(sync.hasLocalEdits()).toBe(true);
+    sync.markPublished(listingOf({ 'data/games.json': 'games v1' }), ['data/games.json'], []);
+    expect(sync.hasLocalEdits()).toBe(false);
+  });
+});
+
 describe('refreshNightly with unpublished game links', () => {
   it("doesn't rebuild when the links here match live's", async () => {
     const root = mkdtempSync(join(tmpdir(), 'nightly-links-'));

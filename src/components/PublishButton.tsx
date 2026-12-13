@@ -1,8 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 
 /** `onPublished` runs after any publish that went through, so the sync
-    key can recheck against live. */
-export default function PublishButton({ onPublished }: { onPublished?: () => void }) {
+    key can recheck against live. `pending` marks edits here that aren't
+    live yet. */
+export default function PublishButton({
+  pending = false,
+  onPublished,
+}: {
+  pending?: boolean;
+  onPublished?: () => void;
+}) {
   const [state, setState] = useState<'idle' | 'publishing' | 'done' | 'error'>('idle');
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -67,8 +74,14 @@ export default function PublishButton({ onPublished }: { onPublished?: () => voi
         className={`dev-btn publish-btn publish-btn--${state}`}
         onClick={handlePublish}
         disabled={state === 'publishing'}
+        title={pending ? 'Changes here that aren’t live yet' : undefined}
       >
         {state === 'publishing' ? 'Publishing…' : state === 'done' ? 'Published' : 'Publish'}
+        {/* Always there, lit or not, so lighting it doesn't widen the key. */}
+        <span
+          className={`publish-pending${pending && state === 'idle' ? ' publish-pending--lit' : ''}`}
+          aria-hidden="true"
+        />
       </button>
       {state === 'error' && (
         <span className="publish-error">Failed (see console)</span>

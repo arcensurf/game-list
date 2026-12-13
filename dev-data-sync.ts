@@ -180,6 +180,17 @@ export function createDataSync({
   }
 
   /**
+   * Whether the files here have moved since they last matched live: the
+   * local half of stateOf, needing no bucket listing, so it's cheap
+   * enough to ask after every save. False with no marker yet, where
+   * nothing has matched and the sync key already says so.
+   */
+  function hasLocalEdits(): boolean {
+    const marker = readMarker();
+    return marker !== null && digest(localEtags()) !== marker;
+  }
+
+  /**
    * Live has moved since this computer last matched it, and doesn't
    * match it now: a publish from here would overwrite another
    * computer's work.
@@ -279,5 +290,5 @@ export function createDataSync({
     return nightlyInFlight;
   }
 
-  return { stateOf, publishWouldOverwrite, markPublished, pull, refreshNightly };
+  return { stateOf, hasLocalEdits, publishWouldOverwrite, markPublished, pull, refreshNightly };
 }
