@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type React from 'react';
 import type { LeaderboardGame, TimelineMonth, TimelinePlatformStat, TimelineYear } from '../types/game';
 import type { ShardPlatform } from '../hooks/useAchievementList';
@@ -50,42 +50,103 @@ function YearBars({
   onSelect: (year: number) => void;
 }) {
   const maxScore = Math.max(1, ...years.map((y) => sumOf(y.platforms, platforms).score));
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState({ before: false, after: false });
+
+  // Which ends have years beyond them, for the fades and arrows. Read on
+  // scroll and on resize, since widening the window can end the overflow
+  // without a scroll event.
+  const measure = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const before = el.scrollLeft > 1;
+    const after = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
+    setMore((m) => (m.before === before && m.after === after ? m : { before, after }));
+  }, []);
+
+  // Once the bars outgrow the width they scroll, opening on the latest
+  // year since that's the one the recap starts on.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollLeft = el.scrollWidth;
+  }, [years.length]);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [measure]);
+
+  // A screenful less a bar, so the year at the edge stays in view.
+  const page = (dir: 1 | -1) => {
+    const el = scrollRef.current;
+    if (el) el.scrollBy({ left: dir * (el.clientWidth - 32), behavior: 'smooth' });
+  };
 
   return (
-    <div className="year-bars" role="group" aria-label="Years">
-      {years.map((y, i) => {
-        const total = sumOf(y.platforms, platforms);
-        return (
-          <button
-            key={y.year}
-            type="button"
-            className={`year-bar-col${y.year === selectedYear ? ' year-bar-col--selected' : ''}`}
-            title={`${y.year}: ${fmtScore(total.score)} pts, ${total.count} achievement${total.count === 1 ? '' : 's'}`}
-            aria-pressed={y.year === selectedYear}
-            onClick={() => onSelect(y.year)}
-            style={{ animationDelay: `${i * 25}ms` }}
-          >
-            <span className="year-bar-count">{fmtScore(total.score)}</span>
-            <span className="year-bar" style={{ height: YEAR_BAR_HEIGHT, animationDelay: `${i * 25}ms` }}>
-              {platforms.map((p) => {
-                const stat = y.platforms[p];
-                if (!stat?.score) return null;
-                return (
-                  <span
-                    key={p}
-                    className="year-bar-segment"
-                    style={{
-                      height: `${(stat.score / maxScore) * YEAR_BAR_HEIGHT}px`,
-                      background: ACHIEVEMENT_PLATFORM_COLORS[p],
-                    }}
-                  />
-                );
-              })}
-            </span>
-            <span className="year-bar-label">{y.year}</span>
-          </button>
-        );
-      })}
+    <div className="year-bars-wrap">
+      {/* Out of the tab order: tabbing through the bars scrolls them anyway. */}
+      <button
+        type="button"
+        className={`year-bars-arrow year-bars-arrow--before${more.before ? ' year-bars-arrow--on' : ''}`}
+        aria-label="Earlier years"
+        tabIndex={-1}
+        onClick={() => page(-1)}
+      >
+        &lsaquo;
+      </button>
+      <div
+        ref={scrollRef}
+        className={`year-bars${more.before ? ' year-bars--more-before' : ''}${more.after ? ' year-bars--more-after' : ''}`}
+        role="group"
+        aria-label="Years"
+        onScroll={measure}
+      >
+        {years.map((y, i) => {
+          const total = sumOf(y.platforms, platforms);
+          return (
+            <button
+              key={y.year}
+              type="button"
+              className={`year-bar-col${y.year === selectedYear ? ' year-bar-col--selected' : ''}`}
+              title={`${y.year}: ${fmtScore(total.score)} pts, ${total.count} achievement${total.count === 1 ? '' : 's'}`}
+              aria-pressed={y.year === selectedYear}
+              onClick={() => onSelect(y.year)}
+              style={{ animationDelay: `${i * 25}ms` }}
+            >
+              <span className="year-bar-count">{fmtScore(total.score)}</span>
+              <span className="year-bar" style={{ height: YEAR_BAR_HEIGHT, animationDelay: `${i * 25}ms` }}>
+                {platforms.map((p) => {
+                  const stat = y.platforms[p];
+                  if (!stat?.score) return null;
+                  return (
+                    <span
+                      key={p}
+                      className="year-bar-segment"
+                      style={{
+                        height: `${(stat.score / maxScore) * YEAR_BAR_HEIGHT}px`,
+                        background: ACHIEVEMENT_PLATFORM_COLORS[p],
+                      }}
+                    />
+                  );
+                })}
+              </span>
+              <span className="year-bar-label">{y.year}</span>
+            </button>
+          );
+        })}
+      </div>
+      <button
+        type="button"
+        className={`year-bars-arrow year-bars-arrow--after${more.after ? ' year-bars-arrow--on' : ''}`}
+        aria-label="Later years"
+        tabIndex={-1}
+        onClick={() => page(1)}
+      >
+        &rsaquo;
+      </button>
     </div>
   );
 }

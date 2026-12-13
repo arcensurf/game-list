@@ -9,18 +9,89 @@
 
 /* ── Year bars ── */
 
+/* Bars never narrow past 28px, which keeps a four-digit year under its
+   own bar and leaves something to tap; past that the chart scrolls
+   instead (it opens on the latest year), and the edge with years beyond
+   it fades. Padding keeps the selected bar's outline inside the scroller. */
 .year-bars {
   display: flex;
   align-items: flex-end;
   gap: 4px;
+  padding: 2px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.year-bars::-webkit-scrollbar {
+  display: none;
+}
+
+.year-bars--more-before {
+  mask-image: linear-gradient(to right, transparent, #000 2.5rem);
+}
+
+.year-bars--more-after {
+  mask-image: linear-gradient(to left, transparent, #000 2.5rem);
+}
+
+.year-bars--more-before.year-bars--more-after {
+  mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+}
+
+/* Bare chevrons in the faded edges, only where there are years beyond:
+   the fade is their backdrop. Each is a strip as tall as the bars, so it
+   is easy to hit without drawing a control over the chart. */
+.year-bars-wrap {
+  position: relative;
+}
+
+.year-bars-arrow {
+  position: absolute;
+  top: 2px;
+  /* Ends where the bars do, above the year labels. */
+  bottom: calc(2px + var(--space-1) + var(--type-micro) * 1.2);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  padding: 0;
+  font-family: var(--font-figure);
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--text-muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--transition), visibility var(--transition), color var(--transition);
+}
+
+.year-bars-arrow--before {
+  left: 0;
+}
+
+.year-bars-arrow--after {
+  right: 0;
+}
+
+.year-bars-arrow--on {
+  opacity: 1;
+  visibility: visible;
+}
+
+.year-bars-arrow:hover {
+  color: var(--accent);
 }
 
 .year-bar-col {
   display: flex;
   flex-direction: column;
   align-items: center;
-  flex: 1;
-  min-width: 0;
+  flex: 1 0 28px;
+  min-width: 28px;
   max-width: 3rem;
   padding: 0;
   background: none;
@@ -84,6 +155,7 @@
   margin-top: var(--space-1);
   font-family: var(--font-figure);
   font-size: var(--type-micro);
+  line-height: 1.2;
   color: var(--text-muted);
 }
 
@@ -108,25 +180,17 @@
   }
 }
 
-/* Below ~620px a column is narrower than four characters. Thin the
-   years from the end so the latest always survives; visibility rather
-   than display, so every column keeps the same height. */
-@media (max-width: 620px) {
-  .year-bar-col:nth-last-child(even) .year-bar-label {
-    visibility: hidden;
-  }
-}
-
 .year-bars-skeleton {
   display: flex;
   align-items: flex-end;
   gap: 4px;
   height: 90px;
+  overflow: hidden;
 }
 
 .year-bars-skeleton-bar {
-  flex: 1;
-  min-width: 0;
+  flex: 1 0 28px;
+  min-width: 28px;
   max-width: 3rem;
   background: var(--bg-card);
   animation: year-skeleton-pulse 1.4s ease-in-out infinite;
