@@ -114,3 +114,79 @@ describe('refreshNightly', () => {
     expect(await sync.refreshNightly(listingOf(live), ok)).toBe(2);
   });
 });
+
+describe('markPublished', () => {
+  function setup() {
+    const root = mkdtempSync(join(tmpdir(), 'publish-'));
+    const dataDir = resolve(root, 'public/data');
+    mkdirSync(dataDir, { recursive: true });
+    writeFileSync(resolve(dataDir, 'games.json'), 'games v2');
+    writeFileSync(resolve(dataDir, 'covers.json'), 'covers v2');
+    const sync = createDataSync({
+      root,
+      gamesPath: resolve(dataDir, 'games.json'),
+      coversPath: resolve(dataDir, 'covers.json'),
+      overridesDir: resolve(dataDir, 'overrides'),
+      etagOf: md5,
+    });
+    return { sync };
+  }
+  // Live before the publish: both files one edit behind.
+  const before = { 'data/games.json': 'games v1', 'data/covers.json': 'covers v1' };
+
+  it('after a clean publish, reads as in step with live', () => {
+    const { sync } = setup();
+    sync.markPublished(listingOf(before), ['data/games.json', 'data/covers.json'], []);
+    expect(sync.stateOf(listingOf({ 'data/games.json': 'games v2', 'data/covers.json': 'covers v2' })).state).toBe(
+      'synced',
+    );
+  });
+
+  it('after one that failed partway, reads as edits not yet published, not another computer', () => {
+    const { sync } = setup();
+    // games.json went up; covers.json failed.
+    sync.markPublished(listingOf(before), ['data/games.json'], []);
+    const after = listingOf({ ...before, 'data/games.json': 'games v2' });
+    expect(sync.stateOf(after).state).toBe('ahead');
+    expect(sync.publishWouldOverwrite(after)).toBe(false);
+  });
+});
+
+describe('refreshNightly with unpublished game links', () => {
+  it("doesn't rebuild when the links here match live's", async () => {
+    const root = mkdtempSync(join(tmpdir(), 'nightly-links-'));
+    const dataDir = resolve(root, 'public/data');
+    mkdirSync(resolve(dataDir, 'overrides'), { recursive: true });
+    writeFileSync(resolve(dataDir, 'overrides/game-links.json'), 'links');
+    const sync = createDataSync({
+      root,
+      gamesPath: resolve(dataDir, 'games.json'),
+      coversPath: resolve(dataDir, 'covers.json'),
+      overridesDir: resolve(dataDir, 'overrides'),
+      etagOf: md5,
+    });
+    // No build scripts under this root: a rebuild would throw.
+    const live = { 'data/achievements.json': 'a1', 'data/leaderboard.json': 'l1', 'data/overrides/game-links.json': 'links' };
+    const getObject = vi.fn(async (key: string) => Buffer.from(live[key as keyof typeof live]));
+    expect(await sync.refreshNightly(listingOf(live), getObject)).toBe(2);
+  });
+
+  it('rebuilds when they differ, and tries again next time if that fails', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'nightly-links-'));
+    const dataDir = resolve(root, 'public/data');
+    mkdirSync(resolve(dataDir, 'overrides'), { recursive: true });
+    writeFileSync(resolve(dataDir, 'overrides/game-links.json'), 'links + a merge');
+    const sync = createDataSync({
+      root,
+      gamesPath: resolve(dataDir, 'games.json'),
+      coversPath: resolve(dataDir, 'covers.json'),
+      overridesDir: resolve(dataDir, 'overrides'),
+      etagOf: md5,
+    });
+    const live = { 'data/achievements.json': 'a1', 'data/leaderboard.json': 'l1', 'data/overrides/game-links.json': 'links' };
+    const getObject = vi.fn(async (key: string) => Buffer.from(live[key as keyof typeof live]));
+    // The rebuild runs this root's (missing) build scripts and fails.
+    await expect(sync.refreshNightly(listingOf(live), getObject)).rejects.toThrow();
+    await expect(sync.refreshNightly(listingOf(live), getObject)).rejects.toThrow();
+  });
+});

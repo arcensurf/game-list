@@ -28,11 +28,12 @@ describe('buildCopyEntries', () => {
     expect(entries[0].yours).toBe(false);
   });
 
-  it('lists a lone copy only when a call mentions it', () => {
+  it('marks a single copy lone unless a call mentions it', () => {
     const games = [g('ra', 'x'), g('steam', 'y'), g('xbox', 'z')];
     const entries = buildCopyEntries(games, { ...EMPTY_LINKS, splits: [['ra/x', 'steam/y']] });
-    expect(entries.map((e) => e.id).sort()).toEqual(['ra/x', 'steam/y']);
-    expect(entries.every((e) => e.yours && e.calls.separate && !e.calls.same)).toBe(true);
+    expect(entries.filter((e) => !e.lone).map((e) => e.id).sort()).toEqual(['ra/x', 'steam/y']);
+    expect(entries.filter((e) => !e.lone).every((e) => e.yours && e.calls.separate && !e.calls.same)).toBe(true);
+    expect(entries.filter((e) => e.lone).map((e) => e.id)).toEqual(['xbox/z']);
   });
 
   it('marks each kind of call a group has', () => {

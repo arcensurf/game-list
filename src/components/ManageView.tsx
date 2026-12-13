@@ -9,7 +9,6 @@ import LampToggle from './LampToggle';
 import ManageEditor from './ManageEditor';
 import ManageRow from './ManageRow';
 import ManageCopies from './ManageCopies';
-import { takeManagePane, type ManagePane } from '../utils/managePane';
 
 // Dev-only. Everything that edits games.json lives here, so the public
 // views render in local dev exactly as they do on the deployed site.
@@ -18,8 +17,7 @@ export default function ManageView({ games }: { games: GameWithCover[] }) {
   const [coverPickerOpen, setCoverPickerOpen] = useState(false);
   // The list pane swaps to the backlog queue, with the editor staying
   // beside it; or the whole view swaps to Copies, which has its own.
-  const [request] = useState(takeManagePane);
-  const [pane, setPane] = useState<ManagePane>(request.pane);
+  const [pane, setPane] = useState<'games' | 'rank' | 'copies'>('games');
   const ranking = pane === 'rank';
   // A game being added: the editor shows a blank form for it, starting
   // on the list it'll most likely go on (the lineup, while ranking).
@@ -110,7 +108,7 @@ export default function ManageView({ games }: { games: GameWithCover[] }) {
     </div>
   );
 
-  if (pane === 'copies') return <ManageCopies modes={modes} focus={request.focus} />;
+  if (pane === 'copies') return <ManageCopies modes={modes} />;
 
   return (
     <div className="manage">

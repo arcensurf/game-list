@@ -15,7 +15,9 @@
  *
  * The nightly's files are the other half, and simpler: nothing here
  * authors them, so live is always right and they're refreshed without
- * asking (refreshNightly).
+ * asking (refreshNightly). Except two: the leaderboard and By Year are
+ * also built here after a game-links save, and a refresh rebuilds them
+ * while that save is still unpublished.
  */
 import { execFile } from 'child_process';
 import { createHash } from 'crypto';
@@ -59,6 +61,22 @@ export function nightlyChanges(listing: Listing, localEtag: (key: string) => str
 // One refresh at a time across every request: two tabs opening together
 // would otherwise both download into the same temp files.
 let nightlyInFlight: Promise<number> | null = null;
+
+/**
+ * Build the leaderboard and By Year from the files here, as the nightly
+ * does from R2's. Separate processes, not imports: an imported module
+ * is cached, and these read the files fresh each run.
+ */
+export async function rebuildLinkedViews(root: string): Promise<void> {
+  for (const script of ['build-leaderboard.mjs', 'build-timeline.mjs']) {
+    await new Promise<void>((done, fail) => {
+      execFile(process.execPath, [resolve(root, 'scripts', script)], { cwd: root }, (err, _stdout, stderr) => {
+        if (err) fail(new Error(stderr.trim() || err.message));
+        else done();
+      });
+    });
+  }
+}
 
 /** One fingerprint for a set of files: every key with its ETag, sorted. */
 function digest(etags: Etags): string {
@@ -171,9 +189,22 @@ export function createDataSync({
     return state === 'behind' || state === 'diverged';
   }
 
-  /** After a clean publish R2 holds exactly what's here. */
-  function markPublished() {
-    writeMarker({ remote: digest(localEtags()) });
+  /**
+   * What R2 holds after a publish: `listing` (from before it) with the
+   * uploads and removals that went through. After a clean publish that's
+   * exactly what's here; after one that failed partway it isn't, and
+   * the marker has to say what R2 really holds, or the files that did
+   * go up read as another computer's publish.
+   */
+  function markPublished(listing: Listing, uploaded: string[], removed: string[]) {
+    const etags = remoteEtags(listing);
+    const local = localEtags();
+    for (const key of uploaded) {
+      const etag = local.get(key);
+      if (etag !== undefined) etags.set(key, etag);
+    }
+    for (const key of removed) etags.delete(key);
+    writeMarker({ remote: digest(etags) });
   }
 
   /**
@@ -208,6 +239,11 @@ export function createDataSync({
    * the local files: a leaderboard.json built here to try a change to
    * build-leaderboard.mjs differs from live too, and shouldn't be
    * replaced on the next refresh, only when there's a newer nightly.
+   *
+   * The nightly built its leaderboard and By Year from live's
+   * game-links.json. If the one here differs (a same-game call or a
+   * carryover not published yet), they're rebuilt from it, or the call
+   * would vanish from both views while the Copies tab still shows it.
    */
   function refreshNightly(listing: Listing, getObject: (key: string) => Promise<Buffer | null>): Promise<number> {
     const stamp = nightlyStamp(listing);
@@ -229,8 +265,12 @@ export function createDataSync({
         writeFileSync(`${dest}.tmp`, body);
         renameSync(`${dest}.tmp`, dest);
       }
-      // Only once every file is down: a failure partway leaves the
-      // stamp behind, so the next check tries again.
+      const linksKey = `${OVERRIDES_PREFIX}game-links.json`;
+      const linksPath = resolve(overridesDir, 'game-links.json');
+      const localLinks = existsSync(linksPath) ? etagOf(readFileSync(linksPath)) : null;
+      if (localLinks !== (listing.get(linksKey)?.etag ?? null)) await rebuildLinkedViews(root);
+      // Only once every file is down and rebuilt: a failure partway
+      // leaves the stamp behind, so the next check tries again.
       writeMarker({ nightly: stamp });
       return changed.length;
     })().finally(() => {

@@ -6,12 +6,8 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, unlinkSync, statSyn
 import { resolve, extname, basename } from 'path';
 import { readdirSync } from 'fs';
 import { pathToFileURL } from 'url';
-import { execFile } from 'child_process';
-import { promisify } from 'util';
 import { config } from 'dotenv';
-import { createDataSync } from './dev-data-sync';
-
-const execFileAsync = promisify(execFile);
+import { createDataSync, rebuildLinkedViews } from './dev-data-sync';
 
 function slugify(title: string): string {
   return title
@@ -1299,18 +1295,14 @@ export default function devApiPlugin(): Plugin {
             }
 
             // Rebuild the leaderboard and By Year locally, so the change
-            // shows now rather than after the next nightly. Separate
-            // processes, not imports: an imported module would be cached
-            // and these read the files fresh each run. Warm, both take a
-            // fraction of a second; a game shipping for the first time
-            // can add a few seconds while its cover tint resolves. A
+            // shows now rather than after the next nightly. Warm, both
+            // take a fraction of a second; a game shipping for the first
+            // time can add a few seconds while its cover tint resolves. A
             // failed rebuild doesn't undo the save — the next one, or the
             // nightly, picks it up.
             let rebuildError: string | null = null;
             try {
-              for (const script of ['build-leaderboard.mjs', 'build-timeline.mjs']) {
-                await execFileAsync(process.execPath, [resolve(root, 'scripts', script)], { cwd: root });
-              }
+              await rebuildLinkedViews(root);
             } catch (err) {
               rebuildError = err instanceof Error ? err.message : String(err);
             }
@@ -1420,6 +1412,9 @@ export default function devApiPlugin(): Plugin {
               }
             }
 
+            // Before the failure check: whatever did go up is live now,
+            // and the marker has to know it.
+            sync.markPublished(remote, uploaded, removed);
             if (failures.length > 0) {
               res.writeHead(500, { 'Content-Type': 'application/json' });
               res.end(JSON.stringify({
@@ -1430,7 +1425,6 @@ export default function devApiPlugin(): Plugin {
               return;
             }
 
-            sync.markPublished();
             res.writeHead(200, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({
               ok: true,

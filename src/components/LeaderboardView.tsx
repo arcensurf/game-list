@@ -9,7 +9,6 @@ import { PLATFORMS } from '../hooks/useTrophyPicker';
 import LeaderboardGameModal from './LeaderboardGameModal';
 import LampToggle from './LampToggle';
 import type { LeaderboardModalTarget } from './LeaderboardGameModal';
-import { requestManagePane } from '../utils/managePane';
 import ScoringInfoModal from './ScoringInfoModal';
 import TimelineInfoModal from './TimelineInfoModal';
 import LeaderboardYears from './LeaderboardYears';
@@ -74,12 +73,9 @@ const RAREST_DISPLAY_LIMIT = 200;
 export default function LeaderboardView({
   hideDupes,
   completionsOnly,
-  onOpenManage,
 }: {
   hideDupes: boolean;
   completionsOnly: boolean;
-  /** Dev-only: switch to Manage (its Copies tab is requested first). */
-  onOpenManage?: () => void;
 }) {
   const { data, loading } = useLeaderboard();
   // Activated on first search focus rather than fetched unconditionally
@@ -320,20 +316,6 @@ export default function LeaderboardView({
           {/* Dev tools sit top-right of the view, out of the filter row. */}
           {import.meta.env.DEV && devOpen && (
             <div className="leaderboard-dev-tools">
-              {/* Both tabs a copy call changes: groups on Top Games,
-                  carry-overs on By Year. */}
-              {tab !== 'rarest' && (
-                <button
-                  type="button"
-                  className="dev-btn"
-                  onClick={() => {
-                    requestManagePane('copies');
-                    onOpenManage?.();
-                  }}
-                >
-                  Copies in Manage
-                </button>
-              )}
               <button
                 type="button"
                 className="dev-btn"
@@ -511,15 +493,6 @@ export default function LeaderboardView({
         // its tabs once the rebuilt leaderboard lands.
         group={modalGroup}
         onClose={() => setModalTarget(null)}
-        onEditCopies={
-          import.meta.env.DEV
-            ? (key) => {
-                requestManagePane('copies', key);
-                setModalTarget(null);
-                onOpenManage?.();
-              }
-            : undefined
-        }
       />
       {/* By Year's totals count differently from the rankings (every copy,
           bulk imports left out), so its ? explains that instead. */}

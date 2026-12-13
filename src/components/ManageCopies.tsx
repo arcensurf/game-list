@@ -42,14 +42,14 @@ const FILTERS: { id: CopyFilter; label: string }[] = [
  * Every call writes overrides/game-links.json and the dev server
  * rebuilds, so the list here and the leaderboard both catch up at once.
  */
-export default function ManageCopies({ modes, focus }: { modes: ReactNode; focus: string | null }) {
+export default function ManageCopies({ modes }: { modes: ReactNode }) {
   const { games, links, loading, failed } = useGameCopies();
   const { busy, status, setStatus, run } = useLinkSaver();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<CopyFilter>('all');
   // A copy's key rather than an entry's, so the selection follows the
   // game through a rebuild that regroups it.
-  const [selectedKey, setSelectedKey] = useState<string | null>(focus);
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
   // Picking another game drops the last save's line, which was about
   // the game before.
   const select = (key: string) => {
@@ -59,15 +59,17 @@ export default function ManageCopies({ modes, focus }: { modes: ReactNode; focus
   const searchRef = useRef<HTMLInputElement>(null);
 
   const entries = buildCopyEntries(games, links);
-  const counts = { yours: entries.filter((e) => e.yours).length, all: entries.length };
+  const listed = entries.filter((e) => !e.lone);
+  const counts = { yours: listed.filter((e) => e.yours).length, all: listed.length };
   const q = query.trim().toLowerCase();
-  const visible = entries
-    .filter((e) => filter === 'all' || e.yours)
-    .filter(
-      (e) =>
-        !q ||
-        e.members.some((m) => m.title.toLowerCase().includes(q) || copyLabel(m).toLowerCase().includes(q)),
-    );
+  const matches = (e: CopyEntry) =>
+    !q || e.members.some((m) => m.title.toLowerCase().includes(q) || copyLabel(m).toLowerCase().includes(q));
+  // Single copies with nothing said about them join only a search on
+  // All, after the rest: a game has to be in the list to add a copy to.
+  const visible = [
+    ...listed.filter((e) => (filter === 'all' || e.yours) && matches(e)),
+    ...(q && filter === 'all' ? entries.filter((e) => e.lone && matches(e)) : []),
+  ];
   const selected =
     entries.find((e) => e.members.some((m) => gameLinkKey(m) === selectedKey)) ?? visible[0] ?? null;
 

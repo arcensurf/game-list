@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import type { LeaderboardGame } from '../types/game';
-import { EMPTY_LINKS, LINKS_REBUILT, loadGameLinks, type GameLinks } from '../utils/gameLinks';
+import { EMPTY_LINKS, LINKS_SAVED, loadGameLinks, type GameLinks } from '../utils/gameLinks';
 
 /**
  * Every scored copy with its current group, and the link calls, for
  * Manage's Copies tab. From the dev-only /api/dupe-groups route rather
  * than leaderboard.json, which ships only each platform's top 100 plus
  * the copies grouped with them — a call can be about a copy that makes
- * neither. Refetched after every save's rebuild.
+ * neither. Refetched after every save, even one whose rebuild failed.
  */
 export function useGameCopies(): { games: LeaderboardGame[]; links: GameLinks; loading: boolean; failed: boolean } {
   const [games, setGames] = useState<LeaderboardGame[]>([]);
@@ -18,8 +18,8 @@ export function useGameCopies(): { games: LeaderboardGame[]; links: GameLinks; l
 
   useEffect(() => {
     const bump = () => setRevision((r) => r + 1);
-    window.addEventListener(LINKS_REBUILT, bump);
-    return () => window.removeEventListener(LINKS_REBUILT, bump);
+    window.addEventListener(LINKS_SAVED, bump);
+    return () => window.removeEventListener(LINKS_SAVED, bump);
   }, []);
 
   useEffect(() => {

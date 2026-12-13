@@ -2,10 +2,9 @@ import { useState } from 'react';
 import { saveGameLink, type GameLinks, type LinkOp } from '../utils/gameLinks';
 
 /**
- * Saving game-link changes, for every surface that makes them (Manage's
- * Copies tab, the leaderboard game window). Each op is one request, and
- * the dev server rebuilds after each; the views refetch on the
- * LINKS_REBUILT event saveGameLink fires.
+ * Saving game-link changes from Manage's Copies tab. Each op is one
+ * request, and the dev server rebuilds after each; the Copies tab
+ * refetches on LINKS_SAVED, the built views on LINKS_REBUILT.
  */
 export function useLinkSaver(onSaved?: (links: GameLinks) => void) {
   const [busy, setBusy] = useState(false);

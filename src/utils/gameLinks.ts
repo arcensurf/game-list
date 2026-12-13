@@ -52,6 +52,12 @@ export async function loadGameLinks(): Promise<GameLinks> {
 // Fired once a save's local rebuild has written new leaderboard and
 // timeline files, so the views holding the old ones fetch again.
 export const LINKS_REBUILT = 'game-links-rebuilt';
+/**
+ * Fired after every save, rebuilt or not: game-links.json changed
+ * either way, and the Copies tab reads it (and groups live) rather than
+ * the built files, so it must never act on the calls from before.
+ */
+export const LINKS_SAVED = 'game-links-saved';
 
 /**
  * Change what two copies are to each other, then let the dev server
@@ -74,6 +80,7 @@ export async function saveGameLink(
     throw new Error((await res.json().catch(() => ({}))).error ?? 'Failed to save link');
   }
   const result = (await res.json()) as GameLinks & { rebuildError: string | null };
+  window.dispatchEvent(new Event(LINKS_SAVED));
   if (!result.rebuildError) window.dispatchEvent(new Event(LINKS_REBUILT));
   return result;
 }
