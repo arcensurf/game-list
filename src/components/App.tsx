@@ -92,6 +92,7 @@ export default function App() {
           <LeaderboardView
             hideDupes={leaderboardFilters.hideDupes}
             completionsOnly={leaderboardFilters.completionsOnly}
+            onOpenManage={import.meta.env.DEV ? () => changeView('manage') : undefined}
           />
         ) : loading ? (
           <p style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '4rem 0' }}>

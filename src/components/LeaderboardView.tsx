@@ -9,7 +9,7 @@ import { PLATFORMS } from '../hooks/useTrophyPicker';
 import LeaderboardGameModal from './LeaderboardGameModal';
 import LampToggle from './LampToggle';
 import type { LeaderboardModalTarget } from './LeaderboardGameModal';
-import DuplicateGroupsOverlay from './DuplicateGroupsOverlay';
+import { requestManagePane } from '../utils/managePane';
 import ScoringInfoModal from './ScoringInfoModal';
 import TimelineInfoModal from './TimelineInfoModal';
 import LeaderboardYears from './LeaderboardYears';
@@ -74,20 +74,21 @@ const RAREST_DISPLAY_LIMIT = 200;
 export default function LeaderboardView({
   hideDupes,
   completionsOnly,
+  onOpenManage,
 }: {
   hideDupes: boolean;
   completionsOnly: boolean;
+  /** Dev-only: switch to Manage (its Copies tab is requested first). */
+  onOpenManage?: () => void;
 }) {
   const { data, loading } = useLeaderboard();
-  // Activated on first search focus or on opening the dev duplicate
-  // review tool — the only two consumers of the game search index —
-  // rather than fetched unconditionally on mount (see the hook).
+  // Activated on first search focus rather than fetched unconditionally
+  // on mount (see the hook).
   const [searchIndexActive, setSearchIndexActive] = useState(false);
   const { games: searchIndex, loading: searchIndexLoading } = useGameSearchIndex(searchIndexActive);
   const [tab, setTab] = useState<Tab>('games');
   const [modalTarget, setModalTarget] = useState<LeaderboardModalTarget | null>(null);
   const [enabledPlatforms, setEnabledPlatforms] = useState<ShardPlatform[]>(readStoredPlatforms);
-  const [groupsOpen, setGroupsOpen] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);
   // Dev-only: lets the loading skeleton and its entrance animation be
   // re-triggered on demand while iterating on them, instead of needing
@@ -150,6 +151,9 @@ export default function LeaderboardView({
     }
     return map;
   }, [data]);
+
+  const modalKey = modalTarget ? dupeKeyByGame.get(`${modalTarget.platform}/${modalTarget.id}`) : undefined;
+  const modalGroup = modalKey ? dupeGroups.get(modalKey) : undefined;
 
   const togglePlatform = (platform: ShardPlatform) => {
     setEnabledPlatforms((prev) => {
@@ -316,16 +320,18 @@ export default function LeaderboardView({
           {/* Dev tools sit top-right of the view, out of the filter row. */}
           {import.meta.env.DEV && devOpen && (
             <div className="leaderboard-dev-tools">
-              {tab === 'games' && (
+              {/* Both tabs a copy call changes: groups on Top Games,
+                  carry-overs on By Year. */}
+              {tab !== 'rarest' && (
                 <button
                   type="button"
                   className="dev-btn"
                   onClick={() => {
-                    setSearchIndexActive(true);
-                    setGroupsOpen(true);
+                    requestManagePane('copies');
+                    onOpenManage?.();
                   }}
                 >
-                  Review duplicates
+                  Copies in Manage
                 </button>
               )}
               <button
@@ -500,20 +506,25 @@ export default function LeaderboardView({
 
       <LeaderboardGameModal
         target={modalTarget}
-        group={modalTarget?.dupeKey ? dupeGroups.get(modalTarget.dupeKey) : undefined}
+        // Looked up fresh rather than from the dupeKey the target was
+        // opened with, so a link saved from inside the window regroups
+        // its tabs once the rebuilt leaderboard lands.
+        group={modalGroup}
         onClose={() => setModalTarget(null)}
+        onEditCopies={
+          import.meta.env.DEV
+            ? (key) => {
+                requestManagePane('copies', key);
+                setModalTarget(null);
+                onOpenManage?.();
+              }
+            : undefined
+        }
       />
       {/* By Year's totals count differently from the rankings (every copy,
           bulk imports left out), so its ? explains that instead. */}
       <ScoringInfoModal open={infoOpen && tab !== 'years'} onClose={() => setInfoOpen(false)} />
       <TimelineInfoModal open={infoOpen && tab === 'years'} onClose={() => setInfoOpen(false)} />
-      {import.meta.env.DEV && (
-        <DuplicateGroupsOverlay
-          open={groupsOpen}
-          onClose={() => setGroupsOpen(false)}
-          searchIndex={searchIndex}
-        />
-      )}
     </div>
   );
 }

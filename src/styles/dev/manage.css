@@ -640,3 +640,175 @@
   color: var(--text-muted);
   white-space: nowrap;
 }
+
+/* ── Copies tab ──
+   Same panes as the Games tab. A row's art is the platform icon, which
+   is square, not a cover; the platforms are the copies it holds. */
+.manage-row-thumb--icon {
+  aspect-ratio: 1;
+  align-self: center;
+}
+
+.copies-row-platforms {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 var(--space-2);
+}
+
+.copies-editor-icon {
+  aspect-ratio: 1;
+  cursor: default;
+}
+
+/* One copy, one line: platform, title, progress, the way out. A note
+   under the title only when something's unusual about it. */
+.copy-row {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.copy-row-title {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.copy-row-note,
+.copy-row-figures {
+  font-family: var(--font-figure);
+  font-size: var(--type-meta);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* One line for a separated copy or a carryover pair, and its action. */
+.copy-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.copy-line-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* A carryover that's set: marked, so it can't be mistaken for the
+   picker under it. */
+.copy-line--sharing .copy-line-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+/* A copy's name: the platform pill the copy rows use, then the detail. */
+.copy-name {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.copy-name-detail {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.copy-line-mark {
+  flex: none;
+  font-family: var(--font-display);
+  font-size: var(--type-label);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: #4ade80;
+}
+
+.copy-carryover-open {
+  align-self: flex-start;
+}
+
+.copy-carryover-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+}
+
+.copy-carryover-add select {
+  flex: 1 1 8rem;
+  min-width: 0;
+  font-family: var(--font-figure);
+  font-size: var(--type-meta);
+  color: var(--text);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: var(--space-1) var(--space-2);
+}
+
+/* Finding a copy to add (AddCopySearch), and the line saying what the
+   last save did. */
+.copy-status {
+  margin: 0;
+  font-size: var(--type-meta);
+  color: var(--text-muted);
+}
+
+.copy-add {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.copy-add-search {
+  padding: 0.45rem 0.65rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--font-figure);
+  font-size: var(--type-meta);
+  outline: none;
+}
+
+.copy-add-search:focus {
+  border-color: var(--accent);
+}
+
+.copy-add-result {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-2);
+  text-align: left;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.copy-add-result:not(:disabled):hover {
+  border-color: var(--accent);
+}
+
+.copy-add-platform {
+  flex: none;
+  width: 3.5rem;
+}
+
+.copy-add-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.copy-add-count {
+  color: var(--text-muted);
+  font-family: var(--font-figure);
+  font-variant-numeric: tabular-nums;
+}

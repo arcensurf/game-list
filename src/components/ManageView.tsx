@@ -8,14 +8,19 @@ import CoverPicker from './CoverPicker';
 import LampToggle from './LampToggle';
 import ManageEditor from './ManageEditor';
 import ManageRow from './ManageRow';
+import ManageCopies from './ManageCopies';
+import { takeManagePane, type ManagePane } from '../utils/managePane';
 
 // Dev-only. Everything that edits games.json lives here, so the public
 // views render in local dev exactly as they do on the deployed site.
 export default function ManageView({ games }: { games: GameWithCover[] }) {
   const dirtyRef = useRef(false);
   const [coverPickerOpen, setCoverPickerOpen] = useState(false);
-  // The list pane swaps to the backlog queue; the editor stays beside it.
-  const [ranking, setRanking] = useState(false);
+  // The list pane swaps to the backlog queue, with the editor staying
+  // beside it; or the whole view swaps to Copies, which has its own.
+  const [request] = useState(takeManagePane);
+  const [pane, setPane] = useState<ManagePane>(request.pane);
+  const ranking = pane === 'rank';
   // A game being added: the editor shows a blank form for it, starting
   // on the list it'll most likely go on (the lineup, while ranking).
   const [draft, setDraft] = useState<GameStatus | null>(null);
@@ -29,7 +34,7 @@ export default function ManageView({ games }: { games: GameWithCover[] }) {
   const searchRef = useRef<HTMLInputElement>(null);
   const list = useManageList(games, {
     canLeave,
-    keysEnabled: !coverPickerOpen && !ranking,
+    keysEnabled: !coverPickerOpen && pane === 'games',
     searchRef,
   });
   const { selected, selectedTitle, forceSelect } = list;
@@ -77,27 +82,41 @@ export default function ManageView({ games }: { games: GameWithCover[] }) {
     [forceSelect],
   );
 
+  // What the pane is: the library to search and filter, the backlog
+  // queue, or Copies. Search and filter are kept while ranking, so
+  // coming back puts you where you were.
+  const modes = (
+    <div className="manage-modes" role="tablist" aria-label="Pane">
+      {(
+        [
+          ['games', 'Games'],
+          ['rank', 'Rank lineup'],
+          ['copies', 'Copies'],
+        ] as const
+      ).map(([id, label]) => (
+        <button
+          key={id}
+          type="button"
+          role="tab"
+          aria-selected={pane === id}
+          className={`lit-tab${pane === id ? ' lit-tab--active' : ''}`}
+          onClick={() => {
+            if (id !== 'copies' || canLeave()) setPane(id);
+          }}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+
+  if (pane === 'copies') return <ManageCopies modes={modes} focus={request.focus} />;
+
   return (
     <div className="manage">
       <div className="manage-list-pane">
         <div className="manage-toolbar">
-          {/* What the pane is: the library to search and filter, or the
-              backlog queue. Search and filter are kept while ranking, so
-              coming back puts you where you were. */}
-          <div className="manage-modes" role="tablist" aria-label="Pane">
-            {([false, true] as const).map((rank) => (
-              <button
-                key={String(rank)}
-                type="button"
-                role="tab"
-                aria-selected={ranking === rank}
-                className={`lit-tab${ranking === rank ? ' lit-tab--active' : ''}`}
-                onClick={() => setRanking(rank)}
-              >
-                {rank ? 'Rank lineup' : 'Games'}
-              </button>
-            ))}
-          </div>
+          {modes}
           {!ranking && (
             <input
               ref={searchRef}

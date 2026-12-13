@@ -538,3 +538,9 @@
   --lamp-size: 0.6rem;
   flex-shrink: 0;
 }
+
+/* The game window's one dev control, under its copy tabs: a way into
+   Manage's Copies tab for the copy on screen. */
+.leaderboard-modal-dev {
+  padding: 0 var(--space-4) var(--space-2);
+}

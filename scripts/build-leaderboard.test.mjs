@@ -12,7 +12,7 @@ const DATA_DIR = mkdtempSync(join(tmpdir(), 'leaderboard-test-'));
 mkdirSync(join(DATA_DIR, 'overrides'), { recursive: true });
 process.env.DATA_DIR = DATA_DIR;
 
-const { assignDupeKeys, normalizeTitle, topPerPlatform, weightedCompletion } = await import(
+const { assignDupeKeys, normalizeTitle, shippedGames, topPerPlatform, weightedCompletion } = await import(
   './build-leaderboard.mjs'
 );
 
@@ -157,6 +157,40 @@ describe('topPerPlatform', () => {
 
   it('drops platforms it has never seen', () => {
     expect(topPerPlatform([], 10)).toEqual([]);
+  });
+});
+
+describe('shippedGames', () => {
+  const g = (platform, id, over = {}) => ({ platform, id, earned: 1, total: 10, dupeKey: null, ...over });
+
+  it('ships every copy of a game whose best copy makes the cut', () => {
+    const all = [
+      g('psn', 'p5r', { earned: 10, dupeKey: 'p5r' }),
+      g('steam', 'a'),
+      g('steam', 'b'),
+      g('steam', 'p5r', { dupeKey: 'p5r' }),
+    ];
+    expect(shippedGames(all, 2).map((r) => `${r.platform}/${r.id}`)).toEqual([
+      'steam/a',
+      'steam/b',
+      'steam/p5r',
+      'psn/p5r',
+    ]);
+  });
+
+  it('still cuts a grouped game when no copy makes it', () => {
+    const all = [
+      g('steam', 'a'),
+      g('steam', 'b', { dupeKey: 'x' }),
+      g('psn', 'c'),
+      g('psn', 'd', { dupeKey: 'x' }),
+    ];
+    expect(shippedGames(all, 1).map((r) => r.id)).toEqual(['a', 'c']);
+  });
+
+  it('keeps completions past the cut', () => {
+    const all = [g('steam', 'a'), g('steam', 'b', { earned: 10 })];
+    expect(shippedGames(all, 1).map((r) => r.id)).toEqual(['a', 'b']);
   });
 });
 

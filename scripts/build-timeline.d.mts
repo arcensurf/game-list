@@ -37,3 +37,8 @@ export interface RarestCandidate {
 export function pickRarestDiverse<T extends RarestCandidate>(candidates: T[], limit: number): T[];
 
 export function computeTimelineData(): { months: unknown[]; years: unknown[] };
+
+/** For one carryover set: which copy each achievement counts on (its earliest unlock). */
+export function carryoverWinners(
+  copies: { key: string; unlocks: { name: string; ms: number }[] }[],
+): Map<string, string>;

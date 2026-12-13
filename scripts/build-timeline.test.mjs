@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { bestCopies, pickRarestDiverse, rollup, roundPlatforms } from './build-timeline.mjs';
+import { bestCopies, carryoverWinners, pickRarestDiverse, rollup, roundPlatforms } from './build-timeline.mjs';
 
 const cand = (gameId, rarity, platform = 'psn') => ({ platform, gameId, rarity });
 
@@ -133,5 +133,23 @@ describe('roundPlatforms', () => {
     expect(roundPlatforms({ psn: { count: 1, score: 1, extra: 'x' } })).toEqual({
       psn: { count: 1, score: 1 },
     });
+  });
+});
+
+describe('carryoverWinners', () => {
+  it('counts each achievement on the copy that earned it first, whichever way round', () => {
+    const winners = carryoverWinners([
+      { key: 'psn/ps4', unlocks: [{ name: 'A', ms: 1 }, { name: 'B', ms: 50 }] },
+      { key: 'psn/ps5', unlocks: [{ name: 'A', ms: 10 }, { name: 'B', ms: 20 }, { name: 'DLC', ms: 30 }] },
+    ]);
+    expect(Object.fromEntries(winners)).toEqual({ A: 'psn/ps4', B: 'psn/ps5', DLC: 'psn/ps5' });
+  });
+
+  it('breaks a same-moment tie by key, so it still counts once', () => {
+    const winners = carryoverWinners([
+      { key: 'steam/2', unlocks: [{ name: 'A', ms: 5 }] },
+      { key: 'psn/1', unlocks: [{ name: 'A', ms: 5 }] },
+    ]);
+    expect(winners.get('A')).toBe('psn/1');
   });
 });

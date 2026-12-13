@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
-import { computeLeaderboardData } from './build-leaderboard.mjs';
+import { computeLeaderboardData, readGameLinks } from './build-leaderboard.mjs';
 
 // Precomputes achievement activity over time — monthly totals and a
 // per-year rollup — from the same achievements.json + shards that
@@ -24,34 +24,35 @@ const SCORE_CAP = 100;
 const TOP_GAMES_PER_YEAR = 10;
 const RAREST_PER_YEAR = 3;
 
-// Manual, one-off corrections for games where a platform's earnedAt
-// dates are known to be wrong for timeline purposes — not a general
-// cross-platform dedup rule (the dupeKey best-single-copy-per-year
-// logic below already handles the normal "same game earned twice"
-// case). An achievement only counts on the "imported" side if its name
-// wasn't already earned (at or before that date) on the source.
-//
-// Vampire Survivors: the PSN copy is the real 2024 playthrough; the
-// Steam copy was bulk-imported from it in 2025, so Steam's earned dates
-// reflect the import, not when the achievement was actually unlocked.
-//
-// Final Fantasy VII Remake: two PSN copies of the same game — the 2020
-// PS4 original and the 2021 Intergrade re-release, which re-grants every
-// trophy already earned when you carry the save over. The Intergrade
-// copy's June 2021 opener is 46 trophies in 46 seconds, all of them
-// already earned on the PS4 copy in 2020, and the same echo repeats
-// after the 2023 PS4 session. Intergrade-only trophies (the Yuffie DLC,
-// the later hard-mode grind) have no PS4 counterpart and still count.
-const IMPORT_OVERRIDES = [
-  {
-    imported: { platform: 'steam', id: '1794680' },
-    source: { platform: 'psn', id: 'NPWR42963_00' },
-  },
-  {
-    imported: { platform: 'psn', id: 'NPWR22029_00' },
-    source: { platform: 'psn', id: 'NPWR18853_00' },
-  },
-];
+// Carryover: copies of one game that share achievements, because a save
+// or a re-release carried them across — the `carryover` pairs in
+// overrides/game-links.json (see readGameLinks in build-leaderboard.mjs).
+// The receiving copy re-stamps every carried achievement with the date
+// of the carry, so within a carryover set each achievement counts once,
+// on its earliest unlock; whatever only one copy has (DLC, a later
+// grind) counts as normal. Not a general cross-platform dedup rule: a
+// genuine replay on another copy isn't carryover and counts in full.
+// The two that prompted it: Vampire Survivors, whose Steam copy was
+// bulk-imported from the 2024 PSN playthrough in 2025; and Final
+// Fantasy VII Remake, whose Intergrade re-release re-granted every PS4
+// trophy — 46 in 46 seconds — when the save carried over.
+
+/**
+ * For one carryover set, which copy each achievement counts on: the
+ * copy that earned it first (ties go to the lower key, so a same-second
+ * pair still counts exactly once). `copies` is [{ key, unlocks: [{ name,
+ * ms }] }]; returns Map<name, key>.
+ */
+export function carryoverWinners(copies) {
+  const best = new Map();
+  for (const { key, unlocks } of copies) {
+    for (const { name, ms } of unlocks) {
+      const cur = best.get(name);
+      if (!cur || ms < cur.ms || (ms === cur.ms && key < cur.key)) best.set(name, { ms, key });
+    }
+  }
+  return new Map([...best].map(([name, { key }]) => [name, key]));
+}
 
 export function achievementScore(rarity) {
   if (typeof rarity !== 'number' || rarity <= 0) return null;
@@ -144,40 +145,25 @@ export function pickRarestDiverse(candidates, limit) {
   return result;
 }
 
-// Map of earned achievement name -> earliest earnedAt (ms) for one
-// shard, used to look up the IMPORT_OVERRIDES source game.
-function loadEarnedNameDates(platform, id) {
+// Earned achievements with a usable date, for one shard.
+function loadUnlocks(platform, id) {
   const shardPath = resolve(dataDir, 'achievements', platform, `${id}.json`);
-  if (!existsSync(shardPath)) return new Map();
+  if (!existsSync(shardPath)) return [];
   let shard;
   try {
     shard = JSON.parse(readFileSync(shardPath, 'utf8'));
   } catch {
-    return new Map();
+    return [];
   }
-  const byName = new Map();
-  for (const a of shard.achievements ?? []) {
-    if (!a.earned || !a.earnedAt) continue;
-    const ms = Date.parse(a.earnedAt);
-    if (Number.isNaN(ms)) continue;
-    const existing = byName.get(a.name);
-    if (existing === undefined || ms < existing) byName.set(a.name, ms);
-  }
-  return byName;
+  return (shard.achievements ?? [])
+    .filter((a) => a.earned && a.earnedAt && !Number.isNaN(Date.parse(a.earnedAt)))
+    .map((a) => ({ name: a.name, ms: Date.parse(a.earnedAt) }));
 }
 
 export function computeTimelineData() {
   const summary = JSON.parse(readFileSync(achievementsPath, 'utf8'));
   const monthMap = new Map();
   const yearMap = new Map();
-
-  const importSourceDates = new Map(); // `${platform}/${id}` -> Map<name, ms>
-  for (const { imported, source } of IMPORT_OVERRIDES) {
-    importSourceDates.set(
-      `${imported.platform}/${imported.id}`,
-      loadEarnedNameDates(source.platform, source.id),
-    );
-  }
 
   // Same title-normalized + game-links.json grouping the leaderboard's
   // "Hide duplicates" toggle uses, applied to the per-year rankings —
@@ -186,6 +172,32 @@ export function computeTimelineData() {
   const dupeKeyByGame = new Map();
   for (const g of computeLeaderboardData().games) {
     if (g.dupeKey) dupeKeyByGame.set(`${g.platform}/${g.id}`, g.dupeKey);
+  }
+
+  // Carryover sets: pairs joined into sets (a chain PS4 → PS5 → Steam is
+  // one set), and only between copies of the same game. Then, per copy,
+  // which achievements it's the counting copy for.
+  const carrySet = new Map(); // copy key -> set id
+  const setMembers = new Map(); // set id -> copy keys
+  for (const [a, b] of readGameLinks().carryover) {
+    if (!dupeKeyByGame.get(a) || dupeKeyByGame.get(a) !== dupeKeyByGame.get(b)) continue;
+    const ia = carrySet.get(a) ?? a;
+    const ib = carrySet.get(b) ?? b;
+    const merged = new Set([...(setMembers.get(ia) ?? [a]), ...(setMembers.get(ib) ?? [b])]);
+    setMembers.delete(ia);
+    setMembers.delete(ib);
+    setMembers.set(ia, merged);
+    for (const k of merged) carrySet.set(k, ia);
+  }
+  const carryWinner = new Map(); // copy key -> Map<name, counting copy key>
+  for (const keys of setMembers.values()) {
+    const winners = carryoverWinners(
+      [...keys].map((key) => {
+        const [platform, ...rest] = key.split('/');
+        return { key, unlocks: loadUnlocks(platform, rest.join('/')) };
+      }),
+    );
+    for (const key of keys) carryWinner.set(key, winners);
   }
 
   // Read straight from the leaderboard's own tint cache rather than
@@ -228,7 +240,6 @@ export function computeTimelineData() {
       const entry = summary[platform]?.[id];
       const title = entry?.title ?? shard.title ?? id;
       const icon = entry?.icon ?? null;
-      const sourceDates = importSourceDates.get(`${platform}/${id}`);
       const gameKey = `${platform}/${id}`;
       const isFullyComplete = entry != null && entry.total > 0 && entry.earned === entry.total;
       let completionMs = -Infinity;
@@ -243,14 +254,10 @@ export function computeTimelineData() {
         const date = new Date(a.earnedAt);
         if (Number.isNaN(date.getTime())) continue;
 
-        // IMPORT_OVERRIDES: this achievement was already earned on the
-        // designated source platform at or before this date, so it's a
-        // re-appearance from an import/sync, not a new unlock — skip it
-        // entirely rather than double-count the same trophy.
-        if (sourceDates) {
-          const sourceMs = sourceDates.get(a.name);
-          if (sourceMs !== undefined && sourceMs <= date.getTime()) continue;
-        }
+        // Carryover: another copy in the set earned this first, so this
+        // unlock is the carry's re-stamp, not a new one.
+        const winner = carryWinner.get(gameKey)?.get(a.name);
+        if (winner && winner !== gameKey) continue;
 
         const pts = achievementScore(a.rarity) ?? 0;
         const monthKey = `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;

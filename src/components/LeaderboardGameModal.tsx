@@ -25,6 +25,7 @@ export default function LeaderboardGameModal({
   target,
   group,
   onClose,
+  onEditCopies,
 }: {
   target: LeaderboardModalTarget | null;
   // Every member of target's dupe group (including target itself),
@@ -34,6 +35,8 @@ export default function LeaderboardGameModal({
   // now. Omitted/undefined when target has no group.
   group?: LeaderboardGame[];
   onClose: () => void;
+  // Dev-only: open the copy on screen in Manage's Copies tab.
+  onEditCopies?: (key: string) => void;
 }) {
   // Which member of the group is currently shown — resets to `target`
   // itself whenever the modal is (re)opened for a different game.
@@ -154,6 +157,20 @@ export default function LeaderboardGameModal({
                 </button>
               );
             })}
+          </div>
+        )}
+
+        {/* Which copies count as this game is answered in Manage, not
+            here: one editor for it, with room to show the whole game. */}
+        {import.meta.env.DEV && onEditCopies && (
+          <div className="leaderboard-modal-dev">
+            <button
+              type="button"
+              className="dev-btn"
+              onClick={() => onEditCopies(`${shown.platform}/${shown.id}`)}
+            >
+              Edit copies
+            </button>
           </div>
         )}
 

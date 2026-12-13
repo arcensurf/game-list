@@ -6,8 +6,12 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, unlinkSync, statSyn
 import { resolve, extname, basename } from 'path';
 import { readdirSync } from 'fs';
 import { pathToFileURL } from 'url';
+import { execFile } from 'child_process';
+import { promisify } from 'util';
 import { config } from 'dotenv';
 import { createDataSync } from './dev-data-sync';
+
+const execFileAsync = promisify(execFile);
 
 function slugify(title: string): string {
   return title
@@ -244,9 +248,10 @@ export default function devApiPlugin(): Plugin {
   // files — the picker needs to know every ban up front to filter its
   // pool, and it can't fetch 657 per-game files to find out.
   const bannedPath = resolve(overridesDir, 'banned.json');
-  // Manual corrections to the leaderboard's cross-platform duplicate
-  // grouping (see assignDupeKeys in scripts/build-leaderboard.mjs) —
-  // one flat file, same shape/lifecycle as bannedPath above.
+  // Every call about which copies are the same game, and which share
+  // achievements through a carryover (see readGameLinks in
+  // scripts/build-leaderboard.mjs) — one flat file, same shape/lifecycle
+  // as bannedPath above.
   const gameLinksPath = resolve(overridesDir, 'game-links.json');
 
   // Whether this computer's data matches live (dev-data-sync.ts). Built
@@ -1236,10 +1241,13 @@ export default function devApiPlugin(): Plugin {
           // pair from whichever list it's currently in.
           if (req.url === '/api/game-links') {
             const body = JSON.parse(await parseBody(req));
+            // Every action is on an unordered pair. merge = same game,
+            // split = separate, null = neither (title matching decides),
+            // carryover / uncarryover = the two share achievements or not.
             const { a, b, action } = body as {
               a: { platform: string; id: string };
               b: { platform: string; id: string };
-              action: 'merge' | 'split' | null;
+              action: 'merge' | 'split' | 'carryover' | 'uncarryover' | null;
             };
 
             const validMember = (m: { platform?: string; id?: string }) =>
@@ -1250,33 +1258,65 @@ export default function devApiPlugin(): Plugin {
               return;
             }
 
+            type Pair = [string, string];
             const keyA = `${a.platform}/${a.id}`;
             const keyB = `${b.platform}/${b.id}`;
-            const pairKey: [string, string] = keyA < keyB ? [keyA, keyB] : [keyB, keyA];
+            const pairKey: Pair = keyA < keyB ? [keyA, keyB] : [keyB, keyA];
+            const samePair = (p: Pair) => p[0] === pairKey[0] && p[1] === pairKey[1];
 
             const store = existsSync(gameLinksPath)
-              ? readJson(gameLinksPath) as { merges?: [string, string][]; splits?: [string, string][] }
+              ? readJson(gameLinksPath) as { merges?: Pair[]; splits?: Pair[]; carryover?: Pair[] }
               : {};
-            const samePair = (p: [string, string]) => p[0] === pairKey[0] && p[1] === pairKey[1];
-            let merges = (store.merges ?? []).filter((p) => !samePair(p));
-            let splits = (store.splits ?? []).filter((p) => !samePair(p));
+            let merges = store.merges ?? [];
+            let splits = store.splits ?? [];
+            let carryover = store.carryover ?? [];
 
-            if (action === 'merge') merges.push(pairKey);
-            else if (action === 'split') splits.push(pairKey);
+            if (action === 'carryover' || action === 'uncarryover') {
+              carryover = carryover.filter((p) => !samePair(p));
+              if (action === 'carryover') carryover.push(pairKey);
+            } else {
+              merges = merges.filter((p) => !samePair(p));
+              splits = splits.filter((p) => !samePair(p));
+              if (action === 'merge') merges.push(pairKey);
+              if (action === 'split') {
+                splits.push(pairKey);
+                // Copies that aren't the same game can't share achievements.
+                carryover = carryover.filter((p) => !samePair(p));
+              }
+            }
 
-            if (merges.length === 0 && splits.length === 0) {
+            const byPair = (x: Pair, y: Pair) => (x[0] + x[1]).localeCompare(y[0] + y[1]);
+            if (merges.length === 0 && splits.length === 0 && carryover.length === 0) {
               if (existsSync(gameLinksPath)) unlinkSync(gameLinksPath);
             } else {
               if (!existsSync(overridesDir)) mkdirSync(overridesDir, { recursive: true });
               // Sorted so the committed file has a stable order and a
               // single link is a one-line diff.
-              merges = merges.sort((x, y) => (x[0] + x[1]).localeCompare(y[0] + y[1]));
-              splits = splits.sort((x, y) => (x[0] + x[1]).localeCompare(y[0] + y[1]));
-              writeJson(gameLinksPath, { merges, splits });
+              merges = merges.sort(byPair);
+              splits = splits.sort(byPair);
+              carryover = carryover.sort(byPair);
+              writeJson(gameLinksPath, { merges, splits, carryover });
+            }
+
+            // Rebuild the leaderboard and By Year locally, so the change
+            // shows now rather than after the next nightly. Separate
+            // processes, not imports: an imported module would be cached
+            // and these read the files fresh each run. Warm, both take a
+            // fraction of a second; a game shipping for the first time
+            // can add a few seconds while its cover tint resolves. A
+            // failed rebuild doesn't undo the save — the next one, or the
+            // nightly, picks it up.
+            let rebuildError: string | null = null;
+            try {
+              for (const script of ['build-leaderboard.mjs', 'build-timeline.mjs']) {
+                await execFileAsync(process.execPath, [resolve(root, 'scripts', script)], { cwd: root });
+              }
+            } catch (err) {
+              rebuildError = err instanceof Error ? err.message : String(err);
             }
 
             res.writeHead(200, { 'Content-Type': 'application/json' });
-            res.end(JSON.stringify({ ok: true, merges, splits }));
+            res.end(JSON.stringify({ ok: true, merges, splits, carryover, rebuildError }));
             return;
           }
 

@@ -69,6 +69,32 @@ function makeUnionFind(keys) {
   return { find, union };
 }
 
+// Every human call about which copies are which, from
+// public/data/overrides/game-links.json, all edited in Manage's Copies
+// tab. Two separate questions:
+//   Same or separate — which copies are one game (assignDupeKeys):
+//     merges  — [a, b] pairs you've said are the same game
+//     splits  — [a, b] pairs you've said aren't, however alike the titles
+//     Everything else is separate unless its title matches.
+//   Carryover — which copies of one game share achievements, because a
+//     save or a re-release carried them across (build-timeline.mjs):
+//     carryover — [a, b] pairs; By Year counts each achievement once,
+//     on its earliest unlock across the pair. Only meaningful within a
+//     game: a pair whose copies aren't grouped is ignored.
+// Every pair is sorted.
+export function readGameLinks() {
+  const empty = { merges: [], splits: [], carryover: [] };
+  if (!existsSync(gameLinksPath)) return empty;
+  try {
+    const links = JSON.parse(readFileSync(gameLinksPath, 'utf8'));
+    return { merges: links.merges ?? [], splits: links.splits ?? [], carryover: links.carryover ?? [] };
+  } catch {
+    // Malformed override file: proceed with title-matching alone
+    // rather than failing the whole nightly build over it.
+    return empty;
+  }
+}
+
 // Games played on more than one platform (or under more than one ID on
 // the same platform — e.g. a disc release and its GFWL/Steam re-listing)
 // show up as separate rows with separate scores. Grouping them lets the
@@ -85,17 +111,9 @@ export function assignDupeKeys(games) {
   const byKey = new Map(games.map((g) => [keyOf(g), g]));
   const keys = games.map(keyOf);
 
-  let links = { merges: [], splits: [] };
-  if (existsSync(gameLinksPath)) {
-    try {
-      links = JSON.parse(readFileSync(gameLinksPath, 'utf8'));
-    } catch {
-      // Malformed override file: proceed with title-matching alone
-      // rather than failing the whole nightly build over it.
-    }
-  }
+  const links = readGameLinks();
   const splitPairs = new Set(
-    (links.splits ?? []).map(([a, b]) => [a, b].sort().join('|')),
+    links.splits.map(([a, b]) => [a, b].sort().join('|')),
   );
 
   const uf = makeUnionFind(keys);
@@ -119,7 +137,7 @@ export function assignDupeKeys(games) {
 
   // Manual merges always win, even over a split on the same pair — a
   // merge is a deliberate, more specific action than a split.
-  for (const [a, b] of links.merges ?? []) {
+  for (const [a, b] of links.merges) {
     if (byKey.has(a) && byKey.has(b)) uf.union(a, b);
   }
 
@@ -163,6 +181,22 @@ export function topPerPlatform(rows, limit, keep) {
     if (ranked) counts.set(row.platform, (counts.get(row.platform) ?? 0) + 1);
   }
   return PLATFORMS.flatMap((p) => byPlatform.get(p) ?? []);
+}
+
+// What ships: each platform's top N, plus two kinds of row that ride
+// along past the cap. Completions, because the "completions only"
+// filter is meant to be the whole trophy case — a short game with
+// common achievements needn't clear the cut on score. And every other
+// copy of a game that ships, because the game window builds its copy
+// tabs from the shipped rows: a 1-trophy Steam copy of a game finished
+// on PSN never makes Steam's top 100, and without this its tab would
+// vanish even though assignDupeKeys grouped it. Neither kind shows up
+// as an extra leaderboard row — the view re-slices to its own cap.
+export function shippedGames(games, limit) {
+  const completed = (g) => g.earned === g.total;
+  const ranked = topPerPlatform(games, limit, completed);
+  const shippedGroups = new Set(ranked.map((g) => g.dupeKey).filter(Boolean));
+  return topPerPlatform(games, limit, (g) => completed(g) || shippedGroups.has(g.dupeKey));
 }
 
 export function achievementScore(rarity) {
@@ -410,12 +444,7 @@ async function main() {
 
   const output = {
     updatedAt: new Date().toISOString(),
-    // Completions ride along past the cap: the leaderboard's
-    // "completions only" filter is meant to be the whole trophy case,
-    // and every 100% game currently clears the cut on score alone —
-    // but a short game with common achievements needn't, and a filter
-    // that silently drops one is worse than no filter.
-    games: topPerPlatform(games, GAMES_LIMIT_PER_PLATFORM, (g) => g.earned === g.total),
+    games: shippedGames(games, GAMES_LIMIT_PER_PLATFORM),
     rarestAchievements: topPerPlatform(rarestAchievements, RAREST_LIMIT_PER_PLATFORM),
   };
 

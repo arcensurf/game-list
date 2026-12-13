@@ -31,6 +31,11 @@ export function topPerPlatform<T extends { platform: string }>(
   keep?: (row: T) => boolean,
 ): T[];
 
+/** Each platform's top `limit`, plus completions and every other copy of a shipped game. */
+export function shippedGames<
+  T extends { platform: string; earned: number; total: number; dupeKey?: string | null },
+>(games: T[], limit: number): T[];
+
 export function computeLeaderboardData(): {
   games: unknown[];
   rarestAchievements: unknown[];
