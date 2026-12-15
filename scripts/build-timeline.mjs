@@ -55,7 +55,7 @@ export function carryoverWinners(copies) {
 }
 
 export function achievementScore(rarity) {
-  if (typeof rarity !== 'number' || rarity <= 0) return null;
+  if (typeof rarity !== 'number' || rarity <= 0) return BASE_POINTS;
   return Math.min(BASE_POINTS * Math.sqrt(100 / rarity), SCORE_CAP);
 }
 
@@ -259,7 +259,7 @@ export function computeTimelineData() {
         const winner = carryWinner.get(gameKey)?.get(a.name);
         if (winner && winner !== gameKey) continue;
 
-        const pts = achievementScore(a.rarity) ?? 0;
+        const pts = achievementScore(a.rarity);
         const monthKey = `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;
         const year = date.getUTCFullYear();
 

@@ -20,18 +20,18 @@ describe('achievementScore', () => {
 
   it('is monotonically decreasing in rarity', () => {
     const rarities = [1, 2, 5, 10, 25, 50, 100];
-    const scores = rarities.map((r) => achievementScore(r)!);
+    const scores = rarities.map((r) => achievementScore(r));
     for (let i = 1; i < scores.length; i++) {
       expect(scores[i]).toBeLessThan(scores[i - 1]);
     }
   });
 
-  it('returns null for missing or non-positive rarity', () => {
-    expect(achievementScore(null)).toBeNull();
-    expect(achievementScore(undefined)).toBeNull();
-    expect(achievementScore(0)).toBeNull();
-    expect(achievementScore(-5)).toBeNull();
+  it('scores the 10-point minimum for missing or non-positive rarity', () => {
+    expect(achievementScore(null)).toBe(10);
+    expect(achievementScore(undefined)).toBe(10);
+    expect(achievementScore(0)).toBe(10);
+    expect(achievementScore(-5)).toBe(10);
     // Steam games with no public stats surface rarity as a non-number.
-    expect(achievementScore('12' as unknown as number)).toBeNull();
+    expect(achievementScore('12' as unknown as number)).toBe(10);
   });
 });

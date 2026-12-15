@@ -53,8 +53,8 @@ export function buildGameScoreContext(
 
   const earned = achievements.filter((a) => a.earned);
   const earnedWeight = earned.reduce((sum, a) => sum + weightOf(a), 0);
-  const rawScoreEarned = earned.reduce((sum, a) => sum + (achievementScore(a.rarity) ?? 0), 0);
-  const rawScoreAll = achievements.reduce((sum, a) => sum + (achievementScore(a.rarity) ?? 0), 0);
+  const rawScoreEarned = earned.reduce((sum, a) => sum + achievementScore(a.rarity), 0);
+  const rawScoreAll = achievements.reduce((sum, a) => sum + achievementScore(a.rarity), 0);
 
   // A zero-weight achievement (an xbox/ra entry worth 0 points) adds
   // nothing to either side of this ratio, so a game whose every unearned
@@ -94,10 +94,8 @@ export interface UnearnedProjection {
 export function projectUnearned(
   ctx: GameScoreContext,
   achievement: AchievementEntry,
-): UnearnedProjection | null {
+): UnearnedProjection {
   const raw = achievementScore(achievement.rarity);
-  if (raw == null) return null;
-
   const newCompletion = (ctx.earnedWeight + ctx.weightOf(achievement)) / ctx.totalWeight;
   return {
     ownValue: raw * newCompletion,

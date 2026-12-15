@@ -8,7 +8,7 @@ export type ScriptPlatform = 'steam' | 'psn' | 'xbox' | 'ra';
 
 export function normalizeTitle(title: string): string;
 
-export function achievementScore(rarity: unknown): number | null;
+export function achievementScore(rarity: unknown): number;
 
 export function weightedCompletion(
   platform: ScriptPlatform,

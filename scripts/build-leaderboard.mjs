@@ -23,6 +23,12 @@ import { fileURLToPath, pathToFileURL } from 'url';
 // less than clearing the achievements that were actually worth more.
 // Steam publishes no such weighting, so its completion stays flat
 // earned/total.
+//
+// An achievement with no published rarity scores the 10-pt minimum, not
+// nothing: Steam can take a while to rate newly added achievements, and
+// they already count against completion, so scoring them zero made a
+// game's score sink for earning them. The real value replaces the floor
+// on the first build after the rarity arrives.
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const dataDir = process.env.DATA_DIR
   ? resolve(process.env.DATA_DIR)
@@ -200,7 +206,7 @@ export function shippedGames(games, limit) {
 }
 
 export function achievementScore(rarity) {
-  if (typeof rarity !== 'number' || rarity <= 0) return null;
+  if (typeof rarity !== 'number' || rarity <= 0) return BASE_POINTS;
   return Math.min(BASE_POINTS * Math.sqrt(100 / rarity), SCORE_CAP);
 }
 
@@ -264,9 +270,10 @@ export function computeLeaderboardData() {
       let rawScore = 0;
       for (const a of all) {
         if (!a.earned) continue;
-        const pts = achievementScore(a.rarity);
-        if (pts != null) rawScore += pts;
-        if (pts != null && typeof a.rarity === 'number') {
+        rawScore += achievementScore(a.rarity);
+        // The floor is a score, not a rarity: an unrated achievement has
+        // nothing to rank by here.
+        if (typeof a.rarity === 'number' && a.rarity > 0) {
           rarestAchievements.push({
             platform,
             gameId: id,

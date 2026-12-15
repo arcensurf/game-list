@@ -102,17 +102,18 @@ describe('buildGameScoreContext', () => {
     expect(ctx.maxScore).toBeCloseTo(130, 10);
   });
 
-  it('treats an achievement with no rarity as worth zero score', () => {
+  it('scores an achievement with no rarity at the 10-point minimum', () => {
     const ctx = buildGameScoreContext('steam', [ach({ rarity: null, earned: true })])!;
-    expect(ctx.rawScoreEarned).toBe(0);
-    expect(ctx.maxScore).toBe(0);
+    expect(ctx.rawScoreEarned).toBe(10);
+    expect(ctx.maxScore).toBe(10);
   });
 });
 
 describe('projectUnearned', () => {
-  it('returns null when the achievement has no rarity to score', () => {
-    const ctx = buildGameScoreContext('steam', [ach({ rarity: 50 })])!;
-    expect(projectUnearned(ctx, ach({ rarity: null }))).toBeNull();
+  it('projects the 10-point minimum when the achievement has no rarity', () => {
+    const target = ach({ rarity: null });
+    const ctx = buildGameScoreContext('steam', [target])!;
+    expect(projectUnearned(ctx, target).ownValue).toBe(10);
   });
 
   it('values an achievement at the completion rate earning it would produce', () => {
@@ -120,7 +121,7 @@ describe('projectUnearned', () => {
     const ctx = buildGameScoreContext('steam', [ach({ earned: true }), target, ach(), ach()])!;
     expect(ctx.completion).toBe(0.25);
     // Earning it takes completion 0.25 -> 0.5, so it lands worth 50 * 0.5.
-    expect(projectUnearned(ctx, target)!.ownValue).toBeCloseTo(25, 10);
+    expect(projectUnearned(ctx, target).ownValue).toBeCloseTo(25, 10);
   });
 
   it('reports the completion it would add as its share of the game', () => {
@@ -131,21 +132,21 @@ describe('projectUnearned', () => {
       ach({ type: 'bronze' }), // 15
     ])!;
     // Weight 90 of a 120-point game.
-    expect(projectUnearned(ctx, target)!.completionDeltaPercent).toBeCloseTo(75, 10);
+    expect(projectUnearned(ctx, target).completionDeltaPercent).toBeCloseTo(75, 10);
   });
 
   it('values a rarer achievement above a common one in the same game', () => {
     const rare = ach({ rarity: 1 });
     const common = ach({ rarity: 90 });
     const ctx = buildGameScoreContext('steam', [ach({ earned: true }), rare, common])!;
-    expect(projectUnearned(ctx, rare)!.ownValue).toBeGreaterThan(
-      projectUnearned(ctx, common)!.ownValue,
+    expect(projectUnearned(ctx, rare).ownValue).toBeGreaterThan(
+      projectUnearned(ctx, common).ownValue,
     );
   });
 
   it('never projects an own-value above the achievement raw score', () => {
     const target = ach({ rarity: 1 });
     const ctx = buildGameScoreContext('steam', [ach({ earned: true }), target])!;
-    expect(projectUnearned(ctx, target)!.ownValue).toBeLessThanOrEqual(achievementScore(1)!);
+    expect(projectUnearned(ctx, target).ownValue).toBeLessThanOrEqual(achievementScore(1));
   });
 });

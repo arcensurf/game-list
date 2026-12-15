@@ -1,6 +1,6 @@
 // See the note in build-leaderboard.d.mts — hand-written types covering
 // only the exports the tests reach for.
-export function achievementScore(rarity: unknown): number | null;
+export function achievementScore(rarity: unknown): number;
 
 export interface PlatformTally {
   count: number;

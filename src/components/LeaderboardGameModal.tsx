@@ -177,9 +177,9 @@ export default function LeaderboardGameModal({
               // apply to everything else already earned — kept as its
               // own line rather than folded into one number, since that
               // bump isn't really this achievement's own contribution.
-              let primary: number | null = raw;
+              let primary = raw;
               let note: string | null = null;
-              if (raw != null && ctx != null) {
+              if (ctx != null) {
                 if (a.earned) {
                   primary = raw * ctx.completion;
                   // At 100% completion this always equals the raw value —
@@ -187,11 +187,9 @@ export default function LeaderboardGameModal({
                   if (ctx.completion < 1) note = `/${Math.round(raw)}`;
                 } else {
                   const projection = projectUnearned(ctx, a);
-                  if (projection) {
-                    primary = projection.ownValue;
-                    if (projection.completionDeltaPercent >= 0.05) {
-                      note = `+${projection.completionDeltaPercent.toFixed(1)}% completion`;
-                    }
+                  primary = projection.ownValue;
+                  if (projection.completionDeltaPercent >= 0.05) {
+                    note = `+${projection.completionDeltaPercent.toFixed(1)}% completion`;
                   }
                 }
               }
@@ -216,7 +214,7 @@ export default function LeaderboardGameModal({
                   </div>
                   <div className={`leaderboard-modal-points-col${a.earned ? ' leaderboard-modal-points-col--inline' : ''}`}>
                     <span className="leaderboard-modal-points">
-                      {primary != null ? Math.round(primary) : '—'}
+                      {Math.round(primary)}
                     </span>
                     {note && <span className="leaderboard-modal-points-note">{note}</span>}
                   </div>
