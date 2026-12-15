@@ -115,6 +115,68 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
 
+      # ── Steam API key alert ──
+      # A rejected key doesn't fail the run: Steam is skipped and its old
+      # data kept, so without this the Steam numbers would just quietly
+      # stop moving. The script writes `rejected` only for a 401/403 on
+      # the library call; outages show as a warning on the run instead.
+      - name: Check Steam key status
+        id: steam-status
+        run: |
+          if [ -f ~/.game-list/steam-status ] && [ "$(cat ~/.game-list/steam-status)" = "rejected" ]; then
+            echo "rejected=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open issue if Steam key rejected
+        if: steps.steam-status.outputs.rejected == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh label create steam-key-rejected \
+            --color B60205 \
+            --description "Steam API key needs replacing" \
+            2>/dev/null || true
+
+          existing=$(gh issue list \
+            --label steam-key-rejected \
+            --state open \
+            --json number \
+            --jq '.[0].number')
+
+          if [ -n "$existing" ]; then
+            echo "Issue #$existing already open, skipping"
+            exit 0
+          fi
+
+          cat > /tmp/steam-issue-body.md <<'EOF'
+          Steam refused the API key when the achievement fetch asked for
+          your library, so the run skipped Steam and kept the previous
+          data. Steam achievements will not update until this is fixed.
+          The other platforms are not affected.
+
+          ## How to fix it
+
+          1. Sign in to Steam and open
+             <https://steamcommunity.com/dev/apikey>.
+          2. If a key is listed, compare it with the one you have stored.
+             If it is missing or different, or you are not sure, revoke it
+             and register a new one.
+          3. Update the repo secret:
+             **Settings → Secrets and variables → Actions →
+             `STEAM_API_KEY` → Update secret**
+          4. Re-run the workflow from the **Actions** tab (or wait for the
+             next scheduled run).
+          5. Close this issue once a run succeeds with Steam included.
+
+          If you also fetch locally, update `STEAM_API_KEY` in
+          `.env.local`.
+          EOF
+
+          gh issue create \
+            --label steam-key-rejected \
+            --title "Steam API key rejected — replacement needed" \
+            --body-file /tmp/steam-issue-body.md
+
       # ── PSN NPSSO renewal alert ──
       # The fetch script writes ~/.game-list/psn-status=expired when PSN auth
       # fails (usually because the NPSSO token hit its ~60-day lifetime). We

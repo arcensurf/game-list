@@ -28,6 +28,7 @@ try {
 
 const STEAM_API_KEY = process.env.STEAM_API_KEY;
 const STEAM_USER_ID = process.env.STEAM_USER_ID;
+const STEAM_STATUS_FILE = resolve(tokenDir, 'steam-status');
 const PSN_NPSSO_TOKEN_FILE = resolve(tokenDir, 'psn-npsso-token');
 const PSN_NPSSO_TOKEN = process.env.PSN_NPSSO_TOKEN
   || (existsSync(PSN_NPSSO_TOKEN_FILE) ? readFileSync(PSN_NPSSO_TOKEN_FILE, 'utf-8').trim() : undefined);
@@ -38,6 +39,14 @@ const RA_API_KEY = process.env.RA_API_KEY;
 const RA_USERNAME = process.env.RA_USERNAME;
 
 const delay = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// For trouble worth seeing that needs nothing done about it: on Actions
+// this lands on the run's summary page rather than only in the log.
+// Anything that does need a person gets a status file and an issue.
+function runWarning(message) {
+  if (process.env.GITHUB_ACTIONS) console.log(`::warning::${message}`);
+  else console.warn(`⚠ ${message}`);
+}
 
 // ── Achievement list shards ──
 //
@@ -105,7 +114,7 @@ export function pruneShards(platform, keepIds) {
 // coarser precision: shards are R2-only (never git-diffed) and R2's
 // sync already skips a shard whose bytes didn't change, so rounding
 // bought nothing but a wrong score for anything under ~0.05% rarity
-// (it used to floor to 0, which achievementScore treats as invalid).
+// (it used to floor to 0, which achievementScore treats as unrated).
 export const parseRarity = (pct) => {
   const n = typeof pct === 'string' ? Number.parseFloat(pct) : pct;
   return Number.isFinite(n) ? n : null;
@@ -119,19 +128,32 @@ export const parseRarity = (pct) => {
 
 // ── Steam ──
 
-async function fetchSteamLibrary() {
+// Only a rejected key is flagged for an issue: it stays broken until
+// someone replaces it, while the run itself carries on and passes. A
+// rate limit or an outage clears up by itself, so it just warns.
+export async function fetchSteamLibrary() {
   if (!STEAM_API_KEY || !STEAM_USER_ID) {
     console.log('Steam: skipping (no API key or user ID)');
     return [];
   }
 
   const url = `https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/?key=${STEAM_API_KEY}&steamid=${STEAM_USER_ID}&include_appinfo=1&include_played_free_games=1&format=json`;
-  const res = await fetch(url);
-  if (!res.ok) {
-    console.error('Steam: failed to fetch library', res.status);
+  let res;
+  let data;
+  try {
+    res = await fetch(url);
+    if (res.ok) data = await res.json();
+  } catch {
+    // No response, or a body that isn't JSON. Handled as an outage below.
+  }
+  if (!data) {
+    const rejected = res?.status === 401 || res?.status === 403;
+    writeFileSync(STEAM_STATUS_FILE, rejected ? 'rejected' : 'unavailable');
+    const reason = !res ? 'no response' : res.ok ? 'unreadable response' : `HTTP ${res.status}`;
+    runWarning(`Steam: library fetch failed (${reason}), so this run kept the previous Steam data`);
     return [];
   }
-  const data = await res.json();
+  writeFileSync(STEAM_STATUS_FILE, 'ok');
   return (data.response?.games ?? []).map((g) => ({
     platformTitle: g.name,
     platformId: g.appid,
@@ -165,8 +187,8 @@ async function fetchSteamAchievements(appId) {
 
 // Global unlock percentages, so the picker can weight or filter by how
 // grindy a trophy is. No API key needed. Plenty of apps publish no
-// stats at all (403 or an empty body), so this is best-effort — a game
-// without rarity just gets nulls.
+// stats at all (403 or an empty body), so this is best-effort: a miss
+// returns an empty map, and keepKnownRarity fills in what was known.
 async function fetchSteamGlobalRarity(appId) {
   const url = `https://api.steampowered.com/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v2/?gameid=${appId}&format=json`;
   try {
@@ -178,6 +200,21 @@ async function fetchSteamGlobalRarity(appId) {
   } catch {
     return new Map();
   }
+}
+
+// A rarity that was published once doesn't stop existing because one
+// call failed, so anything Steam left out this time keeps its last
+// known value. `kept` counts those, for the log.
+export function keepKnownRarity(prevShard, rows, fresh) {
+  const known = new Map((prevShard?.achievements ?? []).map((a) => [a.id, a.rarity]));
+  const rarity = new Map(fresh);
+  let kept = 0;
+  for (const { apiname } of rows) {
+    if (rarity.get(apiname) != null || known.get(apiname) == null) continue;
+    rarity.set(apiname, known.get(apiname));
+    kept++;
+  }
+  return { rarity, kept };
 }
 
 // Fallback art for the picker, resolved once per game and then cached
@@ -1146,6 +1183,7 @@ async function main() {
     let done = 0;
     let iconCalls = 0;
     let statFailures = 0;
+    let rarityMisses = 0;
     for (const e of steamLib) {
       const id = String(e.platformId);
 
@@ -1191,8 +1229,13 @@ async function main() {
       // 100k calls/day, far more than this library costs even every
       // night, so there's no reason to reuse a stale cached value here.
       if (rows.length > 0) {
-        const rarity = await fetchSteamGlobalRarity(e.platformId);
+        const fresh = await fetchSteamGlobalRarity(e.platformId);
         steamShards.rarityCalls++;
+        const { rarity, kept } = keepKnownRarity(readShard('steam', id), rows, fresh);
+        if (kept > 0) {
+          rarityMisses++;
+          console.warn(`  ⚠ ${e.platformTitle}: Steam sent no rarity for ${kept} achievement(s) — keeping previous values`);
+        }
         await delay(300);
         if (writeShard('steam', id, buildSteamShard(e, rows, rarity))) steamShards.written++;
       }
@@ -1202,6 +1245,9 @@ async function main() {
     }
     const pruned = pruneShards('steam', Object.keys(steamMap));
     console.log(`  Steam shards: ${steamShards.written} written, ${steamShards.rarityCalls} rarity calls, ${iconCalls} icon calls, ${pruned} pruned`);
+    if (rarityMisses > 0) {
+      runWarning(`Steam sent incomplete rarity for ${rarityMisses} game(s), so they kept their previous values`);
+    }
     if (statFailures > 0) {
       console.warn(`  ⚠ Steam: ${statFailures} game(s) kept previous counts after a fetch failure`);
     }

@@ -2,7 +2,7 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join, resolve } from 'path';
-import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Both directories are resolved once at module load, so they have to be
 // pointed at scratch space *before* the import. TOKEN_DIR especially:
@@ -12,10 +12,15 @@ const DATA_DIR = mkdtempSync(join(tmpdir(), 'fetch-ach-data-'));
 const TOKEN_DIR = mkdtempSync(join(tmpdir(), 'fetch-ach-token-'));
 process.env.DATA_DIR = DATA_DIR;
 process.env.TOKEN_DIR = TOKEN_DIR;
+// Read at load too. Fakes, so fetchSteamLibrary gets past its no-key check.
+process.env.STEAM_API_KEY = 'test-key';
+process.env.STEAM_USER_ID = 'test-user';
 
 const {
   buildRaShard,
   buildSteamShard,
+  fetchSteamLibrary,
+  keepKnownRarity,
   listDisagreesWithLibrary,
   mapXboxLegacy,
   mapXboxModern,
@@ -78,7 +83,7 @@ describe('parseRarity', () => {
     // Shards are R2-only (never git-diffed) and R2's sync already skips
     // a shard whose bytes didn't change, so there's nothing left for
     // rounding to protect — and it used to floor a genuine 0.04% rarity
-    // down to 0, which achievementScore treats as invalid.
+    // down to 0, which achievementScore treats as unrated.
     expect(parseRarity(12.34567)).toBe(12.34567);
     expect(parseRarity(0.04)).toBe(0.04);
   });
@@ -273,6 +278,74 @@ describe('buildSteamShard', () => {
     const shard = buildSteamShard(entry, [row(), row({ apiname: 'ACH_2' })], new Map([['ACH_1', 12.3]]));
     expect(shard.achievements[0].rarity).toBe(12.3);
     expect(shard.achievements[1].rarity).toBeNull();
+  });
+});
+
+describe('fetchSteamLibrary', () => {
+  const status = () => readFileSync(join(TOKEN_DIR, 'steam-status'), 'utf8');
+  const respond = (code, body = '{}') => vi.stubGlobal('fetch', async () => new Response(body, { status: code }));
+
+  beforeEach(() => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it.each([401, 403])('flags the key as rejected on a %s', async (code) => {
+    respond(code);
+    expect(await fetchSteamLibrary()).toEqual([]);
+    expect(status()).toBe('rejected');
+  });
+
+  it.each([429, 500, 503])('treats a %s as temporary, not a bad key', async (code) => {
+    respond(code);
+    expect(await fetchSteamLibrary()).toEqual([]);
+    expect(status()).toBe('unavailable');
+  });
+
+  it('treats a dropped connection or a non-JSON body as temporary', async () => {
+    vi.stubGlobal('fetch', async () => { throw new TypeError('fetch failed'); });
+    expect(await fetchSteamLibrary()).toEqual([]);
+    expect(status()).toBe('unavailable');
+    respond(200, '<html>');
+    expect(await fetchSteamLibrary()).toEqual([]);
+    expect(status()).toBe('unavailable');
+  });
+
+  it('clears the flag once the key works again', async () => {
+    respond(403);
+    await fetchSteamLibrary();
+    respond(200, JSON.stringify({ response: { games: [{ appid: 620, name: 'Portal 2', playtime_forever: 90 }] } }));
+    expect(await fetchSteamLibrary()).toEqual([
+      { platformTitle: 'Portal 2', platformId: 620, platform: 'steam', playtimeMinutes: 90 },
+    ]);
+    expect(status()).toBe('ok');
+  });
+});
+
+describe('keepKnownRarity', () => {
+  const rows = [{ apiname: 'A' }, { apiname: 'B' }];
+  const prev = { achievements: [{ id: 'A', rarity: 12 }, { id: 'B', rarity: null }, { id: 'GONE', rarity: 3 }] };
+
+  it('keeps every known rarity when the call came back empty', () => {
+    const { rarity, kept } = keepKnownRarity(prev, rows, new Map());
+    expect([...rarity]).toEqual([['A', 12]]);
+    expect(kept).toBe(1);
+  });
+
+  it('prefers the fresh value, and fills in one that was unknown', () => {
+    const { rarity, kept } = keepKnownRarity(prev, rows, new Map([['A', 11], ['B', 2]]));
+    expect([...rarity]).toEqual([['A', 11], ['B', 2]]);
+    expect(kept).toBe(0);
+  });
+
+  it('passes the fresh values through for a game with no shard yet', () => {
+    const { rarity, kept } = keepKnownRarity(null, rows, new Map([['A', 11]]));
+    expect([...rarity]).toEqual([['A', 11]]);
+    expect(kept).toBe(0);
   });
 });
 
