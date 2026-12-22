@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { AchievementShard } from '../types/game';
 import { useAchievementList } from '../hooks/useAchievementList';
 import { orderForMonitor } from '../utils/achievementOrder';
+import { splitBySet } from '../utils/achievementSets';
 import { PLATFORM_LABELS, formatDate } from '../utils/leaderboardFormat';
 import CrtPage from './CrtPage';
 
@@ -21,7 +22,7 @@ export default function CrtAchievementsMenu({
   const [index, setIndex] = useState(0);
   const shard = shards[index] ?? shards[0];
   const { list, loading } = useAchievementList(shard.platform, shard.id);
-  const rows = list ? orderForMonitor(list.achievements) : [];
+  const sections = list ? splitBySet(list) : [];
 
   // Floored, so 99.6% doesn't read as done; the meter under the
   // screen already draws the bar.
@@ -67,33 +68,45 @@ export default function CrtAchievementsMenu({
       <div className="crt-menu-body">
         {loading ? (
           <p className="crt-achievements-status crt-achievements-status--loading">LOADING</p>
-        ) : rows.length === 0 ? (
+        ) : sections.length === 0 ? (
           <p className="crt-achievements-status">NO DATA</p>
         ) : (
-          <ul className="crt-achievements-list">
-            {rows.map((a) => (
-              <li
-                key={a.id}
-                className={`crt-achievement${a.earned ? ' crt-achievement--earned' : ''}`}
-              >
-                <span className="crt-achievement-check" aria-label={a.earned ? 'Earned' : 'Locked'}>
-                  {a.earned ? '✓' : '·'}
-                </span>
-                <span className="crt-achievement-main">
-                  <span className="crt-achievement-name">{a.name}</span>
-                  {a.description ? (
-                    <span className="crt-achievement-desc">{a.description}</span>
-                  ) : (
-                    a.hidden && <span className="crt-achievement-desc">Hidden</span>
-                  )}
-                  <span className="crt-achievement-meta">
-                    {a.rarity != null ? `${a.rarity.toFixed(1)}% of players` : 'Rarity unknown'}
-                    {a.earned && a.earnedAt ? ` · ${formatDate(a.earnedAt)}` : ''}
+          sections.map((section) => (
+            <section key={section.key} className="crt-menu-group">
+              {sections.length > 1 && (
+                <h3 className="crt-menu-label">
+                  {section.label}
+                  <span className="crt-menu-count">
+                    {section.earned}/{section.achievements.length}
                   </span>
-                </span>
-              </li>
-            ))}
-          </ul>
+                </h3>
+              )}
+              <ul className="crt-achievements-list">
+                {orderForMonitor(section.achievements).map((a) => (
+                  <li
+                    key={a.id}
+                    className={`crt-achievement${a.earned ? ' crt-achievement--earned' : ''}`}
+                  >
+                    <span className="crt-achievement-check" aria-label={a.earned ? 'Earned' : 'Locked'}>
+                      {a.earned ? '✓' : '·'}
+                    </span>
+                    <span className="crt-achievement-main">
+                      <span className="crt-achievement-name">{a.name}</span>
+                      {a.description ? (
+                        <span className="crt-achievement-desc">{a.description}</span>
+                      ) : (
+                        a.hidden && <span className="crt-achievement-desc">Hidden</span>
+                      )}
+                      <span className="crt-achievement-meta">
+                        {a.rarity != null ? `${a.rarity.toFixed(1)}% of players` : 'Rarity unknown'}
+                        {a.earned && a.earnedAt ? ` · ${formatDate(a.earnedAt)}` : ''}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
         )}
       </div>
     </CrtPage>

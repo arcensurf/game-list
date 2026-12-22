@@ -27,6 +27,7 @@ const {
   mergePsnTrophies,
   mergeXboxAchievements,
   knownSets,
+  setNamesField,
   steamSetsFrom,
   tagXboxSets,
   xboxBaseIds,
@@ -800,13 +801,24 @@ describe('achievement sets', () => {
   });
 
   it('tags Steam sets, leaving the base game untagged', () => {
-    const sets = steamSetsFrom([{ internal_name: 'A', groupid: 0 }, { internal_name: 'B', groupid: 3 }]);
-    const shard = buildSteamShard(
-      { platformId: 1, platformTitle: 'X' }, [{ apiname: 'A' }, { apiname: 'B' }], new Map(), sets,
+    const { sets, names } = steamSetsFrom(
+      [{ internal_name: 'A', groupid: 0 }, { internal_name: 'B', groupid: 3 }],
+      [{ groupid: 0, localized_name: '' }, { groupid: 3, localized_name: 'Night DLC' }],
     );
+    const shard = buildSteamShard(
+      { platformId: 1, platformTitle: 'X' }, [{ apiname: 'A' }, { apiname: 'B' }], new Map(), sets, names,
+    );
+    expect(shard.sets).toEqual({ 3: 'Night DLC' });
     expect(setsOf(shard.achievements)).toEqual([null, '3']);
     expect(knownSets(shard)).toEqual(new Map([['B', '3']]));
     expect(knownSets(null).size).toBe(0);
+  });
+
+  it('names only sets in use, and drops the field when there are none', () => {
+    const names = { default: 'Base', '001': ' Episode One ', '002': '' };
+    expect(setNamesField([{}, { set: '001' }, { set: '002' }], names)).toEqual({ sets: { '001': 'Episode One' } });
+    expect(setNamesField([{}, { set: 'later' }], undefined)).toEqual({});
+    expect(setNamesField([{}], names)).toEqual({});
   });
 
   it('reads the base game out of an Xbox v6 response', () => {

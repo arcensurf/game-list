@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import Brackets from './Brackets';
@@ -6,6 +6,7 @@ import { useAchievementList } from '../hooks/useAchievementList';
 import type { ShardPlatform } from '../hooks/useAchievementList';
 import type { LeaderboardGame } from '../types/game';
 import { achievementScore } from '../utils/achievementScore';
+import { splitBySet } from '../utils/achievementSets';
 import { buildGameScoreContext, projectUnearned } from '../utils/leaderboardCompletion';
 import PlatformPill from './PlatformPill';
 import { PLATFORM_LABELS, formatDate } from '../utils/leaderboardFormat';
@@ -64,15 +65,20 @@ export default function LeaderboardGameModal({
 
   const members = group && group.length > 1 ? group : null;
 
-  // Rarest first, regardless of earned status — unknown rarity (no
-  // public stats) sorts last since there's nothing to rank it by.
-  const rows = (list?.achievements ?? [])
-    .slice()
-    .sort((a, b) => {
+  // Split into sets, then rarest first within each, regardless of earned
+  // status — unknown rarity (no public stats) sorts last since there's
+  // nothing to rank it by.
+  const sections = list ? splitBySet(list) : [];
+  for (const section of sections) {
+    section.achievements.sort((a, b) => {
       if (a.rarity == null) return b.rarity == null ? 0 : 1;
       if (b.rarity == null) return -1;
       return a.rarity - b.rarity;
     });
+  }
+  const rows = sections.flatMap((section) =>
+    section.achievements.map((a, i) => ({ a, heading: i === 0 && sections.length > 1 ? section : null })),
+  );
 
   // A game's score is its earned achievements' raw values summed, then
   // multiplied by a completion fraction — so an earned achievement's
@@ -167,7 +173,7 @@ export default function LeaderboardGameModal({
             <p className="leaderboard-modal-empty">No achievement data for this game.</p>
           )}
           {!loading &&
-            rows.map((a, i) => {
+            rows.map(({ a, heading }, i) => {
               const raw = ctx?.scoreOf(a) ?? achievementScore(a.rarity);
               // Earned: what it's actually contributing right now (its
               // raw value discounted to the game's completion rate),
@@ -194,8 +200,16 @@ export default function LeaderboardGameModal({
                 }
               }
               return (
+                <Fragment key={a.id}>
+                {heading && (
+                  <h3 className="leaderboard-modal-set">
+                    {heading.label}
+                    <span className="leaderboard-modal-set-count">
+                      {heading.earned}/{heading.achievements.length}
+                    </span>
+                  </h3>
+                )}
                 <div
-                  key={a.id}
                   className={`leaderboard-modal-row${a.earned ? ' leaderboard-modal-row--earned' : ''}`}
                   style={{ '--row-index': i } as CSSProperties}
                 >
@@ -219,6 +233,7 @@ export default function LeaderboardGameModal({
                     {note && <span className="leaderboard-modal-points-note">{note}</span>}
                   </div>
                 </div>
+                </Fragment>
               );
             })}
         </div>

@@ -217,8 +217,8 @@ export function keepKnownRarity(prevShard, rows, fresh) {
   return { rarity, kept };
 }
 
-// Which achievement set each achievement is in: Map<apiname, set id>, with
-// the base game (group 0) left out. This is the only call that carries
+// Which achievement set each achievement is in, and what the sets are
+// called, with the base game (group 0) left out. This is the only call that carries
 // sets; it needs no key, but Steam doesn't list it among its public
 // methods, so it's strictly an extra. Null means the call failed, and the
 // caller keeps the sets it already had.
@@ -226,15 +226,28 @@ async function fetchSteamSets(appId) {
   try {
     const res = await fetch(`https://api.steampowered.com/IPlayerService/GetGameAchievements/v1/?appid=${appId}&language=english`);
     if (!res.ok) return null;
-    const rows = (await res.json()).response?.achievements;
-    return Array.isArray(rows) ? steamSetsFrom(rows) : null;
+    const { achievements, groups } = (await res.json()).response ?? {};
+    return Array.isArray(achievements) ? steamSetsFrom(achievements, groups) : null;
   } catch {
     return null;
   }
 }
 
-export const steamSetsFrom = (rows) =>
-  new Map(rows.filter((a) => a.groupid > 0).map((a) => [a.internal_name, String(a.groupid)]));
+export const steamSetsFrom = (rows, groups = []) => ({
+  sets: new Map(rows.filter((a) => a.groupid > 0).map((a) => [a.internal_name, String(a.groupid)])),
+  names: Object.fromEntries(groups.map((g) => [String(g.groupid), g.localized_name])),
+});
+
+/**
+ * A shard's `sets` field, { [set id]: name }, limited to sets its
+ * achievements are actually in. Spread into the shard, so a game with no
+ * named extra sets doesn't carry the key at all.
+ */
+export function setNamesField(achievements, names) {
+  const used = [...new Set(achievements.map((a) => a.set))].filter((id) => id && names?.[id]?.trim());
+  if (used.length === 0) return {};
+  return { sets: Object.fromEntries(used.sort().map((id) => [id, names[id].trim()])) };
+}
 
 /** The sets a shard already on disk recorded, for when a fresh fetch can't say. */
 export const knownSets = (shard) =>
@@ -266,30 +279,32 @@ async function fetchSteamHeaderImage(appId) {
   }
 }
 
-export function buildSteamShard(entry, rows, rarity, sets = new Map()) {
+export function buildSteamShard(entry, rows, rarity, sets = new Map(), names = {}) {
+  const achievements = rows.map((a) => ({
+    id: a.apiname,
+    name: a.name || a.apiname,
+    // Steam withholds the description of a hidden achievement until
+    // it's unlocked, so a blank one is the only "is this hidden"
+    // signal GetPlayerAchievements gives us — GetSchemaForGame has a
+    // real flag but costs another call per game. Inferred, not exact:
+    // a handful of visible achievements just ship without text.
+    description: a.description ?? '',
+    hidden: !a.description,
+    earned: a.achieved === 1,
+    earnedAt: a.achieved === 1 && a.unlocktime
+      ? new Date(a.unlocktime * 1000).toISOString()
+      : null,
+    rarity: rarity.get(a.apiname) ?? null,
+    ...(sets.has(a.apiname) && { set: sets.get(a.apiname) }),
+  }));
   return {
     platform: 'steam',
     id: String(entry.platformId),
     title: entry.platformTitle,
     earned: rows.filter((a) => a.achieved === 1).length,
     total: rows.length,
-    achievements: rows.map((a) => ({
-      id: a.apiname,
-      name: a.name || a.apiname,
-      // Steam withholds the description of a hidden achievement until
-      // it's unlocked, so a blank one is the only "is this hidden"
-      // signal GetPlayerAchievements gives us — GetSchemaForGame has a
-      // real flag but costs another call per game. Inferred, not exact:
-      // a handful of visible achievements just ship without text.
-      description: a.description ?? '',
-      hidden: !a.description,
-      earned: a.achieved === 1,
-      earnedAt: a.achieved === 1 && a.unlocktime
-        ? new Date(a.unlocktime * 1000).toISOString()
-        : null,
-      rarity: rarity.get(a.apiname) ?? null,
-      ...(sets.has(a.apiname) && { set: sets.get(a.apiname) }),
-    })),
+    ...setNamesField(achievements, names),
+    achievements,
   };
 }
 
@@ -427,6 +442,23 @@ export function mergePsnTrophies(defs, earnedRows) {
   });
 }
 
+// What a title's extra trophy groups are called. Only titles that have any
+// pay for the call. Names are a nicety, so a failure keeps the last known
+// ones rather than costing the whole list.
+async function fetchPsnSetNames(entry, achievements) {
+  if (!achievements.some((a) => a.set)) return {};
+  try {
+    const psn = await import('psn-api');
+    await delay(150);
+    const { trophyGroups } = await psn.getTitleTrophyGroups(
+      { accessToken: psnAuth.accessToken }, entry.platformId, { npServiceName: entry.npServiceName },
+    );
+    return Object.fromEntries(trophyGroups.map((g) => [g.trophyGroupId, g.trophyGroupName]));
+  } catch {
+    return readShard('psn', entry.platformId)?.sets ?? {};
+  }
+}
+
 // The library response carries counts but no trophy names, so a shard
 // needs two more calls per title: getTitleTrophies for the definitions
 // and getUserTrophiesEarnedForTitle for the unlock state and rarity,
@@ -462,7 +494,8 @@ async function fetchPsnTrophyList(entry) {
       psn.getUserTrophiesEarnedForTitle(auth, 'me', entry.platformId, 'all', { ...base, offset }),
     );
 
-    return mergePsnTrophies(defs, earnedRows);
+    const achievements = mergePsnTrophies(defs, earnedRows);
+    return { achievements, names: await fetchPsnSetNames(entry, achievements) };
   } catch (err) {
     console.error(`  PSN: trophy list failed for ${entry.platformId}`, err.message);
     return null;
@@ -991,7 +1024,8 @@ async function fetchXboxAchievementList(titleId, expectedTotal) {
     await delay(120);
     baseIds = xboxBaseIds(await getBody('achievements', '6', '&possibleOnly=true'));
   }
-  return tagXboxSets(list, baseIds, isModern ? readShard('xbox', titleId) : null);
+  // No names: Xbox doesn't say what anything outside the base game is.
+  return { achievements: tagXboxSets(list, baseIds, isModern ? readShard('xbox', titleId) : null) };
 }
 
 /**
@@ -1035,9 +1069,10 @@ async function syncShards(platform, lib, fetchList, throttleMs) {
   for (const e of lib) {
     const id = String(e.platformId);
     if (e.total > 0) {
-      const list = await fetchList(e);
+      const result = await fetchList(e);
       fetched++;
-      if (list) {
+      if (result) {
+        const list = result.achievements;
         // The shard header takes its counts from the library response
         // (see the comment on `earned` below), so the list has to agree
         // with them or the file contradicts itself — see
@@ -1061,6 +1096,7 @@ async function syncShards(platform, lib, fetchList, throttleMs) {
             // above instead of silently writing a self-contradicting shard.
             earned: e.earned,
             total: e.total,
+            ...setNamesField(list, result.names),
             achievements: list,
           };
           if (writeShard(platform, id, payload)) written++;
@@ -1325,9 +1361,10 @@ async function main() {
           console.warn(`  ⚠ ${e.platformTitle}: Steam sent no rarity for ${kept} achievement(s) — keeping previous values`);
         }
         await delay(300);
-        const sets = (await fetchSteamSets(e.platformId)) ?? knownSets(prevShard);
+        const { sets, names } = (await fetchSteamSets(e.platformId))
+          ?? { sets: knownSets(prevShard), names: prevShard?.sets };
         await delay(300);
-        if (writeShard('steam', id, buildSteamShard(e, rows, rarity, sets))) steamShards.written++;
+        if (writeShard('steam', id, buildSteamShard(e, rows, rarity, sets, names))) steamShards.written++;
       }
 
       done++;

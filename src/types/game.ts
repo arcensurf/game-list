@@ -196,6 +196,8 @@ export interface AchievementList {
   /** Mirrors the achievements.json summary row for this game. */
   earned: number;
   total: number;
+  /** Names of the extra sets, by the id in `AchievementEntry.set`. Steam and PSN only. */
+  sets?: Record<string, string>;
   achievements: AchievementEntry[];
 }
 
