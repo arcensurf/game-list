@@ -138,6 +138,7 @@ async function encodeCover(
     throw new Error(
       `This image could not be re-encoded — ${err instanceof Error ? err.message : String(err)}. ` +
         'It may be corrupt or in a format sharp cannot read.',
+      { cause: err },
     );
   }
   return { name: `${slug}.webp`, buffer: webp };
