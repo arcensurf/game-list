@@ -164,6 +164,7 @@ const PLATFORMS = ['steam', 'psn', 'xbox', 'ra'];
 const BASE_POINTS = 10;
 const SCORE_CAP = 100; // = BASE_POINTS * sqrt(100 / 1), i.e. a 1% rarity floor
 const MAX_SET_BOOST = 20;
+const MIN_RARITY = 0.5;
 const PSN_TIER_XP = { bronze: 15, silver: 30, gold: 90, platinum: 300 };
 // Per platform, not overall — the leaderboard view lets visitors filter
 // down to one platform, and a global top-100/200 cut here would starve
@@ -222,6 +223,10 @@ export function achievementScore(rarity) {
  * the set is scaled as if that one were at 100%. MAX_SET_BOOST stops that
  * at 20x, so a set topping out under 5% keeps some credit for being rare.
  *
+ * Rates under MIN_RARITY count as MIN_RARITY before scaling. Platforms
+ * publish as little as one decimal place, so 0.1% against 0.2% is mostly
+ * rounding, and the boost would turn it into a real gap in points.
+ *
  * `all` must be the game's whole list, earned or not.
  */
 export function achievementScorer(all) {
@@ -233,8 +238,8 @@ export function achievementScorer(all) {
   }
   return (a) => {
     const top = topRates.get(a.set ?? null) ?? 0;
-    if (typeof a.rarity !== 'number' || top <= 0) return achievementScore(a.rarity);
-    return achievementScore(a.rarity * Math.min(100 / top, MAX_SET_BOOST));
+    if (typeof a.rarity !== 'number' || a.rarity <= 0) return achievementScore(a.rarity);
+    return achievementScore(Math.max(a.rarity, MIN_RARITY) * Math.min(100 / top, MAX_SET_BOOST));
   };
 }
 

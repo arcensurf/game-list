@@ -53,7 +53,8 @@ export default function ScoringInfoModal({
             <p>
               Not everyone buys the DLC, which makes all of it look rare. So each set (the
               base game, each DLC) is measured against its own most-earned achievement, as
-              if everyone who had the set earned that one. The boost stops at 20×.
+              if everyone who had the set earned that one. The boost stops at 20×, and anything
+              rarer than 0.5% counts as 0.5%.
             </p>
           </section>
 

@@ -54,9 +54,29 @@ describe('achievementScorer', () => {
 
   it('boosts by at most 20x, so a set under 5% keeps some rarity credit', () => {
     const at5 = [{ rarity: 5, set: 'a' }];
-    const under = [{ rarity: 0.5, set: 'a' }];
+    const under = [{ rarity: 2, set: 'a' }];
     expect(achievementScorer(at5)(at5[0])).toBeCloseTo(10, 10);
-    expect(achievementScorer(under)(under[0])).toBeCloseTo(achievementScore(10), 10);
+    expect(achievementScorer(under)(under[0])).toBeCloseTo(achievementScore(40), 10);
+  });
+
+  it('counts anything under 0.5% as 0.5%, so rounding noise is not boosted', () => {
+    const all = [{ rarity: 3 }, { rarity: 0.1 }, { rarity: 0.2 }, { rarity: 0.5 }, { rarity: 0.7 }];
+    const score = achievementScorer(all);
+    expect(score(all[1])).toBeCloseTo(Math.sqrt(1000), 10); // 0.5% x20 = 10%
+    expect(score(all[2])).toBe(score(all[1]));
+    expect(score(all[3])).toBe(score(all[1]));
+    expect(score(all[4])).toBeLessThan(score(all[3]));
+  });
+
+  it('still reaches the 100-point cap once a set tops out at 50%', () => {
+    for (const top of [50, 75, 100]) {
+      expect(achievementScorer([{ rarity: top }])({ rarity: 0.1 })).toBeCloseTo(100, 10);
+    }
+    expect(achievementScorer([{ rarity: 25 }])({ rarity: 0.1 })).toBeLessThan(100);
+  });
+
+  it('treats a 0% rate as unrated, not as very rare', () => {
+    expect(achievementScorer([{ rarity: 80 }])({ rarity: 0 })).toBe(10);
   });
 
   it('keeps the 10-point minimum for unrated achievements', () => {

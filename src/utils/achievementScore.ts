@@ -9,6 +9,7 @@ import type { AchievementEntry } from '../types/game';
 const BASE_POINTS = 10;
 const SCORE_CAP = 100;
 const MAX_SET_BOOST = 20;
+const MIN_RARITY = 0.5;
 
 type Scored = Pick<AchievementEntry, 'rarity' | 'set'>;
 
@@ -26,6 +27,10 @@ export function achievementScore(rarity: number | null | undefined): number {
  * the set is scaled as if that one were at 100%. MAX_SET_BOOST stops that
  * at 20x, so a set topping out under 5% keeps some credit for being rare.
  *
+ * Rates under MIN_RARITY count as MIN_RARITY before scaling. Platforms
+ * publish as little as one decimal place, so 0.1% against 0.2% is mostly
+ * rounding, and the boost would turn it into a real gap in points.
+ *
  * `all` must be the game's whole list, earned or not.
  */
 export function achievementScorer(all: Scored[]): (a: Scored) => number {
@@ -37,7 +42,7 @@ export function achievementScorer(all: Scored[]): (a: Scored) => number {
   }
   return (a) => {
     const top = topRates.get(a.set ?? null) ?? 0;
-    if (typeof a.rarity !== 'number' || top <= 0) return achievementScore(a.rarity);
-    return achievementScore(a.rarity * Math.min(100 / top, MAX_SET_BOOST));
+    if (typeof a.rarity !== 'number' || a.rarity <= 0) return achievementScore(a.rarity);
+    return achievementScore(Math.max(a.rarity, MIN_RARITY) * Math.min(100 / top, MAX_SET_BOOST));
   };
 }
