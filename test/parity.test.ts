@@ -13,16 +13,16 @@
 import { describe, expect, it } from 'vitest';
 
 import { normalizeTitle as normalizeTs } from '../src/utils/achievementMatch';
-import { achievementScore as scoreTs } from '../src/utils/achievementScore';
+import { achievementScore as scoreTs, achievementScorer as scorerTs } from '../src/utils/achievementScore';
 import { buildGameScoreContext } from '../src/utils/leaderboardCompletion';
 import type { AchievementEntry } from '../src/types/game';
 
 import {
   achievementScore as scoreLeaderboard,
+  achievementScorer as scorerMjs,
   normalizeTitle as normalizeMjs,
   weightedCompletion,
 } from '../scripts/build-leaderboard.mjs';
-import { achievementScore as scoreTimeline } from '../scripts/build-timeline.mjs';
 
 // A deterministic generator, so a parity break is reproducible rather
 // than a flake that shows up on one CI run in ten.
@@ -81,7 +81,7 @@ describe('normalizeTitle stays identical in src/utils and scripts/', () => {
   });
 });
 
-describe('achievementScore stays identical across all three copies', () => {
+describe('achievementScore stays identical in src/utils and scripts/', () => {
   const rarities = [
     null, undefined, 0, -1, 0.001, 0.1, 0.5, 1, 1.0001, 2, 4, 10, 25, 33.3, 50, 75, 99.9, 100,
   ];
@@ -89,7 +89,6 @@ describe('achievementScore stays identical across all three copies', () => {
   it.each(rarities)('matches at rarity %s', (rarity) => {
     const expected = scoreTs(rarity as number | null | undefined);
     expect(scoreLeaderboard(rarity)).toBe(expected);
-    expect(scoreTimeline(rarity)).toBe(expected);
   });
 
   it('matches over a random rarity sweep', () => {
@@ -97,7 +96,19 @@ describe('achievementScore stays identical across all three copies', () => {
     for (let i = 0; i < 500; i++) {
       const rarity = Math.round(random() * 1000) / 10;
       expect(scoreLeaderboard(rarity), `rarity: ${rarity}`).toBe(scoreTs(rarity));
-      expect(scoreTimeline(rarity), `rarity: ${rarity}`).toBe(scoreTs(rarity));
+    }
+  });
+
+  it('matches within sets over a random sweep', () => {
+    const random = makeRandom(16180339);
+    for (let i = 0; i < 300; i++) {
+      const all = Array.from({ length: 1 + Math.floor(random() * 12) }, () => ({
+        rarity: random() < 0.1 ? null : random() * (random() < 0.5 ? 5 : 100),
+        ...(random() < 0.5 && { set: String(1 + Math.floor(random() * 3)) }),
+      }));
+      const ts = scorerTs(all);
+      const mjs = scorerMjs(all);
+      for (const a of all) expect(mjs(a), JSON.stringify(all)).toBe(ts(a));
     }
   });
 });

@@ -1,6 +1,6 @@
 import type { AchievementEntry } from '../types/game';
 import type { ShardPlatform } from '../hooks/useAchievementList';
-import { achievementScore } from './achievementScore';
+import { achievementScorer } from './achievementScore';
 
 // Mirrors weightedCompletion in scripts/build-leaderboard.mjs — kept in
 // sync by hand, since that script runs under Node at fetch time and
@@ -36,6 +36,8 @@ export interface GameScoreContext {
   totalScore: number;
   /** What totalScore would be at 100% completion — every achievement's raw value summed, uncapped by completion. */
   maxScore: number;
+  /** An achievement's raw value, with its rarity measured within its own set. */
+  scoreOf: (a: AchievementEntry) => number;
   weightOf: (a: AchievementEntry) => number;
   totalWeight: number;
   earnedWeight: number;
@@ -53,8 +55,9 @@ export function buildGameScoreContext(
 
   const earned = achievements.filter((a) => a.earned);
   const earnedWeight = earned.reduce((sum, a) => sum + weightOf(a), 0);
-  const rawScoreEarned = earned.reduce((sum, a) => sum + achievementScore(a.rarity), 0);
-  const rawScoreAll = achievements.reduce((sum, a) => sum + achievementScore(a.rarity), 0);
+  const scoreOf = achievementScorer(achievements);
+  const rawScoreEarned = earned.reduce((sum, a) => sum + scoreOf(a), 0);
+  const rawScoreAll = achievements.reduce((sum, a) => sum + scoreOf(a), 0);
 
   // A zero-weight achievement (an xbox/ra entry worth 0 points) adds
   // nothing to either side of this ratio, so a game whose every unearned
@@ -71,6 +74,7 @@ export function buildGameScoreContext(
     completion,
     totalScore: rawScoreEarned * completion,
     maxScore: rawScoreAll,
+    scoreOf,
     weightOf,
     totalWeight,
     earnedWeight,
@@ -95,7 +99,7 @@ export function projectUnearned(
   ctx: GameScoreContext,
   achievement: AchievementEntry,
 ): UnearnedProjection {
-  const raw = achievementScore(achievement.rarity);
+  const raw = ctx.scoreOf(achievement);
   const newCompletion = (ctx.earnedWeight + ctx.weightOf(achievement)) / ctx.totalWeight;
   return {
     ownValue: raw * newCompletion,

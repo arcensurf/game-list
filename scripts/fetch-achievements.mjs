@@ -217,6 +217,29 @@ export function keepKnownRarity(prevShard, rows, fresh) {
   return { rarity, kept };
 }
 
+// Which achievement set each achievement is in: Map<apiname, set id>, with
+// the base game (group 0) left out. This is the only call that carries
+// sets; it needs no key, but Steam doesn't list it among its public
+// methods, so it's strictly an extra. Null means the call failed, and the
+// caller keeps the sets it already had.
+async function fetchSteamSets(appId) {
+  try {
+    const res = await fetch(`https://api.steampowered.com/IPlayerService/GetGameAchievements/v1/?appid=${appId}&language=english`);
+    if (!res.ok) return null;
+    const rows = (await res.json()).response?.achievements;
+    return Array.isArray(rows) ? steamSetsFrom(rows) : null;
+  } catch {
+    return null;
+  }
+}
+
+export const steamSetsFrom = (rows) =>
+  new Map(rows.filter((a) => a.groupid > 0).map((a) => [a.internal_name, String(a.groupid)]));
+
+/** The sets a shard already on disk recorded, for when a fresh fetch can't say. */
+export const knownSets = (shard) =>
+  new Map((shard?.achievements ?? []).filter((a) => a.set).map((a) => [a.id, a.set]));
+
 // Fallback art for the picker, resolved once per game and then cached
 // forever in achievements.json (see currentIcon below) — box art doesn't
 // change, so there's no reason to keep paying for this call.
@@ -243,7 +266,7 @@ async function fetchSteamHeaderImage(appId) {
   }
 }
 
-export function buildSteamShard(entry, rows, rarity) {
+export function buildSteamShard(entry, rows, rarity, sets = new Map()) {
   return {
     platform: 'steam',
     id: String(entry.platformId),
@@ -265,6 +288,7 @@ export function buildSteamShard(entry, rows, rarity) {
         ? new Date(a.unlocktime * 1000).toISOString()
         : null,
       rarity: rarity.get(a.apiname) ?? null,
+      ...(sets.has(a.apiname) && { set: sets.get(a.apiname) }),
     })),
   };
 }
@@ -398,6 +422,7 @@ export function mergePsnTrophies(defs, earnedRows) {
       earned: e?.earned === true,
       earnedAt: e?.earnedDateTime ?? null,
       rarity: parseRarity(e?.trophyEarnedRate),
+      ...(d.trophyGroupId && d.trophyGroupId !== 'default' && { set: d.trophyGroupId }),
     };
   });
 }
@@ -842,9 +867,61 @@ export function mergeXboxAchievements(defs, player, unlockedSource) {
   return merged.length > 0 ? merged : null;
 }
 
+// Xbox never says which DLC an achievement came with, only (on modern
+// titles, from contract v6) which ones are the base game. Everything else
+// is one set.
+const XBOX_LATER_SET = 'later';
+
+/** The base game's achievement ids out of a contract v6 response, or null. */
+export function xboxBaseIds(body) {
+  const groups = (body?.completion ?? []).flatMap((c) => Object.values(c.groups ?? {}));
+  const ids = groups.filter((g) => g.groupType === 'BaseGame').flatMap((g) => g.achievementIds ?? []);
+  return ids.length > 0 ? new Set(ids.map(String)) : null;
+}
+
+/**
+ * The base game's ids worked out from Gamerscore, for old-gen titles that
+ * no contract groups. A 360 game shipped with exactly 1000G, an early
+ * Arcade game with 200G, and ids run in release order, so whatever comes
+ * after that mark was added later. Null when the running total never lands
+ * on the mark, or nothing follows it.
+ */
+export function xboxBaseIdsByGamerscore(list) {
+  const total = list.reduce((sum, a) => sum + (a.points || 0), 0);
+  const mark = total < 400 ? 200 : 1000;
+  const ordered = [...list].sort((a, b) => Number(a.id) - Number(b.id));
+  let running = 0;
+  let end = 0;
+  while (end < ordered.length && running < mark) running += ordered[end++].points || 0;
+  if (running !== mark) return null;
+  // Zero-point achievements straight after the mark could be either side;
+  // they stay with the base game.
+  while (end < ordered.length && !ordered[end].points) end++;
+  return end < ordered.length ? new Set(ordered.slice(0, end).map((a) => a.id)) : null;
+}
+
+/**
+ * Tag everything outside the base game. `baseIds` is v6's answer, null if
+ * it had none. A modern title missing it means the call failed, so the
+ * previous shard's sets are the better source; Gamerscore is the last
+ * resort there and the only one on old-gen titles.
+ */
+export function tagXboxSets(list, baseIds, prevShard) {
+  const ids = new Set(list.map((a) => a.id));
+  // v6 numbers modern achievements; a list that fell back to the legacy
+  // catalog may not share those ids, and would come out all "later".
+  const usable = baseIds && [...baseIds].every((id) => ids.has(id)) ? baseIds : null;
+  const known = knownSets(prevShard);
+  if (!usable && known.size > 0) {
+    return list.map((a) => (known.has(a.id) ? { ...a, set: known.get(a.id) } : a));
+  }
+  const base = usable ?? xboxBaseIdsByGamerscore(list);
+  return base ? list.map((a) => (base.has(a.id) ? a : { ...a, set: XBOX_LATER_SET })) : list;
+}
+
 async function fetchXboxAchievementList(titleId, expectedTotal) {
   if (!xboxAuth) return null;
-  const get = async (path, contractVersion, query = '') => {
+  const getBody = async (path, contractVersion, query = '') => {
     try {
       const res = await fetch(
         `https://achievements.xboxlive.com/users/xuid(${xboxAuth.xuid})/${path}?titleId=${titleId}&maxItems=1000${query}`,
@@ -856,17 +933,19 @@ async function fetchXboxAchievementList(titleId, expectedTotal) {
           },
         },
       );
-      if (!res.ok) return [];
-      return (await res.json()).achievements ?? [];
+      return res.ok ? await res.json() : null;
     } catch {
-      return [];
+      return null;
     }
   };
+  const get = async (...args) => (await getBody(...args))?.achievements ?? [];
 
   let player = (await get('achievements', '4')).map(mapXboxModern);
   await delay(120);
   let defs = (await get('achievements', '4', '&possibleOnly=true')).map(mapXboxModern);
   let unlockedSource = player;
+  // Old-gen titles come back empty here, and from v6 too.
+  const isModern = defs.length > 0;
 
   // v4 unverified (see the block comment) — if it didn't beat v2's own
   // count, trust v2 instead rather than whatever v4 came back with.
@@ -904,7 +983,15 @@ async function fetchXboxAchievementList(titleId, expectedTotal) {
     }
   }
 
-  return mergeXboxAchievements(defs, player, unlockedSource);
+  const list = mergeXboxAchievements(defs, player, unlockedSource);
+  if (!list) return null;
+
+  let baseIds = null;
+  if (isModern) {
+    await delay(120);
+    baseIds = xboxBaseIds(await getBody('achievements', '6', '&possibleOnly=true'));
+  }
+  return tagXboxSets(list, baseIds, isModern ? readShard('xbox', titleId) : null);
 }
 
 /**
@@ -1231,13 +1318,16 @@ async function main() {
       if (rows.length > 0) {
         const fresh = await fetchSteamGlobalRarity(e.platformId);
         steamShards.rarityCalls++;
-        const { rarity, kept } = keepKnownRarity(readShard('steam', id), rows, fresh);
+        const prevShard = readShard('steam', id);
+        const { rarity, kept } = keepKnownRarity(prevShard, rows, fresh);
         if (kept > 0) {
           rarityMisses++;
           console.warn(`  ⚠ ${e.platformTitle}: Steam sent no rarity for ${kept} achievement(s) — keeping previous values`);
         }
         await delay(300);
-        if (writeShard('steam', id, buildSteamShard(e, rows, rarity))) steamShards.written++;
+        const sets = (await fetchSteamSets(e.platformId)) ?? knownSets(prevShard);
+        await delay(300);
+        if (writeShard('steam', id, buildSteamShard(e, rows, rarity, sets))) steamShards.written++;
       }
 
       done++;

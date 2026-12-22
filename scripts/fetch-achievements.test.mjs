@@ -26,6 +26,11 @@ const {
   mapXboxModern,
   mergePsnTrophies,
   mergeXboxAchievements,
+  knownSets,
+  steamSetsFrom,
+  tagXboxSets,
+  xboxBaseIds,
+  xboxBaseIdsByGamerscore,
   parseRarity,
   pruneShards,
   raTimestampToIso,
@@ -777,6 +782,70 @@ describe('mergeXboxAchievements', () => {
     const player = [a(1, { earned: true })];
     mergeXboxAchievements(defs, player, player);
     expect(defs[0].earned).toBe(false);
+  });
+});
+
+describe('achievement sets', () => {
+  const g = (id, points, over = {}) => ({ id: String(id), points, ...over });
+  const setsOf = (list) => list.map((a) => a.set ?? null);
+  // 20 x 50G = 1000G, then two added later.
+  const retail = [...Array.from({ length: 20 }, (_, i) => g(i + 1, 50)), g(21, 100), g(22, 150)];
+
+  it('tags PSN groups other than the default one', () => {
+    const got = mergePsnTrophies(
+      [{ trophyId: 1, trophyGroupId: 'default' }, { trophyId: 2, trophyGroupId: '001' }, { trophyId: 3 }], [],
+    );
+    expect(setsOf(got)).toEqual([null, '001', null]);
+    expect('set' in got[0]).toBe(false);
+  });
+
+  it('tags Steam sets, leaving the base game untagged', () => {
+    const sets = steamSetsFrom([{ internal_name: 'A', groupid: 0 }, { internal_name: 'B', groupid: 3 }]);
+    const shard = buildSteamShard(
+      { platformId: 1, platformTitle: 'X' }, [{ apiname: 'A' }, { apiname: 'B' }], new Map(), sets,
+    );
+    expect(setsOf(shard.achievements)).toEqual([null, '3']);
+    expect(knownSets(shard)).toEqual(new Map([['B', '3']]));
+    expect(knownSets(null).size).toBe(0);
+  });
+
+  it('reads the base game out of an Xbox v6 response', () => {
+    const body = { completion: [{ groups: {
+      0: { groupType: 'BaseGame', achievementIds: ['1', '2'] },
+      1: { groupType: 'Challenge', achievementIds: ['9'] },
+    } }] };
+    expect(xboxBaseIds(body)).toEqual(new Set(['1', '2']));
+    expect(xboxBaseIds({ completion: [] })).toBeNull();
+    expect(xboxBaseIds(null)).toBeNull();
+  });
+
+  it('splits an old-gen game after its first 1000G, whatever order it came in', () => {
+    const got = tagXboxSets([...retail].reverse(), null, null);
+    expect(got.filter((a) => a.set).map((a) => a.id)).toEqual(['22', '21']);
+  });
+
+  it('splits an early Arcade game after 200G', () => {
+    const arcade = [...Array.from({ length: 10 }, (_, i) => g(i + 1, 20)), g(11, 50)];
+    expect(xboxBaseIdsByGamerscore(arcade).size).toBe(10);
+  });
+
+  it('leaves a game alone when nothing follows the mark or it is stepped over', () => {
+    expect(xboxBaseIdsByGamerscore(retail.slice(0, 20))).toBeNull();
+    expect(xboxBaseIdsByGamerscore([g(1, 990), g(2, 20), g(3, 90)])).toBeNull();
+    expect(xboxBaseIdsByGamerscore([g(1, 200), g(2, 200)])).toBeNull(); // a 400G Arcade game
+    expect(xboxBaseIdsByGamerscore([])).toBeNull();
+  });
+
+  it("prefers v6's answer over the Gamerscore split", () => {
+    const got = tagXboxSets(retail, new Set(['1', '2']), null);
+    expect(got.filter((a) => !a.set)).toHaveLength(2);
+  });
+
+  it('keeps the known sets when v6 fails or numbers the list differently', () => {
+    const prev = { achievements: [g(20, 50, { set: 'later' })] };
+    for (const baseIds of [null, new Set(['900'])]) {
+      expect(tagXboxSets(retail, baseIds, prev).filter((a) => a.set).map((a) => a.id)).toEqual(['20']);
+    }
   });
 });
 

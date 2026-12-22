@@ -109,6 +109,20 @@ describe('buildGameScoreContext', () => {
   });
 });
 
+describe('sets', () => {
+  it('measures rarity within the set for totals and projections alike', () => {
+    const target = ach({ rarity: 2.5, set: '001' });
+    const ctx = buildGameScoreContext('steam', [
+      ach({ rarity: 100, earned: true }),
+      ach({ rarity: 10, set: '001', earned: true }),
+      target,
+    ])!;
+    expect(ctx.rawScoreEarned).toBeCloseTo(20, 10);
+    expect(ctx.maxScore).toBeCloseTo(40, 10);
+    expect(projectUnearned(ctx, target).ownValue).toBeCloseTo(20, 10);
+  });
+});
+
 describe('projectUnearned', () => {
   it('projects the 10-point minimum when the achievement has no rarity', () => {
     const target = ach({ rarity: null });
@@ -118,7 +132,7 @@ describe('projectUnearned', () => {
 
   it('values an achievement at the completion rate earning it would produce', () => {
     const target = ach({ rarity: 4 }); // raw 50
-    const ctx = buildGameScoreContext('steam', [ach({ earned: true }), target, ach(), ach()])!;
+    const ctx = buildGameScoreContext('steam', [ach({ rarity: 100, earned: true }), target, ach(), ach()])!;
     expect(ctx.completion).toBe(0.25);
     // Earning it takes completion 0.25 -> 0.5, so it lands worth 50 * 0.5.
     expect(projectUnearned(ctx, target).ownValue).toBeCloseTo(25, 10);

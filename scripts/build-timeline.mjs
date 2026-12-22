@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
-import { computeLeaderboardData, readGameLinks } from './build-leaderboard.mjs';
+import { achievementScorer, computeLeaderboardData, readGameLinks } from './build-leaderboard.mjs';
 
 // Precomputes achievement activity over time — monthly totals and a
 // per-year rollup — from the same achievements.json + shards that
@@ -16,11 +16,7 @@ const dataDir = process.env.DATA_DIR
 const achievementsPath = resolve(dataDir, 'achievements.json');
 const timelinePath = resolve(dataDir, 'timeline.json');
 
-// Mirrors build-leaderboard.mjs's scoring exactly (see its comment for
-// the rationale) — the two must stay in sync.
 const PLATFORMS = ['steam', 'psn', 'xbox', 'ra'];
-const BASE_POINTS = 10;
-const SCORE_CAP = 100;
 const TOP_GAMES_PER_YEAR = 10;
 const RAREST_PER_YEAR = 3;
 
@@ -52,11 +48,6 @@ export function carryoverWinners(copies) {
     }
   }
   return new Map([...best].map(([name, { key }]) => [name, key]));
-}
-
-export function achievementScore(rarity) {
-  if (typeof rarity !== 'number' || rarity <= 0) return BASE_POINTS;
-  return Math.min(BASE_POINTS * Math.sqrt(100 / rarity), SCORE_CAP);
 }
 
 export function roundPlatforms(platforms) {
@@ -243,6 +234,7 @@ export function computeTimelineData() {
       const gameKey = `${platform}/${id}`;
       const isFullyComplete = entry != null && entry.total > 0 && entry.earned === entry.total;
       let completionMs = -Infinity;
+      const scoreOf = achievementScorer(shard.achievements ?? []);
 
       for (const a of shard.achievements ?? []) {
         // Not every earned achievement carries a date — some platforms
@@ -259,7 +251,7 @@ export function computeTimelineData() {
         const winner = carryWinner.get(gameKey)?.get(a.name);
         if (winner && winner !== gameKey) continue;
 
-        const pts = achievementScore(a.rarity);
+        const pts = scoreOf(a);
         const monthKey = `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;
         const year = date.getUTCFullYear();
 

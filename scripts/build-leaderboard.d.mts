@@ -10,6 +10,11 @@ export function normalizeTitle(title: string): string;
 
 export function achievementScore(rarity: unknown): number;
 
+/** Scores achievements within their own set; `all` is the game's whole list. */
+export function achievementScorer(
+  all: Array<Pick<AchievementEntry, 'rarity' | 'set'>>,
+): (a: Pick<AchievementEntry, 'rarity' | 'set'>) => number;
+
 export function weightedCompletion(
   platform: ScriptPlatform,
   all: Array<Pick<AchievementEntry, 'earned'> & Partial<AchievementEntry>>,

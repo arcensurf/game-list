@@ -50,6 +50,11 @@ export default function ScoringInfoModal({
               100 — the value of a 1%-rarity pull. Something 50% of players have earns
               little; something 0.2% of players have earns a lot.
             </p>
+            <p>
+              Not everyone buys the DLC, which makes all of it look rare. So each set (the
+              base game, each DLC) is measured against its own most-earned achievement, as
+              if everyone who had the set earned that one. The boost stops at 20×.
+            </p>
           </section>
 
           <section className="scoring-info-section">

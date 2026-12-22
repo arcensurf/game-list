@@ -181,6 +181,12 @@ export interface AchievementEntry {
   type?: string | null;
   /** Xbox: gamerscore value. RA: point value. */
   points?: number | null;
+  /**
+   * Which set this belongs to when it isn't the base game: Steam's and
+   * PSN's own group id, or "later" on Xbox, which only separates the base
+   * game from everything added since. Absent for the base game.
+   */
+  set?: string;
 }
 
 export interface AchievementList {

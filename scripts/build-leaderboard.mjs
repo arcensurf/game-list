@@ -16,6 +16,8 @@ import { fileURLToPath, pathToFileURL } from 'url';
 // cap. A game's raw score is the sum of that over every earned
 // achievement, then multiplied by a completion fraction so a
 // fully-cleared game outranks a partial one with a scarier top end.
+// Rarity is measured within the achievement's own set (base game, one
+// DLC...) rather than across everyone with the game; see achievementScorer.
 // Completion is weighted by per-achievement value where the platform
 // publishes one (Xbox/RA gamerscore-style points; PSN trophy tier,
 // mapped through the standard bronze/silver/gold/platinum XP table)
@@ -161,6 +163,7 @@ export function assignDupeKeys(games) {
 const PLATFORMS = ['steam', 'psn', 'xbox', 'ra'];
 const BASE_POINTS = 10;
 const SCORE_CAP = 100; // = BASE_POINTS * sqrt(100 / 1), i.e. a 1% rarity floor
+const MAX_SET_BOOST = 20;
 const PSN_TIER_XP = { bronze: 15, silver: 30, gold: 90, platinum: 300 };
 // Per platform, not overall — the leaderboard view lets visitors filter
 // down to one platform, and a global top-100/200 cut here would starve
@@ -208,6 +211,31 @@ export function shippedGames(games, limit) {
 export function achievementScore(rarity) {
   if (typeof rarity !== 'number' || rarity <= 0) return BASE_POINTS;
   return Math.min(BASE_POINTS * Math.sqrt(100 / rarity), SCORE_CAP);
+}
+
+/**
+ * Scores achievements against how many people had their set at all.
+ *
+ * A platform's unlock rate is a share of everyone with the game, so a DLC
+ * most of them never bought looks rare from end to end. The set's most
+ * earned achievement stands in for how many people had it: every rate in
+ * the set is scaled as if that one were at 100%. MAX_SET_BOOST stops that
+ * at 20x, so a set topping out under 5% keeps some credit for being rare.
+ *
+ * `all` must be the game's whole list, earned or not.
+ */
+export function achievementScorer(all) {
+  const topRates = new Map();
+  for (const a of all) {
+    if (typeof a.rarity !== 'number') continue;
+    const set = a.set ?? null;
+    topRates.set(set, Math.max(topRates.get(set) ?? 0, a.rarity));
+  }
+  return (a) => {
+    const top = topRates.get(a.set ?? null) ?? 0;
+    if (typeof a.rarity !== 'number' || top <= 0) return achievementScore(a.rarity);
+    return achievementScore(a.rarity * Math.min(100 / top, MAX_SET_BOOST));
+  };
 }
 
 function psnTierWeight(achievement) {
@@ -267,10 +295,11 @@ export function computeLeaderboardData() {
       }
       const all = shard.achievements ?? [];
 
+      const scoreOf = achievementScorer(all);
       let rawScore = 0;
       for (const a of all) {
         if (!a.earned) continue;
-        rawScore += achievementScore(a.rarity);
+        rawScore += scoreOf(a);
         // The floor is a score, not a rarity: an unrated achievement has
         // nothing to rank by here.
         if (typeof a.rarity === 'number' && a.rarity > 0) {

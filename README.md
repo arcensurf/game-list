@@ -189,6 +189,8 @@ The full lists behind those rows are far too large for that file — ~31,000 ent
 
 Definitions don't change once a game ships, so a game whose counts haven't moved isn't re-fetched. Rarity does drift, so shards are re-pulled on a day derived from the game's own ID, spreading the library across the week.
 
+Achievements outside the base game carry a `set`, because scoring measures rarity within a set (see `achievementScorer` in `scripts/build-leaderboard.mjs`). Steam and PSN supply their own group ids. Xbox only identifies the base game, and only on modern titles, so everything else there is `later`; for old-gen titles the split is inferred from Gamerscore, after the first 1000G (200G for early Arcade games). RetroAchievements publishes extra sets as separate games, so it needs none.
+
 **Xbox old-gen titles** (pre-2017, mostly 360-era) need extra fallback calls beyond the v2 API, which only returns what's already earned for them. See the comment above `fetchXboxAchievementList` in `scripts/fetch-achievements.mjs` for the mechanism and how it was verified.
 
 ### Display order

@@ -168,7 +168,7 @@ export default function LeaderboardGameModal({
           )}
           {!loading &&
             rows.map((a, i) => {
-              const raw = achievementScore(a.rarity);
+              const raw = ctx?.scoreOf(a) ?? achievementScore(a.rarity);
               // Earned: what it's actually contributing right now (its
               // raw value discounted to the game's completion rate),
               // with a note of the raw cap it's a share of. Unearned:
