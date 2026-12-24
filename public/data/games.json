@@ -3953,7 +3953,12 @@
     "coverOverride": null,
     "gameOfGames": null,
     "order": 260,
-    "beatenAt": "2023-01-01"
+    "beatenAt": "2023-01-01",
+    "steamAppId": null,
+    "psnNpCommId": null,
+    "xboxTitleId": null,
+    "ffxivLodestoneId": null,
+    "addedAt": null
   },
   {
     "title": "Thomas was Alone",
